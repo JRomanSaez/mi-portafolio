@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Project extends Model
+{
+    protected $fillable = [
+        'slug','name','tagline','description',
+        'status','progress','project_image','version','visibility',
+        'contributors',
+    ];
+
+    protected $casts = [
+        'contributors' => 'array',
+        'progress' => 'integer',
+    ];
+
+    public function features(): HasMany { return $this->hasMany(Feature::class); }
+    public function milestones(): HasMany { return $this->hasMany(Milestone::class); }
+    public function demos(): HasMany { return $this->hasMany(Demo::class); }
+    public function openQuestions(): HasMany { return $this->hasMany(OpenQuestion::class); }
+    public function updateLogs(): HasMany { return $this->hasMany(UpdateLog::class); }
+    public function sections(): HasMany { return $this->hasMany(ProjectSection::class); }
+}
