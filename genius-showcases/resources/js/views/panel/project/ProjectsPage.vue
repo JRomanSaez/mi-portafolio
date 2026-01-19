@@ -20,15 +20,15 @@
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <button type="button"
+                        <router-link :to="{ name: 'panel.dashboard' }"
                             class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-900 shadow-sm hover:bg-slate-50">
                             Volver al panel
-                        </button>
+                        </router-link>
 
-                        <button type="button"
+                        <router-link :to="{ name: 'panel.projects.create' }"
                             class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800">
                             + Nuevo proyecto
-                        </button>
+                        </router-link>
                     </div>
                 </div>
 
@@ -130,15 +130,16 @@
 
                         <!-- Actions (estático) -->
                         <div class="flex items-center gap-2">
-                            <button type="button"
+                            <router-link :to="{ name: 'projects.show', params: { slug: p.slug } }"
                                 class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                                 Ver
-                            </button>
-                            <button type="button"
+                            </router-link>
+                            <router-link :to="{ name: 'panel.projects.edit', params: { slug: p.slug } }"
                                 class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800">
                                 Abrir editor
-                            </button>
+                            </router-link>
                         </div>
+
                     </div>
 
                     <!-- Description preview -->
@@ -160,12 +161,12 @@
                         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                             <span>Slug: <span class="font-medium text-slate-700">{{ p.slug }}</span></span>
 
-                            <span class="inline-flex items-center gap-2">
+                            <!-- <span class="inline-flex items-center gap-2">
                                 Contributors:
                                 <span class="font-medium text-slate-700">
                                     {{ p.contributors.join(', ') }}
                                 </span>
-                            </span>
+                            </span> -->
                         </div>
                     </div>
                 </article>
@@ -188,29 +189,23 @@
 </template>
 
 <script setup>
+import { computed, onMounted } from 'vue'
+import { useProjectsStore } from '@/stores/projects'
+
+const store = useProjectsStore()
+
+onMounted(async () => {
+    if (!store.projects.length) {
+        await store.loadProjects()
+    }
+})
+
+const projects = computed(() => store.projects)
+
 /**
  * Vista estática: datos hardcodeados basados en tu mock.
  * Puedes meter más proyectos duplicando objetos en el array.
  */
-const projects = [
-    {
-        id: 1,
-        slug: "genius-order",
-        name: "Genius Order",
-        tagline: "Ecommerce construido como producto en evolución",
-        description:
-            "Genius Order es una plataforma de ecommerce pensada para construir un flujo de compra sólido, operable y escalable desde el primer momento.\n\nEl objetivo no es solo vender, sino ofrecer una base técnica clara que permita crecer en funcionalidades, integraciones y control operativo.",
-        status: "building",
-        progress: 38,
-        project_image: "images/genius-order.png",
-        version: "0.3.0",
-        visibility: "public",
-        contributors: ["juan@genius.dev"],
-        created_at: "2026-01-12T19:09:20.000000Z",
-        updated_at: "2026-01-12T19:09:20.000000Z",
-    },
-];
-
 // Helpers de UI (status)
 function statusLabel(status) {
     switch (status) {

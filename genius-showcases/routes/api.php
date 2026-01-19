@@ -14,6 +14,26 @@ use App\Http\Controllers\Api\HealthController;
 Route::get('/health', [HealthController::class, 'index']);
 
 Route::prefix('projects')->group(function () {
-    Route::get('/', [ProjectController::class, 'index']);              // Listado
-    Route::get('/{slug}', [ProjectController::class, 'show']);         // Detalle completo
+    // GET /api/projects
+    Route::get('/', [ProjectController::class, 'index'])->name('api.projects.index');
+
+    // POST /api/projects
+    Route::post('/', [ProjectController::class, 'store'])->name('api.projects.store');
+
+    // GET /api/projects/{slug}
+    Route::get('{slug}', [ProjectController::class, 'show'])->name('api.projects.show');
+
+    // PUT /api/projects/{slug}
+    Route::put('{slug}', [ProjectController::class, 'update'])->name('api.projects.update');
+
+    // DELETE /api/projects/{slug}
+    Route::delete('{slug}', [ProjectController::class, 'destroy'])->name('api.projects.destroy');
+
+    // POST /api/projects/{slug}/image
+    Route::post('{slug}/image', [ProjectController::class, 'uploadImage'])
+        ->name('api.projects.image.upload');
+
+    // DELETE /api/projects/{slug}/image
+    Route::delete('{slug}/image', [ProjectController::class, 'deleteImage'])
+        ->name('api.projects.image.delete');
 });

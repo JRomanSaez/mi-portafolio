@@ -5,6 +5,11 @@
                 <EditorHeader :mode="mode" :project="project" :isDirty="isDirty" @save="save" @reset="reset"
                     @delete="confirmDeleteProject = true" />
 
+                <!-- Mensaje de error al guardar -->
+                <div v-if="saveError" class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700">
+                    {{ saveError }}
+                </div>
+
                 <EditorTabs v-model="tab" />
             </div>
         </div>
@@ -30,7 +35,9 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from "vue";
+import { computed, reactive, ref, watch, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useProjectsStore } from "@/stores/projects";
 
 import EditorHeader from "@/views/panel/project/components/project-editor/EditorHeader.vue";
 import EditorTabs from "@/views/panel/project/components/project-editor/EditorTabs.vue";
@@ -41,55 +48,24 @@ import InfraBoard from "@/views/panel/project/components/project-editor/InfraBoa
 import DangerZone from "@/views/panel/project/components/project-editor/DangerZone.vue";
 import ConfirmModal from "@/views/panel/project/components/project-editor/ConfirmModal.vue";
 
-/**
- * mode:
- * - 'edit': precarga datos
- * - 'create': estructura vacía
- */
-const mode = ref("edit"); // cambia a 'create' para ver modo crear
+const props = defineProps({
+    mode: { type: String, default: "edit" },
+    slug: { type: String, default: "" },
+});
 
-const initialEditProject = {
-    id: 1,
-    slug: "genius-order",
-    name: "Genius Order",
-    tagline: "Ecommerce construido como producto en evolución",
-    description:
-        "Genius Order es una plataforma de ecommerce pensada para construir un flujo de compra sólido, operable y escalable desde el primer momento.\n\nEl objetivo no es solo vender, sino ofrecer una base técnica clara que permita crecer en funcionalidades, integraciones y control operativo.",
-    status: "building",
-    progress: 38,
-    project_image: "images/genius-order.png",
-    version: "0.3.0",
-    visibility: "public",
-    contributors: ["juan@genius.dev"],
-    milestones: [
-        { id: 1, title: "Checkout funcional (sin pagos)", description: "Flujo completo carrito → confirmación.", status: "in_progress" },
-        { id: 2, title: "Integración de pagos", description: "Primer proveedor de pago integrado.", status: "planned" },
-    ],
-    demos: [
-        {
-            id: 1,
-            type: "video",
-            title: "Flujo de carrito",
-            description: "Añadir productos, modificar cantidades y persistencia.",
-            status: "published",
-            provider: "youtube",
-            url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
-            thumbnail: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80",
-            duration_sec: 92,
-        },
-    ],
-    infra: {
-        nodes: [
-            { id: "n1", label: "Laravel API", x: 60, y: 80 },
-            { id: "n2", label: "Vue Front", x: 320, y: 180 },
-            { id: "n3", label: "MySQL", x: 560, y: 80 },
-        ],
-        links: [
-            { id: "l1", from: "n2", to: "n1" },
-            { id: "l2", from: "n1", to: "n3" },
-        ],
-    },
-};
+const store = useProjectsStore();
+const route = useRoute();
+const router = useRouter();
+
+const tab = ref("overview");
+const confirmDeleteProject = ref(false);
+
+// --- Validación / UI feedback ---
+const saveError = ref("");
+
+function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+}
 
 const emptyProject = {
     id: null,
@@ -108,40 +84,83 @@ const emptyProject = {
     infra: { nodes: [], links: [] },
 };
 
-function deepClone(obj) {
-    return JSON.parse(JSON.stringify(obj));
-}
-
-const base = computed(() => (mode.value === "edit" ? initialEditProject : emptyProject));
-
-const project = reactive(deepClone(base.value));
+const project = reactive(deepClone(emptyProject));
 const lastSavedSnapshot = ref(JSON.stringify(project));
 
+const slugIsValid = computed(() => {
+    // minúsculas/números/guiones, sin espacios, min 3, sin guiones dobles
+    const s = (project.slug || "").trim();
+    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length >= 3;
+});
+
+// Limpia el error cuando el usuario edita el slug
 watch(
-    () => mode.value,
+    () => project.slug,
     () => {
-        Object.assign(project, deepClone(base.value));
-        lastSavedSnapshot.value = JSON.stringify(project);
+        if (saveError.value) saveError.value = "";
     }
 );
 
-const tab = ref("overview");
-const confirmDeleteProject = ref(false);
+async function loadEditor() {
+    if (props.mode === "create") {
+        Object.assign(project, deepClone(emptyProject));
+        lastSavedSnapshot.value = JSON.stringify(project);
+        return;
+    }
+
+    const slug = props.slug || route.params.slug;
+    const editor = await store.loadEditorProject(slug);
+
+    if (!editor) {
+        Object.assign(project, deepClone(emptyProject));
+        lastSavedSnapshot.value = JSON.stringify(project);
+        return;
+    }
+
+    Object.assign(project, deepClone(editor));
+    lastSavedSnapshot.value = JSON.stringify(project);
+}
+
+onMounted(loadEditor);
+watch(() => props.slug, loadEditor);
 
 const isDirty = computed(() => JSON.stringify(project) !== lastSavedSnapshot.value);
 
-function save() {
-    // demo: “guardado” = snapshot
+async function save() {
+    if (props.mode === "create") {
+        const slug = (project.slug || "").trim();
+
+        if (!slug) {
+            saveError.value = "Debes indicar un slug antes de guardar el proyecto.";
+            return;
+        }
+
+        if (!slugIsValid.value) {
+            saveError.value = "El slug no es válido. Usa minúsculas, números y guiones (ej: mi-proyecto-1).";
+            return;
+        }
+
+        const payload = await store.createFromEditor(project);
+        router.push({ name: "panel.projects.edit", params: { slug: payload.project.slug } });
+        return;
+    }
+
+    const slug = props.slug || route.params.slug;
+    await store.saveEditor(slug, project);
     lastSavedSnapshot.value = JSON.stringify(project);
 }
 
 function reset() {
-    Object.assign(project, deepClone(base.value));
+    Object.assign(project, JSON.parse(lastSavedSnapshot.value));
+    saveError.value = "";
 }
 
-function deleteProject() {
-    // demo: limpiar y pasar a modo create
-    mode.value = "create";
+async function deleteProject() {
+    const slug = props.slug || route.params.slug;
+    if (slug) {
+        await store.removeProject(slug);
+    }
     confirmDeleteProject.value = false;
+    router.push({ name: "panel.projects.create" });
 }
 </script>

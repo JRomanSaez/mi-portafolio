@@ -70,7 +70,9 @@
         <!-- Right: image -->
         <div>
             <h3 class="text-sm font-semibold text-slate-900">Imagen del proyecto</h3>
-            <p class="mt-1 text-sm text-slate-600">En demo: preview local.</p>
+            <p class="mt-1 text-sm text-slate-600">
+                Previsualiza al momento y (si el proyecto ya existe) se sube a servidor.
+            </p>
 
             <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <div class="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -80,20 +82,29 @@
                     </div>
                 </div>
 
-                <div class="mt-4 flex items-center gap-2">
-                    <input ref="file" type="file" accept="image/*" class="hidden" @change="onPickImage" />
-                    <button type="button" @click="file.click()"
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onPickImage" />
+
+                    <button type="button" @click="openFilePicker"
                         class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800">
                         Subir imagen
                     </button>
-                    <button type="button" @click="removeImage" :disabled="!imagePreview"
+
+                    <button type="button" @click="removeImage" :disabled="!imagePreview || busy"
                         class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
                         Borrar
                     </button>
+
+                    <span v-if="busy" class="text-xs font-medium text-slate-500">Procesando…</span>
                 </div>
 
-                <p class="mt-3 text-xs text-slate-500">
-                    Nota: si ya tienes una ruta (images/...), se mostrará tal cual.
+                <p v-if="!model.slug" class="mt-3 text-xs text-amber-700">
+                    Nota: para guardar la imagen en el servidor primero debes crear/guardar el proyecto (necesitas
+                    slug).
+                </p>
+
+                <p v-else class="mt-3 text-xs text-slate-500">
+                    Se guardará como imagen del proyecto y se servirá desde storage.
                 </p>
             </div>
         </div>
@@ -102,26 +113,67 @@
 
 <script setup>
 import { computed, ref } from "vue";
+import { useProjectsStore } from "@/stores/projects";
 
 const model = defineModel({ type: Object, required: true });
-const emit = defineEmits(["removeImage"]);
+const store = useProjectsStore();
 
-const file = ref(null);
+const fileInput = ref(null);
 const localPreview = ref("");
+const busy = ref(false);
 
 const imagePreview = computed(() => localPreview.value || model.value.project_image || "");
 
-function onPickImage(e) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    localPreview.value = URL.createObjectURL(f);
-    // si quieres guardar “algo” en el modelo:
-    model.value.project_image = localPreview.value;
+function openFilePicker() {
+    fileInput.value?.click();
 }
 
-function removeImage() {
-    localPreview.value = "";
-    model.value.project_image = "";
-    emit("removeImage");
+async function onPickImage(e) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+
+    // Preview local inmediato
+    localPreview.value = URL.createObjectURL(f);
+
+    // Si no hay slug, no se puede subir aún
+    if (!model.value.slug) {
+        // dejamos preview y listo; se subirá cuando ya exista slug (tras guardar)
+        return;
+    }
+
+    try {
+        busy.value = true;
+
+        // sube mediante store (que llama a api.js)
+        const res = await store.uploadEditorImage(f);
+
+        // Guardar url devuelta en el modelo (para que se vea en listas/público)
+        model.value.project_image = res.url;
+
+        // Ya no necesitamos preview local
+        localPreview.value = "";
+    } finally {
+        busy.value = false;
+        // reset input para poder elegir el mismo archivo otra vez si quieres
+        e.target.value = "";
+    }
+}
+
+async function removeImage() {
+    try {
+        busy.value = true;
+
+        // Si solo era preview local
+        localPreview.value = "";
+
+        // Si hay imagen en servidor, bórrala
+        if (model.value.slug) {
+            await store.deleteEditorImage();
+        }
+
+        model.value.project_image = "";
+    } finally {
+        busy.value = false;
+    }
 }
 </script>
