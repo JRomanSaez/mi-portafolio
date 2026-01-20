@@ -73,7 +73,6 @@ export const useProjectsStore = defineStore('projects', {
                     description: editorModel.description,
                     status: editorModel.status,
                     progress: editorModel.progress,
-                    project_image: editorModel.project_image,
                     version: editorModel.version,
                     visibility: editorModel.visibility,
                     contributors: editorModel.contributors || [],

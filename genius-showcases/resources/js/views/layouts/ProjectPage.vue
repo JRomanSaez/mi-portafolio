@@ -58,7 +58,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <ProjectOverviewTab v-if="activeTab === 'overview'" :project="project" />
                 <ProjectFeaturesTab v-else-if="activeTab === 'features'" :project="project" />
-                <ProjectInfraTab v-else-if="activeTab === 'infra'" :project="project" />
+                <ProjectInfraTab v-else-if="activeTab === 'infra'" :infra="project.infra" />
                 <ProjectDemosTab v-else-if="activeTab === 'demos'" :project="project" />
                 <ProjectLogsTab v-else-if="activeTab === 'logs'" :project="project" />
             </div>
@@ -147,6 +147,7 @@ const project = computed(() => {
         features: payload.value?.features ?? [],
         milestones: payload.value?.milestones ?? [],
         demos: payload.value?.demos ?? [],
+        infra: payload.value?.infra ?? { nodes: [], links: [] },
         // en tu payload real lo llamas update_logs, no logs
         logs: payload.value?.update_logs ?? [],
         open_questions: payload.value?.open_questions ?? [],

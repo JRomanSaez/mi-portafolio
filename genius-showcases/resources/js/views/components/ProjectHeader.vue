@@ -8,12 +8,17 @@
             <div class="md:col-span-5">
                 <div
                     class="group relative aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                    <!-- Imagen real -->
                     <img v-if="coverSrc && !coverFailed" :src="coverSrc" alt="Project cover"
-                        class="h-full w-full object-cover" @error="coverFailed = true" />
+                        class="h-full w-full object-contain" @error="coverFailed = true" />
 
-                    <div v-else class="h-full w-full p-5">
+                    <!-- Fallback: imagen por defecto + mensaje -->
+                    <div v-else class="flex h-full w-full flex-col justify-between p-5">
+                        <img :src="defaultCoverSrc" alt="Sin imagen"
+                            class="h-full w-full max-h-[65%] object-contain opacity-90" />
+
                         <div
-                            class="flex h-full flex-col justify-between rounded-xl bg-gradient-to-br from-indigo-500/20 via-sky-500/10 to-emerald-500/10 p-5">
+                            class="mt-4 rounded-xl bg-gradient-to-br from-indigo-500/20 via-sky-500/10 to-emerald-500/10 p-4">
                             <div class="flex items-center gap-2">
                                 <div class="grid h-10 w-10 place-items-center rounded-xl bg-white/80 shadow-sm">
                                     <span class="text-lg">🧩</span>
@@ -21,26 +26,16 @@
                                 <div class="text-sm text-slate-600">Imagen del proyecto</div>
                             </div>
 
-                            <div>
-                                <div class="text-xl font-semibold text-slate-900">Cover placeholder</div>
+                            <div class="mt-3">
+                                <div class="text-base font-semibold text-slate-900">Sin imagen</div>
                                 <div class="mt-1 text-sm text-slate-600">
-                                    Añade una imagen (aunque sea temporal) para dar identidad al panel.
-                                </div>
-                                <div v-if="coverSrc && coverFailed" class="mt-2 text-xs text-rose-600">
-                                    No se pudo cargar la imagen: {{ coverSrc }}
+                                    Este proyecto aún no tiene cover. Añade una imagen cuando puedas.
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <button
-                        class="absolute right-3 top-3 rounded-xl bg-white/90 px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm ring-1 ring-slate-200 opacity-0 transition group-hover:opacity-100"
-                        @click="$emit('change-cover')" type="button">
-                        Cambiar cover
-                    </button>
                 </div>
             </div>
-
             <!-- Info -->
             <div class="md:col-span-7">
                 <div class="flex flex-wrap items-start justify-between gap-3">
@@ -116,6 +111,8 @@ const project = computed(() => props.project);
 
 // Si la imagen falla (404) mostramos placeholder
 const coverFailed = ref(false);
+const defaultCoverSrc = "/images/no-image.png";
+
 
 // ✅ URL final a partir de project.project_image (de tu JSON)
 const coverSrc = computed(() => {

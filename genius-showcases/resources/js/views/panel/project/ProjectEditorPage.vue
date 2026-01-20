@@ -1,7 +1,9 @@
 <template>
     <div class="min-h-screen bg-slate-50">
-        <div class="bg-gradient-to-r from-emerald-50 via-white to-indigo-50">
-            <div class="mx-auto max-w-6xl px-6 py-10">
+
+        <!-- Sticky global -->
+        <div class="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
+            <div class="mx-auto max-w-6xl px-6 py-4">
                 <EditorHeader :mode="mode" :project="project" :isDirty="isDirty" @save="save" @reset="reset"
                     @delete="confirmDeleteProject = true" />
 
@@ -10,18 +12,22 @@
                     {{ saveError }}
                 </div>
 
-                <EditorTabs v-model="tab" />
+                <EditorTabs v-model="tab" class="mt-4" />
+            </div>
+        </div>
+
+        <!-- Contenido (puedes mantener el gradiente como “hero” si quieres) -->
+        <div class="bg-gradient-to-r from-emerald-50 via-white to-indigo-50">
+            <div class="mx-auto max-w-6xl px-6 py-6">
+                <!-- opcional: algo visual -->
             </div>
         </div>
 
         <div class="mx-auto max-w-6xl px-6 py-10">
             <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <OverviewForm v-if="tab === 'overview'" v-model="project" @removeImage="project.project_image = ''" />
-
                 <InfraBoard v-else-if="tab === 'infra'" v-model="project.infra" />
-
                 <MilestonesEditor v-else-if="tab === 'milestones'" v-model="project.milestones" />
-
                 <DemosManager v-else-if="tab === 'demos'" v-model="project.demos" />
             </div>
 
@@ -33,6 +39,7 @@
             confirmText="Eliminar" danger @confirm="deleteProject" />
     </div>
 </template>
+
 
 <script setup>
 import { computed, reactive, ref, watch, onMounted } from "vue";

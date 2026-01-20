@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Services\Projects\Actions\UpdateProjectAction;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -87,11 +88,7 @@ class ProjectController extends Controller
                 'update_logs' => $project->updateLogs,
                 'open_questions' => $project->openQuestions,
                 'sections' => $project->sections,
-
-                // ✅ Infra (tabla propia)
                 'infra' => $infraGraph,
-
-                'featured_features' => $project->features->where('is_featured', true)->values(),
             ]);
         } catch (ModelNotFoundException $e) {
             return response()->json([
@@ -137,7 +134,7 @@ class ProjectController extends Controller
      *   infra: { nodes:[], links:[] }
      * }
      */
-    public function update(Request $request, string $slug)
+    public function update(Request $request, string $slug, UpdateProjectAction $action)
     {
         $data = $request->validate([
             'project' => 'required|array',
@@ -146,47 +143,25 @@ class ProjectController extends Controller
             'infra' => 'array',
         ]);
 
+        // Buscar proyecto
         $project = Project::where('slug', $slug)->firstOrFail();
 
-        // 1) Actualizar campos del proyecto
-        $project->update($data['project']);
-
-        // 2) Milestones / demos
-        // ⚠️ OJO: sync() SOLO existe si la relación es belongsToMany.
-        // Si milestones/demos son hasMany (lo típico), cambia esto por "delete + createMany" o un upsert.
-        // Mantengo tu lógica, pero revisa tus relaciones.
-        if (isset($data['milestones'])) {
-            $project->milestones()->sync($data['milestones']);
+        try {
+            // Actualizar proyecto
+            $project = $action->handle($project, $data);
+            return response()->json([
+                'project' => $project,
+                'milestones' => $project->milestones,
+                'demos' => $project->demos,
+                'infra' => $project->infra,
+                'features' => $project->features,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Project not updated',
+                'slug' => $slug,
+            ], 422);
         }
-
-        if (isset($data['demos'])) {
-            $project->demos()->sync($data['demos']);
-        }
-
-        // 3) Infra (✅ tabla propia 1:1 con JSON)
-        if (isset($data['infra'])) {
-            $project->infra()->updateOrCreate(
-                ['project_id' => $project->id],
-                ['graph' => $data['infra']]
-            );
-        }
-
-        // 4) Recargar relaciones necesarias
-        $project->load([
-            'milestones',
-            'demos',
-            'infra',
-        ]);
-
-        $infraGraph = $project->infra?->graph ?? ['nodes' => [], 'links' => []];
-
-        // 5) Payload consistente con el frontend
-        return response()->json([
-            'project' => $project,
-            'milestones' => $project->milestones,
-            'demos' => $project->demos,
-            'infra' => $infraGraph,
-        ]);
     }
 
     /**
