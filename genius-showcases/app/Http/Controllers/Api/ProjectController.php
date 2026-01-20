@@ -308,6 +308,16 @@ class ProjectController extends Controller
         return response()->json(true);
     }
 
+    /**
+     * Comprobar si el slug existe ya en un proyecto
+     * @param string $slug
+     * @return bool
+     */
+    public function slugExists(string $slug): bool
+    {
+        return Project::where('slug', $slug)->exists();
+    }
+
     /* =========================
      * Tabs privados (ordenados)
      * ========================= */
