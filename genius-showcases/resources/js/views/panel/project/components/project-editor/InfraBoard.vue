@@ -70,7 +70,7 @@
 import { onBeforeUnmount, ref } from "vue";
 
 const infra = defineModel({ type: Object, required: true });
-
+console.log(infra.value);
 const board = ref(null);
 const linkMode = ref(false);
 const selectedForLink = ref(null);

@@ -1,15 +1,15 @@
-import http from './http'
+import http from "./http";
 
 // GET /api/projects
 export async function fetchProjects() {
-    const { data } = await http.get('/projects')
-    return data
+    const { data } = await http.get("/projects");
+    return data;
 }
 
 // GET /api/projects/:slug
 export async function fetchProjectPayload(slug) {
-    const { data } = await http.get(`/projects/${slug}`)
-    return data
+    const { data } = await http.get(`/projects/${slug}`);
+    return data;
 }
 
 /**
@@ -18,8 +18,8 @@ export async function fetchProjectPayload(slug) {
  * body: partialProject
  */
 export async function createProjectPayload(partialProject) {
-    const { data } = await http.post('/projects', partialProject)
-    return data
+    const { data } = await http.post("/projects", partialProject);
+    return data;
 }
 
 /**
@@ -28,8 +28,8 @@ export async function createProjectPayload(partialProject) {
  * body: payloadPatch
  */
 export async function updateProjectPayload(slug, payloadPatch) {
-    const { data } = await http.put(`/projects/${slug}`, payloadPatch)
-    return data
+    const { data } = await http.put(`/projects/${slug}`, payloadPatch);
+    return data;
 }
 
 /**
@@ -37,23 +37,30 @@ export async function updateProjectPayload(slug, payloadPatch) {
  * DELETE /api/projects/:slug
  */
 export async function deleteProject(slug) {
-    const { data } = await http.delete(`/projects/${slug}`)
-    return data
+    const { data } = await http.delete(`/projects/${slug}`);
+    return data;
 }
 
-
 export async function uploadProjectImage(slug, file) {
-    const form = new FormData()
-    form.append('image', file)
+    const form = new FormData();
+    form.append("image", file);
 
     const { data } = await http.post(`/projects/${slug}/image`, form, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-    })
+        headers: { "Content-Type": "multipart/form-data" },
+    });
 
-    return data // { path, url }
+    return data; // { path, url }
 }
 
 export async function deleteProjectImage(slug) {
-    const { data } = await http.delete(`/projects/${slug}/image`)
-    return data // true
+    const { data } = await http.delete(`/projects/${slug}/image`);
+    return data; // true
+}
+
+export async function checkSlugAvailability(slug) {
+    const { data } = await http.get(
+        `/projects/slug-availability/${encodeURIComponent(slug)}`,
+    );
+    // esperado: { available: boolean }
+    return data;
 }

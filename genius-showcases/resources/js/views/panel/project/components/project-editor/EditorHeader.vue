@@ -79,7 +79,7 @@ async function onSave() {
         // Permitimos async del padre
         await Promise.all([
             Promise.resolve(emit("save")),
-            delay(1000), // ⏱ mínimo 1 segundo
+            delay(2000), // ⏱ mínimo 1 segundo
         ]);
     } finally {
         saving.value = false;

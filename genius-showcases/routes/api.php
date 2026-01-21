@@ -20,6 +20,10 @@ Route::prefix('projects')->group(function () {
     // POST /api/projects
     Route::post('/', [ProjectController::class, 'store'])->name('api.projects.store');
 
+    // GET comprueba disponibilidad de slug
+    Route::get('/slug-availability/{slug}', [ProjectController::class, 'slugExists'])
+        ->name('api.projects.slug-availability');
+
     // GET /api/projects/{slug}
     Route::get('{slug}', [ProjectController::class, 'show'])->name('api.projects.show');
 

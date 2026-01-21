@@ -25,7 +25,8 @@
 
         <div class="mx-auto max-w-6xl px-6 py-10">
             <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <OverviewForm v-if="tab === 'overview'" v-model="project" @removeImage="project.project_image = ''" />
+                <OverviewForm v-if="tab === 'overview'" :mode="props.mode" v-model="project"
+                    @removeImage="project.project_image = ''" />
                 <InfraBoard v-else-if="tab === 'infra'" v-model="project.infra" />
                 <MilestonesEditor v-else-if="tab === 'milestones'" v-model="project.milestones" />
                 <DemosManager v-else-if="tab === 'demos'" v-model="project.demos" />
@@ -131,9 +132,12 @@ async function loadEditor() {
 onMounted(loadEditor);
 watch(() => props.slug, loadEditor);
 
+// --- Guardado: Saber si hay cambios ---
 const isDirty = computed(() => JSON.stringify(project) !== lastSavedSnapshot.value);
 
 async function save() {
+
+    // Modo "create"
     if (props.mode === "create") {
         const slug = (project.slug || "").trim();
 
@@ -147,14 +151,26 @@ async function save() {
             return;
         }
 
-        const payload = await store.createFromEditor(project);
-        router.push({ name: "panel.projects.edit", params: { slug: payload.project.slug } });
-        return;
+        try {
+            const payload = await store.createFromEditor(project);
+            router.push({ name: "panel.projects.edit", params: { slug: payload.project.slug } });
+            return;
+        } catch (error) {
+            saveError.value = error.message;
+            return;
+        }
     }
 
-    const slug = props.slug || route.params.slug;
-    await store.saveEditor(slug, project);
-    lastSavedSnapshot.value = JSON.stringify(project);
+    // Modo "edit"
+    try {
+        const slug = props.slug || route.params.slug;
+        await store.saveEditor(slug, project);
+        lastSavedSnapshot.value = JSON.stringify(project);
+    } catch (error) {
+        saveError.value = error.message;
+        return;
+    }
+    
 }
 
 function reset() {

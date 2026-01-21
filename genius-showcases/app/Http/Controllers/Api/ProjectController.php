@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Dto\ProjectResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CreateProjectRequest;
 use App\Models\Project;
+use App\Services\Projects\Actions\CheckProjectSlugAvailabilityAction;
+use App\Services\Projects\Actions\CreateProjectAction;
 use App\Services\Projects\Actions\UpdateProjectAction;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -11,6 +15,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
+use League\Config\Exception\ValidationException;
+
+use function PHPSTORM_META\sql_injection_subst;
 
 class ProjectController extends Controller
 {
@@ -55,6 +63,7 @@ class ProjectController extends Controller
                 ->firstOrFail();
 
             $project->load([
+                'infra', // ✅ importante para que $project->infra esté disponible
                 'features' => fn($q) => $q->orderByDesc('is_featured')->orderBy('order')->orderBy('id'),
                 'milestones' => fn($q) => $q->orderBy('order')->orderBy('id'),
                 'demos' => fn($q) => $q->orderBy('order')->orderBy('id'),
@@ -63,33 +72,10 @@ class ProjectController extends Controller
                 'sections' => fn($q) => $q->orderBy('order')->orderBy('id'),
             ]);
 
-            // ✅ graph (nodes/links) para el frontend
-            $infraGraph = $project->infra?->graph ?? ['nodes' => [], 'links' => []];
-
-            return response()->json([
-                'project' => [
-                    'id' => $project->id,
-                    'slug' => $project->slug,
-                    'name' => $project->name,
-                    'tagline' => $project->tagline,
-                    'description' => $project->description,
-                    'status' => $project->status,
-                    'progress' => $project->progress,
-                    'project_image' => $project->project_image,
-                    'version' => $project->version,
-                    'visibility' => $project->visibility,
-                    'contributors' => $project->contributors,
-                    'created_at' => $project->created_at?->toISOString(),
-                    'updated_at' => $project->updated_at?->toISOString(),
-                ],
-                'features' => $project->features,
-                'milestones' => $project->milestones,
-                'demos' => $project->demos,
-                'update_logs' => $project->updateLogs,
-                'open_questions' => $project->openQuestions,
-                'sections' => $project->sections,
-                'infra' => $infraGraph,
-            ]);
+            $projectData = ProjectResponse::from($project)->toArray();
+            return response()->json(
+                $projectData
+            );
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'message' => 'Project not found',
@@ -168,94 +154,25 @@ class ProjectController extends Controller
      * POST /api/projects
      * Crear un proyecto
      */
-    public function store(Request $request)
+    public function store(CreateProjectRequest $request, CreateProjectAction $action)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'tagline' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'slug' => ['required', 'string', 'max:52', 'unique:projects,slug'],
-            'status' => ['required', Rule::in(['planned', 'building', 'done'])],
-            'visibility' => ['required', Rule::in(['private', 'public'])],
+        try {
+            $project = $action->handle($request->validated());
 
-            'version' => ['nullable', 'string', 'max:50'],
-            'progress' => ['nullable', 'integer', 'min:0', 'max:100'],
-
-            'project_image' => ['nullable', 'string'], // path o url
-            'contributors' => ['nullable', 'array'],
-
-            // ✅ opcional: permitir infra al crear
-            'infra' => ['nullable', 'array'],
-        ]);
-
-        $project = Project::create([
-            'name' => $validated['name'],
-            'slug' => $validated['slug'],
-            'tagline' => $validated['tagline'] ?? null,
-            'description' => $validated['description'] ?? null,
-
-            'status' => $validated['status'],
-            'visibility' => $validated['visibility'],
-
-            'version' => $validated['version'] ?? '0.1.0',
-            'progress' => $validated['progress'] ?? 0,
-
-            'project_image' => $validated['project_image'] ?? null,
-            'contributors' => $validated['contributors'] ?? [],
-        ]);
-
-        // Guardar objetos relacionados (si llegan)
-        $project->features()->createMany($validated['features'] ?? []);
-        $project->milestones()->createMany($validated['milestones'] ?? []);
-        $project->demos()->createMany($validated['demos'] ?? []);
-        $project->updateLogs()->createMany($validated['update_logs'] ?? []);
-        $project->openQuestions()->createMany($validated['open_questions'] ?? []);
-        $project->sections()->createMany($validated['sections'] ?? []);
-
-        // ✅ Crear infra 1:1 si llega
-        if (isset($validated['infra'])) {
-            $project->infra()->create([
-                'graph' => $validated['infra'],
+            return response()->json([
+                ProjectResponse::from($project)->toArray(),
+            ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error de validación: ' . $e->getMessage(),
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error al crear el proyecto',
             ]);
         }
-
-        $project->load([
-            'features',
-            'milestones',
-            'demos',
-            'updateLogs',
-            'openQuestions',
-            'sections',
-            'infra',
-        ]);
-
-        $infraGraph = $project->infra?->graph ?? ['nodes' => [], 'links' => []];
-
-        return response()->json([
-            'project' => [
-                'id' => $project->id,
-                'slug' => $project->slug,
-                'name' => $project->name,
-                'tagline' => $project->tagline,
-                'description' => $project->description,
-                'status' => $project->status,
-                'progress' => $project->progress,
-                'project_image' => $project->project_image,
-                'version' => $project->version,
-                'visibility' => $project->visibility,
-                'contributors' => $project->contributors,
-                'created_at' => $project->created_at?->toISOString(),
-                'updated_at' => $project->updated_at?->toISOString(),
-            ],
-            'features' => $project->features,
-            'milestones' => $project->milestones,
-            'demos' => $project->demos,
-            'update_logs' => $project->updateLogs,
-            'open_questions' => $project->openQuestions,
-            'sections' => $project->sections,
-            'infra' => $infraGraph,
-            'featured_features' => $project->features->where('is_featured', true)->values(),
-        ], 201);
     }
 
     /**
@@ -313,9 +230,21 @@ class ProjectController extends Controller
      * @param string $slug
      * @return bool
      */
-    public function slugExists(string $slug): bool
+    public function slugExists(Request $request, string $slug, CheckProjectSlugAvailabilityAction $action): JsonResponse
     {
-        return Project::where('slug', $slug)->exists();
+        // ✅ Comprobar inyección SQL
+        $request->validate([
+            'ignore_id' => ['nullable', 'integer'],
+        ]);
+
+        // opcional: normalizar slug
+        $slug = strtolower(trim($slug));
+
+        $available = $action->handle($slug, $request->integer('ignore_id'));
+
+        return response()->json([
+            'available' => $available,
+        ]);
     }
 
     /* =========================

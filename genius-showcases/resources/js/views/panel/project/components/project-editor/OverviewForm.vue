@@ -1,3 +1,104 @@
+<script setup>
+import { computed, ref, watch } from "vue";
+import { useProjectsStore } from "@/stores/projects";
+// opcional
+import { toSlug } from "@/utils/slug";
+import { labelOf, PROJECT_STATUS, VISIBILITY} from "@/utils/mapper";
+
+const model = defineModel({ type: Object, required: true });
+const props = defineProps({ mode: String, required: true });
+const store = useProjectsStore();
+
+// Mensaje simple
+const slugMessage = ref("");
+const slugMessageClass = ref("text-slate-500");
+
+// Create mode
+const createMode = computed(() => props.mode === "create");
+
+// Imagen (igual que antes)
+const fileInput = ref(null);
+const localPreview = ref("");
+const busy = ref(false);
+const imagePreview = computed(() => localPreview.value || model.value.project_image || "");
+
+// Debounce: espera un poco antes de llamar (evita 1 llamada por tecla)
+let timer = null;
+
+watch(
+    () => model.value.slug,
+    (value) => {
+        // reset
+        slugMessage.value = "";
+        slugMessageClass.value = "text-slate-500";
+
+        clearTimeout(timer);
+
+        // vacío => no hacemos nada
+        if (!value) return;
+
+        // opcional: normalizar (si no quieres, quita estas 2 líneas)
+        const slug = toSlug(value);
+        if (slug !== value) model.value.slug = slug;
+
+        // espera 300ms desde la última tecla
+        timer = setTimeout(async () => {
+            try {
+                const res = await store.checkSlugAvailability(slug);
+
+                if (res.available) {
+                    slugMessage.value = `Disponible: ${slug}`;
+                    slugMessageClass.value = "text-emerald-700";
+                } else {
+                    slugMessage.value = `No disponible: ${slug}`;
+                    slugMessageClass.value = "text-rose-700";
+                }
+            } catch (e) {
+                slugMessage.value = "Error comprobando el slug";
+                slugMessageClass.value = "text-rose-700";
+            }
+        }, 300);
+    }
+);
+
+function openFilePicker() {
+    fileInput.value?.click();
+}
+
+async function onPickImage(e) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+
+    localPreview.value = URL.createObjectURL(f);
+
+    if (!model.value.slug) return;
+
+    try {
+        busy.value = true;
+        const res = await store.uploadEditorImage(f);
+        model.value.project_image = res.url;
+        localPreview.value = "";
+    } finally {
+        busy.value = false;
+        e.target.value = "";
+    }
+}
+
+async function removeImage() {
+    try {
+        busy.value = true;
+        localPreview.value = "";
+
+        if (model.value.slug) {
+            await store.deleteEditorImage();
+        }
+
+        model.value.project_image = "";
+    } finally {
+        busy.value = false;
+    }
+}
+</script>
 <template>
     <div class="grid gap-6 lg:grid-cols-3">
         <!-- Left: form -->
@@ -14,8 +115,18 @@
 
                 <div>
                     <label class="text-sm font-medium text-slate-900">Slug</label>
-                    <input v-model="model.slug" type="text"
-                        class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200" />
+                    <input v-model="model.slug" type="text" class="mt-1 w-full rounded-xl border 
+                        border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200
+                        disabled:bg-slate-100
+                        disabled:text-slate-500
+                        disabled:opacity-100
+                        " 
+                        :disabled="!createMode" :aria-disabled="!createMode" />
+
+                    <!-- Mensaje simple -->
+                    <p v-if="slugMessage && mode === 'create'" class="mt-1 text-xs" :class="slugMessageClass">
+                        {{ slugMessage }}
+                    </p>
                 </div>
 
                 <div>
@@ -25,7 +136,8 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label class="text-sm font-medium text-slate-900">Tagline</label>
+                    <label class="text-sm font-medium text-slate-900">Tagline </label>
+                    <span class="text-xs text-slate-500">(Frase corta y memorable)</span>
                     <input v-model="model.tagline" type="text"
                         class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200" />
                 </div>
@@ -40,9 +152,9 @@
                     <label class="text-sm font-medium text-slate-900">Estado</label>
                     <select v-model="model.status"
                         class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200">
-                        <option value="planned">planned</option>
-                        <option value="building">building</option>
-                        <option value="done">done</option>
+                        <option value="planned">{{ labelOf(PROJECT_STATUS, "planned") }}</option>
+                        <option value="building">{{ labelOf(PROJECT_STATUS, "building") }}</option>
+                        <option value="done">{{ labelOf(PROJECT_STATUS, "done") }}</option>
                     </select>
                 </div>
 
@@ -50,8 +162,8 @@
                     <label class="text-sm font-medium text-slate-900">Visibilidad</label>
                     <select v-model="model.visibility"
                         class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200">
-                        <option value="private">private</option>
-                        <option value="public">public</option>
+                        <option value="private">{{ labelOf(VISIBILITY, "private") }}</option>
+                        <option value="public">{{ labelOf(VISIBILITY, "public") }}</option>
                     </select>
                 </div>
 
@@ -67,7 +179,7 @@
             </div>
         </div>
 
-        <!-- Right: image -->
+        <!-- Right: image (lo dejo tal cual lo tenías) -->
         <div>
             <h3 class="text-sm font-semibold text-slate-900">Imagen del proyecto</h3>
             <p class="mt-1 text-sm text-slate-600">
@@ -110,70 +222,3 @@
         </div>
     </div>
 </template>
-
-<script setup>
-import { computed, ref } from "vue";
-import { useProjectsStore } from "@/stores/projects";
-
-const model = defineModel({ type: Object, required: true });
-const store = useProjectsStore();
-
-const fileInput = ref(null);
-const localPreview = ref("");
-const busy = ref(false);
-
-const imagePreview = computed(() => localPreview.value || model.value.project_image || "");
-
-function openFilePicker() {
-    fileInput.value?.click();
-}
-
-async function onPickImage(e) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-
-    // Preview local inmediato
-    localPreview.value = URL.createObjectURL(f);
-
-    // Si no hay slug, no se puede subir aún
-    if (!model.value.slug) {
-        // dejamos preview y listo; se subirá cuando ya exista slug (tras guardar)
-        return;
-    }
-
-    try {
-        busy.value = true;
-
-        // sube mediante store (que llama a api.js)
-        const res = await store.uploadEditorImage(f);
-
-        // Guardar url devuelta en el modelo (para que se vea en listas/público)
-        model.value.project_image = res.url;
-
-        // Ya no necesitamos preview local
-        localPreview.value = "";
-    } finally {
-        busy.value = false;
-        // reset input para poder elegir el mismo archivo otra vez si quieres
-        e.target.value = "";
-    }
-}
-
-async function removeImage() {
-    try {
-        busy.value = true;
-
-        // Si solo era preview local
-        localPreview.value = "";
-
-        // Si hay imagen en servidor, bórrala
-        if (model.value.slug) {
-            await store.deleteEditorImage();
-        }
-
-        model.value.project_image = "";
-    } finally {
-        busy.value = false;
-    }
-}
-</script>

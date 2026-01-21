@@ -57,7 +57,6 @@
         </div>
     </div>
 </template>
-
 <script setup>
 const items = defineModel({ type: Array, required: true });
 
@@ -71,6 +70,6 @@ function add() {
 }
 
 function remove(id) {
-    items.value = items.value.filte
+    items.value = items.value.filter(m => m.id !== id);
 }
 </script>
