@@ -67,7 +67,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectsStore } from "@/stores/projects";
 
@@ -84,80 +84,19 @@ const store = useProjectsStore();
 const route = useRoute();
 const router = useRouter();
 
-const payload = computed(() => store.payload);
-
 const loading = ref(true);
 
-async function load() {
-    loading.value = true;
+const project = computed(() => store.payload?.project ?? null);
+const features = computed(() => store.payload?.features ?? []);
+const milestones = computed(() => store.payload?.milestones ?? []);
+const demos = computed(() => store.payload?.demos ?? []);
+const infra = computed(() => store.payload?.infra ?? { nodes: [], links: [] });
+const logs = computed(() => store.payload?.update_logs ?? []);
 
-    try {
-        await store.loadProjectPayload(route.params.slug);
+const featuresTotal = computed(() => features.value.length);
+const featuresDone = computed(() => features.value.filter((f) => f.status === "done").length);
 
-        // ✅ Extra safety: si por lo que sea el store no lanza error pero viene vacío
-        if (!store.payload?.project?.id) {
-            router.replace({ name: "not-found" }); // o { path: "/404" }
-            return;
-        }
-    } catch (e) {
-        // ✅ 404 real desde API
-        if (e?.response?.status === 404) {
-            router.replace({ name: "not-found" }); // o { path: "/404" }
-            return;
-        }
-
-        // otros errores (500/network): decide si quieres redirigir a /500 o mostrar toast
-        console.error(e);
-    } finally {
-        loading.value = false;
-    }
-}
-
-onMounted(load);
-watch(() => route.params.slug, load);
-
-/**
- * Normalizamos a un shape que tus componentes ya usan.
- */
-const project = computed(() => {
-    const p = payload.value?.project ?? {};
-
-    return {
-        id: p.id,
-        slug: p.slug,
-        name: p.name,
-        tagline: p.tagline,
-        status: p.status,
-        visibility: p.visibility,
-        version: p.version,
-        progress: p.progress,
-
-        project_image: p.project_image,
-
-        // OJO: en tu backend devuelves created_at/updated_at
-        updatedAt: formatUpdatedAt(p.updated_at),
-
-        infra_diagram: p.infra_diagram ?? null,
-
-        overview: {
-            description: p.description,
-            goal: extractGoal(p.description),
-        },
-
-        features: payload.value?.features ?? [],
-        milestones: payload.value?.milestones ?? [],
-        demos: payload.value?.demos ?? [],
-        infra: payload.value?.infra ?? { nodes: [], links: [] },
-        // en tu payload real lo llamas update_logs, no logs
-        logs: payload.value?.update_logs ?? [],
-        open_questions: payload.value?.open_questions ?? [],
-        sections: payload.value?.sections ?? [],
-
-        contributors: p.contributors ?? [],
-        created_at: p.created_at,
-        updated_at: p.updated_at,
-    };
-});
+const updatedAt = computed(() => formatUpdatedAt(project.value?.updated_at));
 
 const tabs = [
     { key: "overview", label: "📊 Overview" },
@@ -169,25 +108,44 @@ const tabs = [
 
 const activeTab = ref("overview");
 
-const featuresTotal = computed(() => (project.value.features || []).length);
-const featuresDone = computed(
-    () => (project.value.features || []).filter((f) => f.status === "done").length
-);
+async function load(slug) {
+    if (!slug) return;
 
-function onChangeCover() {
-    // ⚠️ Esto muta el estado directamente; mejor usar una action del store,
-    // pero lo dejo igual que lo tenías para pruebas.
-    const current = project.value.project_image;
+    loading.value = true;
+    try {
+        await store.loadProjectPayload(slug);
 
-    // payload es computed (read-only), pero payload.value sí es el objeto del store
-    if (payload.value?.project) {
-        payload.value.project.project_image = current ? null : "images/genius-order.png";
+        if (!store.payload?.project?.id) {
+            router.replace({ name: "not-found" });
+        }
+    } catch (e) {
+        if (e?.response?.status === 404) {
+            router.replace({ name: "not-found" });
+        } else {
+            console.error(e);
+        }
+    } finally {
+        loading.value = false;
     }
 }
 
-/**
- * Helpers
- */
+// Un solo sitio donde cargas (y recargas al cambiar slug)
+watch(
+    () => route.params.slug,
+    (slug) => load(slug),
+    { immediate: true }
+);
+
+function onChangeCover() {
+    // Mejor: crea una action en el store si esto se va a quedar.
+    // Aquí lo dejo “simple” para demo:
+    if (!store.payload?.project) return;
+
+    store.payload.project.project_image = store.payload.project.project_image
+        ? null
+        : "images/genius-order.png";
+}
+
 function formatUpdatedAt(iso) {
     if (!iso) return "—";
     const d = new Date(iso);
@@ -196,12 +154,5 @@ function formatUpdatedAt(iso) {
     const month = String(d.getMonth() + 1).padStart(2, "0");
     const year = d.getFullYear();
     return `${day}/${month}/${year}`;
-}
-
-function extractGoal(description) {
-    if (!description) return "";
-    const parts = String(description).split("\n\n");
-    if (parts.length >= 2) return parts[1].trim();
-    return "";
 }
 </script>

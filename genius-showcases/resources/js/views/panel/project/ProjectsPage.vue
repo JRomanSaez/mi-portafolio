@@ -1,3 +1,58 @@
+<script setup>
+import { computed, onMounted } from 'vue'
+import { useProjectsStore } from '@/stores/projects'
+
+const store = useProjectsStore()
+
+onMounted(async () => {
+    if (!store.projects.length) {
+        await store.loadProjects()
+    }
+})
+
+const projects = computed(() => store.projects)
+
+/**
+ * Vista estática: datos hardcodeados basados en tu mock.
+ * Puedes meter más proyectos duplicando objetos en el array.
+ */
+// Helpers de UI (status)
+function statusLabel(status) {
+    switch (status) {
+        case "done":
+            return "Completado";
+        case "planned":
+            return "Planificado";
+        case "building":
+        default:
+            return "En construcción";
+    }
+}
+
+function statusBadgeClass(status) {
+    switch (status) {
+        case "done":
+            return "border-emerald-200 bg-emerald-50 text-emerald-800";
+        case "planned":
+            return "border-amber-200 bg-amber-50 text-amber-900";
+        case "building":
+        default:
+            return "border-indigo-200 bg-indigo-50 text-indigo-900";
+    }
+}
+
+function statusDotClass(status) {
+    switch (status) {
+        case "done":
+            return "bg-emerald-500";
+        case "planned":
+            return "bg-amber-500";
+        case "building":
+        default:
+            return "bg-indigo-500";
+    }
+}
+</script>
 <template>
     <div class="min-h-screen bg-slate-50">
         <!-- Top header / hero -->
@@ -162,11 +217,11 @@
                             <span>Slug: <span class="font-medium text-slate-700">{{ p.slug }}</span></span>
 
                             <!-- <span class="inline-flex items-center gap-2">
-                                Contributors:
-                                <span class="font-medium text-slate-700">
-                                    {{ p.contributors.join(', ') }}
-                                </span>
-                            </span> -->
+                                    Contributors:
+                                    <span class="font-medium text-slate-700">
+                                        {{ p.contributors.join(', ') }}
+                                    </span>
+                                </span> -->
                         </div>
                     </div>
                 </article>
@@ -187,59 +242,3 @@
         </div>
     </div>
 </template>
-
-<script setup>
-import { computed, onMounted } from 'vue'
-import { useProjectsStore } from '@/stores/projects'
-
-const store = useProjectsStore()
-
-onMounted(async () => {
-    if (!store.projects.length) {
-        await store.loadProjects()
-    }
-})
-
-const projects = computed(() => store.projects)
-
-/**
- * Vista estática: datos hardcodeados basados en tu mock.
- * Puedes meter más proyectos duplicando objetos en el array.
- */
-// Helpers de UI (status)
-function statusLabel(status) {
-    switch (status) {
-        case "done":
-            return "Completado";
-        case "planned":
-            return "Planificado";
-        case "building":
-        default:
-            return "En construcción";
-    }
-}
-
-function statusBadgeClass(status) {
-    switch (status) {
-        case "done":
-            return "border-emerald-200 bg-emerald-50 text-emerald-800";
-        case "planned":
-            return "border-amber-200 bg-amber-50 text-amber-900";
-        case "building":
-        default:
-            return "border-indigo-200 bg-indigo-50 text-indigo-900";
-    }
-}
-
-function statusDotClass(status) {
-    switch (status) {
-        case "done":
-            return "bg-emerald-500";
-        case "planned":
-            return "bg-amber-500";
-        case "building":
-        default:
-            return "bg-indigo-500";
-    }
-}
-</script>

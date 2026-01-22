@@ -157,6 +157,7 @@ class ProjectController extends Controller
     public function store(CreateProjectRequest $request, CreateProjectAction $action)
     {
         try {
+            
             $project = $action->handle($request->validated());
 
             return response()->json([

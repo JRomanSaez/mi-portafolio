@@ -1,71 +1,3 @@
-<template>
-    <div>
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-                <h2 class="text-base font-semibold text-slate-900">Infraestructura</h2>
-                <p class="mt-1 text-sm text-slate-600">
-                    Arrastra nodos. Activa modo “Enlazar” y haz click en un nodo origen y luego destino.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" @click="addNode()"
-                    class="rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800">
-                    + Nodo
-                </button>
-
-                <button type="button" @click="linkMode = !linkMode" class="rounded-xl px-3 py-2 text-sm font-medium"
-                    :class="linkMode ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
-                    {{ linkMode ? 'Enlazar: ON' : 'Enlazar: OFF' }}
-                </button>
-
-                <button type="button" @click="clearLinks()"
-                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                    Limpiar enlaces
-                </button>
-            </div>
-        </div>
-
-        <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-            <div ref="board" class="relative h-[520px] w-full">
-                <!-- Links (SVG) -->
-                <svg class="pointer-events-none absolute inset-0 h-full w-full">
-                    <line v-for="l in infra.links" :key="l.id" :x1="nodeCenter(l.from).x" :y1="nodeCenter(l.from).y"
-                        :x2="nodeCenter(l.to).x" :y2="nodeCenter(l.to).y" stroke="rgb(15 23 42)" stroke-width="2"
-                        opacity="0.35" />
-                </svg>
-
-                <!-- Nodes -->
-                <div v-for="n in infra.nodes" :key="n.id"
-                    class="absolute w-44 cursor-grab select-none rounded-2xl border border-slate-200 bg-white p-3 shadow-sm active:cursor-grabbing"
-                    :class="selectedForLink === n.id ? 'ring-2 ring-indigo-300' : ''"
-                    :style="{ left: n.x + 'px', top: n.y + 'px' }" @mousedown="startDrag($event, n.id)"
-                    @click.stop="onNodeClick(n.id)">
-                    <input v-model="n.label"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-2 py-1 text-sm font-medium text-slate-900 outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
-                        placeholder="Nombre del nodo" />
-
-                    <div class="mt-2 flex items-center justify-between">
-                        <span class="text-xs text-slate-500">{{ n.id }}</span>
-                        <button type="button" @click.stop="removeNode(n.id)"
-                            class="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100">
-                            Borrar
-                        </button>
-                    </div>
-                </div>
-
-                <!-- helper -->
-                <div
-                    class="absolute bottom-3 left-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
-                    <div class="font-medium text-slate-900">Tips</div>
-                    <div>• Arrastra nodos para reordenar</div>
-                    <div>• Enlazar ON: click origen → destino</div>
-                </div>
-            </div>
-        </div>
-    </div>
-</template>
-
 <script setup>
 import { onBeforeUnmount, ref } from "vue";
 
@@ -172,3 +104,71 @@ onBeforeUnmount(() => {
     window.removeEventListener("mouseup", endDrag);
 });
 </script>
+
+<template>
+    <div>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+                <h2 class="text-base font-semibold text-slate-900">Infraestructura</h2>
+                <p class="mt-1 text-sm text-slate-600">
+                    Arrastra nodos. Activa modo “Enlazar” y haz click en un nodo origen y luego destino.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" @click="addNode()"
+                    class="rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800">
+                    + Nodo
+                </button>
+
+                <button type="button" @click="linkMode = !linkMode" class="rounded-xl px-3 py-2 text-sm font-medium"
+                    :class="linkMode ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
+                    {{ linkMode ? 'Enlazar: ON' : 'Enlazar: OFF' }}
+                </button>
+
+                <button type="button" @click="clearLinks()"
+                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                    Limpiar enlaces
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+            <div ref="board" class="relative h-[520px] w-full">
+                <!-- Links (SVG) -->
+                <svg class="pointer-events-none absolute inset-0 h-full w-full">
+                    <line v-for="l in infra.links" :key="l.id" :x1="nodeCenter(l.from).x" :y1="nodeCenter(l.from).y"
+                        :x2="nodeCenter(l.to).x" :y2="nodeCenter(l.to).y" stroke="rgb(15 23 42)" stroke-width="2"
+                        opacity="0.35" />
+                </svg>
+
+                <!-- Nodes -->
+                <div v-for="n in infra.nodes" :key="n.id"
+                    class="absolute w-44 cursor-grab select-none rounded-2xl border border-slate-200 bg-white p-3 shadow-sm active:cursor-grabbing"
+                    :class="selectedForLink === n.id ? 'ring-2 ring-indigo-300' : ''"
+                    :style="{ left: n.x + 'px', top: n.y + 'px' }" @mousedown="startDrag($event, n.id)"
+                    @click.stop="onNodeClick(n.id)">
+                    <input v-model="n.label"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-2 py-1 text-sm font-medium text-slate-900 outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
+                        placeholder="Nombre del nodo" />
+
+                    <div class="mt-2 flex items-center justify-between">
+                        <span class="text-xs text-slate-500">{{ n.id }}</span>
+                        <button type="button" @click.stop="removeNode(n.id)"
+                            class="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100">
+                            Borrar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- helper -->
+                <div
+                    class="absolute bottom-3 left-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+                    <div class="font-medium text-slate-900">Tips</div>
+                    <div>• Arrastra nodos para reordenar</div>
+                    <div>• Enlazar ON: click origen → destino</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

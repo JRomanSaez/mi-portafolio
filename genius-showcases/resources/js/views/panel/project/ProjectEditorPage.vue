@@ -61,7 +61,7 @@ const props = defineProps({
     slug: { type: String, default: "" },
 });
 
-const store = useProjectsStore();
+const projects = useProjectsStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -117,7 +117,7 @@ async function loadEditor() {
     }
 
     const slug = props.slug || route.params.slug;
-    const editor = await store.loadEditorProject(slug);
+    const editor = await projects.loadEditorProject(slug);
 
     if (!editor) {
         Object.assign(project, deepClone(emptyProject));
@@ -152,7 +152,7 @@ async function save() {
         }
 
         try {
-            const payload = await store.createFromEditor(project);
+            const payload = await projects.createFromEditor(project);
             router.push({ name: "panel.projects.edit", params: { slug: payload.project.slug } });
             return;
         } catch (error) {
@@ -164,7 +164,7 @@ async function save() {
     // Modo "edit"
     try {
         const slug = props.slug || route.params.slug;
-        await store.saveEditor(slug, project);
+        await projects.saveEditor(slug, project);
         lastSavedSnapshot.value = JSON.stringify(project);
     } catch (error) {
         saveError.value = error.message;
@@ -181,7 +181,7 @@ function reset() {
 async function deleteProject() {
     const slug = props.slug || route.params.slug;
     if (slug) {
-        await store.removeProject(slug);
+        await projects.removeProject(slug);
     }
     confirmDeleteProject.value = false;
     router.push({ name: "panel.projects.create" });
