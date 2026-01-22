@@ -43,7 +43,7 @@ export const useProjectsStore = defineStore("projects", () => {
             return null;
         }
 
-        const p = payloadRes.project;
+        const p = payloadRes;
         current.value = {
             id: p.id,
             slug: p.slug,
@@ -71,8 +71,7 @@ export const useProjectsStore = defineStore("projects", () => {
     }
 
     async function createFromEditor(projectData) {
-        const payloadRes = await api.createProjectPayload({ ...projectData });
-        const project = payloadRes.project;
+        const project = await api.createProjectPayload({ ...projectData });
 
         // Cargamos el proyecto actualizado de base de datos
         await loadEditorProject(project.slug);

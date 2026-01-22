@@ -1,13 +1,11 @@
 <template>
     <div class="min-h-screen bg-slate-50">
-
         <!-- Sticky global -->
         <div class="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
             <div class="mx-auto max-w-6xl px-6 py-4">
                 <EditorHeader :mode="mode" :project="project" :isDirty="isDirty" @save="save" @reset="reset"
                     @delete="confirmDeleteProject = true" />
 
-                <!-- Mensaje de error al guardar -->
                 <div v-if="saveError" class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700">
                     {{ saveError }}
                 </div>
@@ -16,16 +14,13 @@
             </div>
         </div>
 
-        <!-- Contenido (puedes mantener el gradiente como “hero” si quieres) -->
         <div class="bg-gradient-to-r from-emerald-50 via-white to-indigo-50">
-            <div class="mx-auto max-w-6xl px-6 py-6">
-                <!-- opcional: algo visual -->
-            </div>
+            <div class="mx-auto max-w-6xl px-6 py-6"></div>
         </div>
 
         <div class="mx-auto max-w-6xl px-6 py-10">
             <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <OverviewForm v-if="tab === 'overview'" :mode="props.mode" v-model="project"
+                <OverviewForm v-if="tab === 'overview'" :mode="mode" v-model="project"
                     @removeImage="project.project_image = ''" />
                 <InfraBoard v-else-if="tab === 'infra'" v-model="project.infra" />
                 <MilestonesEditor v-else-if="tab === 'milestones'" v-model="project.milestones" />
@@ -36,14 +31,12 @@
         </div>
 
         <ConfirmModal v-model="confirmDeleteProject" title="Eliminar proyecto"
-            description="Esta acción eliminará el proyecto (en esta demo solo limpiará el estado en memoria)."
-            confirmText="Eliminar" danger @confirm="deleteProject" />
+            description="Esta acción eliminará el proyecto." confirmText="Eliminar" danger @confirm="deleteProject" />
     </div>
 </template>
 
-
 <script setup>
-import { computed, reactive, ref, watch, onMounted } from "vue";
+import { computed, reactive, ref, watch, toRaw } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectsStore } from "@/stores/projects";
 
@@ -57,25 +50,20 @@ import DangerZone from "@/views/panel/project/components/project-editor/DangerZo
 import ConfirmModal from "@/views/panel/project/components/project-editor/ConfirmModal.vue";
 
 const props = defineProps({
-    mode: { type: String, default: "edit" },
+    mode: { type: String, default: "edit" }, // "create" | "edit"
     slug: { type: String, default: "" },
 });
 
-const projects = useProjectsStore();
+const store = useProjectsStore();
 const route = useRoute();
 const router = useRouter();
 
 const tab = ref("overview");
 const confirmDeleteProject = ref(false);
-
-// --- Validación / UI feedback ---
 const saveError = ref("");
 
-function deepClone(obj) {
-    return JSON.parse(JSON.stringify(obj));
-}
-
-const emptyProject = {
+// 1) Modelo base para CREATE (shape estable)
+const EMPTY = {
     id: null,
     slug: "",
     name: "",
@@ -90,18 +78,52 @@ const emptyProject = {
     milestones: [],
     demos: [],
     infra: { nodes: [], links: [] },
+    features: [],
+    open_questions: [],
+    update_logs: [],
 };
 
-const project = reactive(deepClone(emptyProject));
-const lastSavedSnapshot = ref(JSON.stringify(project));
+// 2) Draft local editable (lo usan tus v-model)
+const project = reactive(clone(EMPTY));
 
+// 3) Snapshot del último guardado (para isDirty/reset)
+const lastSavedSnapshot = ref(JSON.stringify(toRaw(project)));
+
+// slug real (una sola fuente)
+const currentSlug = computed(() => props.slug || route.params.slug || "");
+
+// isDirty
+const isDirty = computed(() => JSON.stringify(toRaw(project)) !== lastSavedSnapshot.value);
+
+// validación slug
 const slugIsValid = computed(() => {
-    // minúsculas/números/guiones, sin espacios, min 3, sin guiones dobles
     const s = (project.slug || "").trim();
     return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length >= 3;
 });
 
-// Limpia el error cuando el usuario edita el slug
+// Cargar proyecto (create vs edit)
+async function load() {
+    saveError.value = "";
+
+    if (props.mode === "create") {
+        apply(EMPTY);
+        return;
+    }
+
+    const slug = currentSlug.value;
+    if (!slug) {
+        apply(EMPTY);
+        return;
+    }
+
+    const editor = await store.loadEditorProject(slug);
+    apply(editor || EMPTY);
+}
+
+// Carga inicial + recarga si cambia el slug
+watch(currentSlug, load, { immediate: true });
+
+// Limpia error cuando el usuario cambia el slug
 watch(
     () => project.slug,
     () => {
@@ -109,81 +131,71 @@ watch(
     }
 );
 
-async function loadEditor() {
-    if (props.mode === "create") {
-        Object.assign(project, deepClone(emptyProject));
-        lastSavedSnapshot.value = JSON.stringify(project);
-        return;
-    }
-
-    const slug = props.slug || route.params.slug;
-    const editor = await projects.loadEditorProject(slug);
-
-    if (!editor) {
-        Object.assign(project, deepClone(emptyProject));
-        lastSavedSnapshot.value = JSON.stringify(project);
-        return;
-    }
-
-    Object.assign(project, deepClone(editor));
-    lastSavedSnapshot.value = JSON.stringify(project);
-}
-
-onMounted(loadEditor);
-watch(() => props.slug, loadEditor);
-
-// --- Guardado: Saber si hay cambios ---
-const isDirty = computed(() => JSON.stringify(project) !== lastSavedSnapshot.value);
-
+// Guardar (create vs edit)
 async function save() {
+    saveError.value = "";
 
-    // Modo "create"
+    // CREATE
     if (props.mode === "create") {
         const slug = (project.slug || "").trim();
 
-        if (!slug) {
-            saveError.value = "Debes indicar un slug antes de guardar el proyecto.";
-            return;
-        }
-
+        if (!slug) return (saveError.value = "Debes indicar un slug antes de guardar el proyecto.");
         if (!slugIsValid.value) {
-            saveError.value = "El slug no es válido. Usa minúsculas, números y guiones (ej: mi-proyecto-1).";
-            return;
+            return (saveError.value =
+                "El slug no es válido. Usa minúsculas, números y guiones (ej: mi-proyecto-1).");
         }
 
         try {
-            const payload = await projects.createFromEditor(project);
-            router.push({ name: "panel.projects.edit", params: { slug: payload.project.slug } });
+            const created = await store.createFromEditor(project);
+
+            // sincroniza draft con lo que devolvió el backend
+            apply(created || store.current || project);
+
+            // navegar a edit
+            await router.push({ name: "panel.projects.edit", params: { slug: (created?.slug || project.slug) } });
             return;
-        } catch (error) {
-            saveError.value = error.message;
+        } catch (e) {
+            saveError.value = friendlyError(e);
             return;
         }
     }
 
-    // Modo "edit"
+    // EDIT
     try {
-        const slug = props.slug || route.params.slug;
-        await projects.saveEditor(slug, project);
-        lastSavedSnapshot.value = JSON.stringify(project);
-    } catch (error) {
-        saveError.value = error.message;
-        return;
+        const slug = currentSlug.value;
+        await store.saveEditor(slug, project);
+
+        // sincroniza con la fuente de verdad
+        apply(store.current || project);
+    } catch (e) {
+        saveError.value = friendlyError(e);
     }
-    
 }
 
 function reset() {
-    Object.assign(project, JSON.parse(lastSavedSnapshot.value));
+    apply(JSON.parse(lastSavedSnapshot.value));
     saveError.value = "";
 }
 
 async function deleteProject() {
-    const slug = props.slug || route.params.slug;
-    if (slug) {
-        await projects.removeProject(slug);
-    }
+    const slug = currentSlug.value;
+    if (slug) await store.removeProject(slug);
+
     confirmDeleteProject.value = false;
-    router.push({ name: "panel.projects.create" });
+    await router.push({ name: "panel.projects.create" });
+}
+
+// Helpers
+function apply(data) {
+    Object.assign(project, clone(data));
+    lastSavedSnapshot.value = JSON.stringify(project);
+}
+
+function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+}
+
+function friendlyError(e) {
+    return e?.response?.data?.message || e?.message || "Error guardando el proyecto.";
 }
 </script>

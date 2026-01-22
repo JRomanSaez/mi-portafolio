@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\Dto\ProjectResponse;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\CreateProjectRequest;
+use App\Http\Controllers\Api\Requests\CreateProjectRequest;
 use App\Models\Project;
 use App\Services\Projects\Actions\CheckProjectSlugAvailabilityAction;
 use App\Services\Projects\Actions\CreateProjectAction;
@@ -14,8 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\In;
+
 use League\Config\Exception\ValidationException;
 
 use function PHPSTORM_META\sql_injection_subst;
@@ -28,10 +27,7 @@ class ProjectController extends Controller
      */
     public function index(Request $request)
     {
-        $visibility = $request->query('visibility', 'public');
-
-        $projects = Project::where('visibility', $visibility)
-            ->orderByDesc('updated_at')
+        $projects = Project::orderByDesc('updated_at')
             ->get([
                 'id',
                 'slug',
@@ -111,14 +107,6 @@ class ProjectController extends Controller
     /**
      * PUT /api/projects/{slug}
      * Actualizar un proyecto
-     *
-     * Espera payload tipo:
-     * {
-     *   project: {...},
-     *   milestones: [...],
-     *   demos: [...],
-     *   infra: { nodes:[], links:[] }
-     * }
      */
     public function update(Request $request, string $slug, UpdateProjectAction $action)
     {
@@ -157,12 +145,12 @@ class ProjectController extends Controller
     public function store(CreateProjectRequest $request, CreateProjectAction $action)
     {
         try {
-            
+
             $project = $action->handle($request->validated());
 
-            return response()->json([
-                ProjectResponse::from($project)->toArray(),
-            ]);
+            return response()->json(
+                ProjectResponse::from($project)->toArray()
+            , 201);
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',

@@ -31,22 +31,21 @@ class ProjectResponse
         $infraGraph = $p->infra?->graph ?? ['nodes' => [], 'links' => []];
 
         return [
-            'project' => [
-                'id' => $p->id,
-                'slug' => $p->slug,
-                'name' => $p->name,
-                'tagline' => $p->tagline,
-                'description' => $p->description,
-                'status' => $p->status,
-                'progress' => $p->progress,
-                'project_image' => $p->project_image,
-                'version' => $p->version,
-                'visibility' => $p->visibility,
-                'contributors' => $p->contributors,
-                'created_at' => $p->created_at?->toISOString(),
-                'updated_at' => $p->updated_at?->toISOString(),
-            ],
-
+            //attributes
+            'id' => $p->id,
+            'slug' => $p->slug,
+            'name' => $p->name,
+            'tagline' => $p->tagline,
+            'description' => $p->description,
+            'status' => $p->status,
+            'progress' => $p->progress,
+            'project_image' => $p->project_image,
+            'version' => $p->version,
+            'visibility' => $p->visibility,
+            'contributors' => $p->contributors,
+            'created_at' => $p->created_at?->toISOString(),
+            'updated_at' => $p->updated_at?->toISOString(),
+            //relationships
             'features' => $p->features,
             'milestones' => $p->milestones,
             'demos' => $p->demos,

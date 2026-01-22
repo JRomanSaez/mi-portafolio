@@ -8,35 +8,35 @@ type MapItem = {
 type MapDict = Record<string, MapItem>;
 
 /**
- * 
- * @param map 
- * @param key 
- * @returns 
+ *
+ * @param map
+ * @param key
+ * @returns
  */
-function safeGet(map: MapDict, key:unknown){
+function safeGet(map: MapDict, key: unknown) {
     const k = String(key ?? "");
-    return map[k] ?? {label: k || ""};
+    return map[k] ?? { label: k || "" };
 }
 
 /**
  * Obtener el label del map
  * @param map
- * @param key 
- * @returns 
+ * @param key
+ * @returns
  */
 export function labelOf(map: MapDict, key: unknown): string {
-  return safeGet(map, key).label;
+    return safeGet(map, key).label;
 }
 
 export function badgeOf(map: MapDict, key: unknown): string {
-  return safeGet(map, key).badge ?? "";
+    return safeGet(map, key).badge ?? "";
 }
 
 export function optionsFrom(map: MapDict) {
-  return Object.entries(map).map(([value, cfg]) => ({
-    value,
-    label: cfg.label,
-  }));
+    return Object.entries(map).map(([value, cfg]) => ({
+        value,
+        label: cfg.label,
+    }));
 }
 
 /**
@@ -46,25 +46,25 @@ export function optionsFrom(map: MapDict) {
  */
 
 export const PROJECT_STATUS = {
-  planned:  { label: "Planificado",   badge: "bg-slate-100 text-slate-700" },
-  building: { label: "En desarrollo", badge: "bg-indigo-100 text-indigo-700" },
-  done:     { label: "Finalizado",    badge: "bg-emerald-100 text-emerald-700" },
+    planned: { label: "Planificado", badge: "bg-slate-100 text-slate-700" },
+    building: { label: "En desarrollo", badge: "bg-indigo-100 text-indigo-700" },
+    done: { label: "Finalizado", badge: "bg-emerald-100 text-emerald-700" },
 } satisfies MapDict;
 
 export const VISIBILITY = {
-  private: { label: "Privado", badge: "bg-slate-100 text-slate-700" },
-  public:  { label: "Público", badge: "bg-emerald-100 text-emerald-700" },
+    private: { label: "Privado", badge: "bg-slate-100 text-slate-700" },
+    public: { label: "Público", badge: "bg-emerald-100 text-emerald-700" },
 } satisfies MapDict;
 
 // Ejemplo: milestones
 export const MILESTONE_STATUS = {
-  planned:     { label: "Planificado", badge: "bg-slate-100 text-slate-700" },
-  in_progress: { label: "En curso",    badge: "bg-indigo-100 text-indigo-700" },
-  done:        { label: "Completado",  badge: "bg-emerald-100 text-emerald-700" },
+    planned: { label: "Planificado", badge: "bg-slate-100 text-slate-700" },
+    in_progress: { label: "En curso", badge: "bg-indigo-100 text-indigo-700" },
+    done: { label: "Completado", badge: "bg-emerald-100 text-emerald-700" },
 } satisfies MapDict;
 
 // Ejemplo: features (ajusta a tus keys reales)
 export const FEATURE_TYPE = {
-  core:     { label: "Core" },
-  optional: { label: "Opcional" },
+    core: { label: "Core" },
+    optional: { label: "Opcional" },
 } satisfies MapDict;

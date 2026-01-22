@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useProjectsStore } from '@/stores/projects'
+import { PROJECT_STATUS, VISIBILITY, labelOf, badgeOf } from '@/utils/mapper'
+
 
 const store = useProjectsStore()
 
@@ -12,46 +14,7 @@ onMounted(async () => {
 
 const projects = computed(() => store.projects)
 
-/**
- * Vista estática: datos hardcodeados basados en tu mock.
- * Puedes meter más proyectos duplicando objetos en el array.
- */
-// Helpers de UI (status)
-function statusLabel(status) {
-    switch (status) {
-        case "done":
-            return "Completado";
-        case "planned":
-            return "Planificado";
-        case "building":
-        default:
-            return "En construcción";
-    }
-}
 
-function statusBadgeClass(status) {
-    switch (status) {
-        case "done":
-            return "border-emerald-200 bg-emerald-50 text-emerald-800";
-        case "planned":
-            return "border-amber-200 bg-amber-50 text-amber-900";
-        case "building":
-        default:
-            return "border-indigo-200 bg-indigo-50 text-indigo-900";
-    }
-}
-
-function statusDotClass(status) {
-    switch (status) {
-        case "done":
-            return "bg-emerald-500";
-        case "planned":
-            return "bg-amber-500";
-        case "building":
-        default:
-            return "bg-indigo-500";
-    }
-}
 </script>
 <template>
     <div class="min-h-screen bg-slate-50">
@@ -107,15 +70,15 @@ function statusDotClass(status) {
                         </button>
                         <button type="button"
                             class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            Building
+                            {{ labelOf(PROJECT_STATUS, 'building') }}
                         </button>
                         <button type="button"
                             class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            Planned
+                            {{ labelOf(PROJECT_STATUS, 'planned') }}
                         </button>
                         <button type="button"
                             class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            Done
+                            {{ labelOf(PROJECT_STATUS, 'done') }}
                         </button>
                     </div>
                 </div>
@@ -163,15 +126,16 @@ function statusDotClass(status) {
                                     <!-- Status badge -->
                                     <span
                                         class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
-                                        :class="statusBadgeClass(p.status)">
-                                        <span class="h-2 w-2 rounded-full" :class="statusDotClass(p.status)"></span>
-                                        {{ statusLabel(p.status) }}
+                                        :class="badgeOf(PROJECT_STATUS, p.status)">
+                                        <span class="h-2 w-2 rounded-full"
+                                            :class="badgeOf(PROJECT_STATUS, p.status)"></span>
+                                        {{ labelOf(PROJECT_STATUS, p.status) }}
                                     </span>
 
                                     <!-- Visibility -->
                                     <span
                                         class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
-                                        {{ p.visibility === 'public' ? 'Público' : 'Privado' }}
+                                        {{ labelOf(VISIBILITY, p.visibility) }}
                                     </span>
 
                                     <!-- Version -->
@@ -185,7 +149,8 @@ function statusDotClass(status) {
 
                         <!-- Actions (estático) -->
                         <div class="flex items-center gap-2">
-                            <router-link :to="{ name: 'projects.show', params: { slug: p.slug } }"
+                            <router-link
+                                :to="{ name: 'projects.show', params: { slug: p.slug } }"
                                 class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                                 Ver
                             </router-link>
@@ -215,13 +180,6 @@ function statusDotClass(status) {
 
                         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                             <span>Slug: <span class="font-medium text-slate-700">{{ p.slug }}</span></span>
-
-                            <!-- <span class="inline-flex items-center gap-2">
-                                    Contributors:
-                                    <span class="font-medium text-slate-700">
-                                        {{ p.contributors.join(', ') }}
-                                    </span>
-                                </span> -->
                         </div>
                     </div>
                 </article>
