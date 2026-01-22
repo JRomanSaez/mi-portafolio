@@ -47,7 +47,7 @@
 
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div class="text-xs font-medium text-slate-500">Actualizado</div>
-                    <div class="mt-1 text-lg font-semibold text-slate-900">{{ project.updatedAt }}</div>
+                    <div class="mt-1 text-lg font-semibold text-slate-900">{{ updatedAt }}</div>
                 </div>
             </section>
 
@@ -86,7 +86,7 @@ const router = useRouter();
 
 const loading = ref(true);
 
-const project = computed(() => store.payload?.project ?? null);
+const project = computed(() => store.payload ?? null);
 const features = computed(() => store.payload?.features ?? []);
 const milestones = computed(() => store.payload?.milestones ?? []);
 const demos = computed(() => store.payload?.demos ?? []);
@@ -115,7 +115,7 @@ async function load(slug) {
     try {
         await store.loadProjectPayload(slug);
 
-        if (!store.payload?.project?.id) {
+        if (!store.payload?.id) {
             router.replace({ name: "not-found" });
         }
     } catch (e) {
@@ -139,9 +139,9 @@ watch(
 function onChangeCover() {
     // Mejor: crea una action en el store si esto se va a quedar.
     // Aquí lo dejo “simple” para demo:
-    if (!store.payload?.project) return;
+    if (!store.payload) return;
 
-    store.payload.project.project_image = store.payload.project.project_image
+    store.payload.project_image = store.payload.project_image
         ? null
         : "images/genius-order.png";
 }
