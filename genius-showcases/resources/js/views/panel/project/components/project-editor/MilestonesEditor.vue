@@ -29,15 +29,20 @@
                                     class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"></textarea>
                             </div>
 
-                            <div>
-                                <label class="text-xs font-medium text-slate-600">Estado</label>
-                                <select v-model="m.status"
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200">
-                                    <option value="planned">planned</option>
-                                    <option value="in_progress">in_progress</option>
-                                    <option value="done">done</option>
+                            <!-- Status filter -->
+                            <div class="lg:col-span-3">
+                                <label class="text-xs font-semibold text-slate-600">Estado</label>
+
+                                <select v-model="status"
+                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
+                                    <option value="all">Todos</option>
+
+                                    <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                                        {{ opt.label }}
+                                    </option>
                                 </select>
                             </div>
+
                         </div>
                     </div>
 
@@ -58,6 +63,12 @@
     </div>
 </template>
 <script setup>
+import { ref, computed } from "vue";
+import { optionsFrom, MILESTONE_STATUS } from "@/utils/mapper";
+
+const status = ref("all");
+
+const statusOptions = computed(() => optionsFrom(MILESTONE_STATUS));
 const items = defineModel({ type: Array, required: true });
 
 function add() {

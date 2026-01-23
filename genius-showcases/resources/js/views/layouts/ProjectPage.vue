@@ -56,7 +56,7 @@
 
             <!-- CONTENT -->
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <ProjectOverviewTab v-if="activeTab === 'overview'" :project="project" />
+                <ProjectOverviewTab v-if="activeTab === 'overview'" :project="project" :milestones="milestones" :demos="demos" />
                 <ProjectFeaturesTab v-else-if="activeTab === 'features'" :project="project" />
                 <ProjectInfraTab v-else-if="activeTab === 'infra'" :infra="project.infra" />
                 <ProjectDemosTab v-else-if="activeTab === 'demos'" :project="project" />
