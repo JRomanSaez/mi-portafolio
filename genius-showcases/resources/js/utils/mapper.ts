@@ -64,7 +64,16 @@ export const MILESTONE_STATUS = {
 } satisfies MapDict;
 
 // Ejemplo: features (ajusta a tus keys reales)
-export const FEATURE_TYPE = {
+export const FEATURE_STATUS = {
     core: { label: "Core" },
     optional: { label: "Opcional" },
+    deprecated: { label: "Depreciado" },
+    external: { label: "Externo" },
+    microservices: { label: "Microservicios" },
+} satisfies MapDict;
+
+export const IMPACT = {
+    low: { label: "Bajo" },
+    medium: { label: "Medio" },
+    high: { label: "Alto" },
 } satisfies MapDict;

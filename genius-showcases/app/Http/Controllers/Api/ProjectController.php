@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Services\Projects\Actions\CheckProjectSlugAvailabilityAction;
 use App\Services\Projects\Actions\CreateProjectAction;
 use App\Services\Projects\Actions\UpdateProjectAction;
+use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -115,6 +116,7 @@ class ProjectController extends Controller
             'milestones' => 'array',
             'demos' => 'array',
             'infra' => 'array',
+            'features' => 'array',
         ]);
 
         // Buscar proyecto
@@ -130,9 +132,14 @@ class ProjectController extends Controller
                 'infra' => $project->infra,
                 'features' => $project->features,
             ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => 'Error al actualizar el proyecto: ' . $e->getMessage(),
+                'slug' => $slug,
+            ], 422);
         } catch (\Throwable $th) {
             return response()->json([
-                'message' => 'Project not updated',
+                'message' => 'Error al actualizar el proyecto',
                 'slug' => $slug,
             ], 422);
         }

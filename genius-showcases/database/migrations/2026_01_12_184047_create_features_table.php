@@ -32,8 +32,6 @@ return new class extends Migration
             $table->string('impact')->nullable();
 
             $table->boolean('is_featured')->default(false);
-            $table->unsignedTinyInteger('order')->default(0);
-
             // Relación futura opcional (descomenta si quieres desde ya)
             // $table->foreignId('milestone_id')->nullable()->constrained()->nullOnDelete();
 

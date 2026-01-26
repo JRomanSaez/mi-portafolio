@@ -51,32 +51,21 @@ class UpdateProjectAction
 
     private function syncMilestones(Project $project, array $milestones): void
     {
-        $incoming = collect($milestones)->map(function ($m) {
-            // Asegura estructura array
-            return is_array($m) ? $m : (array) $m;
-        });
+        $incoming = collect($milestones)->map(fn($m) => is_array($m) ? $m : (array) $m);
 
-        // IDs que vienen (solo los existentes)
-        $incomingIds = $incoming->pluck('id')->filter()->values();
+        $incomingIds = $incoming->pluck('id')
+            ->filter(fn($id) => is_numeric($id))
+            ->map(fn($id) => (int) $id)
+            ->values();
 
-        // 1) Borrar los que ya no vienen en el payload
-        // (si no viene ninguno con id, borra todos)
+        // 1) borrar los que ya no vienen (comparando solo contra ids reales)
         $project->milestones()
-            ->when(
-                $incomingIds->isNotEmpty(),
-                fn($q) => $q->whereNotIn('id', $incomingIds)
-            )
-            ->when(
-                $incomingIds->isEmpty(),
-                fn($q) => $q
-            )
+            ->when($incomingIds->isNotEmpty(), fn($q) => $q->whereNotIn('id', $incomingIds))
+            ->when($incomingIds->isEmpty(), fn($q) => $q)
             ->delete();
 
-        // 2) Upsert (actualiza o crea)
-        $rows = $incoming->map(function ($m) use ($project) {
-            // Campos permitidos (respeta $fillable del modelo)
+        $normalize = function (array $m) use ($project) {
             $data = Arr::only($m, [
-                'id',
                 'title',
                 'description',
                 'status',
@@ -84,22 +73,43 @@ class UpdateProjectAction
                 'order',
             ]);
 
-            // Nunca confíes en project_id entrante
             $data['project_id'] = $project->id;
-
-            // timestamps (upsert no los rellena solo)
             $data['updated_at'] = now();
-            $data['created_at'] = $m['id'] ? ($m['created_at'] ?? now()) : now();
 
             return $data;
-        })->toArray();
+        };
 
-        Milestone::upsert(
-            $rows,
-            ['id'],
-            ['project_id', 'title', 'description', 'status', 'target_date', 'order', 'updated_at']
-        );
+        $toUpdate = $incoming->filter(fn($m) => !empty($m['id']) && is_numeric($m['id']));
+        $toInsert = $incoming->filter(fn($m) => empty($m['id']) || !is_numeric($m['id']));
+
+        // 2) update
+        if ($toUpdate->isNotEmpty()) {
+            $rows = $toUpdate->map(function ($m) use ($normalize) {
+                $data = $normalize($m);
+                $data['id'] = (int) $m['id'];
+                $data['created_at'] = $m['created_at'] ?? now();
+                return $data;
+            })->toArray();
+
+            Milestone::upsert(
+                $rows,
+                ['id'],
+                ['project_id', 'title', 'description', 'status', 'target_date', 'order', 'updated_at']
+            );
+        }
+
+        // 3) insert
+        if ($toInsert->isNotEmpty()) {
+            $rows = $toInsert->map(function ($m) use ($normalize) {
+                $data = $normalize($m);
+                $data['created_at'] = now();
+                return $data;
+            })->toArray();
+
+            Milestone::insert($rows);
+        }
     }
+
 
     private function syncDemos(Project $project, array $demos): void
     {
@@ -162,18 +172,20 @@ class UpdateProjectAction
     {
         $incoming = collect($features)->map(fn($f) => is_array($f) ? $f : (array) $f);
 
-        $incomingIds = $incoming->pluck('id')->filter()->values();
+        // ids válidos (solo numéricos)
+        $incomingIds = $incoming->pluck('id')
+            ->filter(fn($id) => is_numeric($id))
+            ->map(fn($id) => (int) $id)
+            ->values();
 
-        // 1) Borra los que ya no vienen
+        // 1) Borra los que ya no vienen (solo compara contra ids reales)
         $project->features()
             ->when($incomingIds->isNotEmpty(), fn($q) => $q->whereNotIn('id', $incomingIds))
             ->when($incomingIds->isEmpty(), fn($q) => $q)
             ->delete();
 
-        // 2) Upsert (update o insert)
-        $rows = $incoming->map(function ($f) use ($project) {
+        $normalize = function (array $f) use ($project) {
             $data = Arr::only($f, [
-                'id',
                 'title',
                 'description',
                 'status',
@@ -181,44 +193,58 @@ class UpdateProjectAction
                 'example_url',
                 'impact',
                 'is_featured',
-                'order',
             ]);
 
             $data['project_id'] = $project->id;
 
-            // Normaliza boolean
             if (array_key_exists('is_featured', $data)) {
                 $data['is_featured'] = (bool) $data['is_featured'];
             }
 
-            // Si tu columna modules es TEXT, guarda JSON.
-            // Si es JSON nativa, esto también funciona (solo que guardas string).
-            // Ajusta según tu migración.
-            if (array_key_exists('modules', $data) && is_array($data['modules'])) {
-                $data['modules'] = json_encode($data['modules'], JSON_UNESCAPED_UNICODE);
+            // si modules llega como string "a,b,c" lo pasas a json o lo guardas tal cual (según tu BD)
+            // aquí asumo que quieres JSON en TEXT/JSON:
+            if (array_key_exists('modules', $data)) {
+                if (is_string($data['modules'])) {
+                    $arr = collect(explode(',', $data['modules']))->map(fn($s) => trim($s))->filter()->values();
+                    $data['modules'] = $arr->toJson(JSON_UNESCAPED_UNICODE);
+                } elseif (is_array($data['modules'])) {
+                    $data['modules'] = json_encode($data['modules'], JSON_UNESCAPED_UNICODE);
+                }
             }
 
             $data['updated_at'] = now();
-            $data['created_at'] = !empty($f['id']) ? ($f['created_at'] ?? now()) : now();
 
             return $data;
-        })->toArray();
+        };
 
-        Feature::upsert(
-            $rows,
-            ['id'],
-            [
-                'project_id',
-                'title',
-                'description',
-                'status',
-                'modules',
-                'example_url',
-                'impact',
-                'is_featured',
-                'order',
-                'updated_at',
-            ]
-        );
+        $toUpdate = $incoming->filter(fn($f) => !empty($f['id']) && is_numeric($f['id']));
+        $toInsert = $incoming->filter(fn($f) => empty($f['id']) || !is_numeric($f['id']));
+
+        // 2) Updates (upsert por id)
+        if ($toUpdate->isNotEmpty()) {
+            $rows = $toUpdate->map(function ($f) use ($normalize) {
+                $data = $normalize($f);
+                $data['id'] = (int) $f['id']; // id REAL
+                $data['created_at'] = $f['created_at'] ?? now();
+                return $data;
+            })->toArray();
+
+            Feature::upsert(
+                $rows,
+                ['id'],
+                ['project_id', 'title', 'description', 'status', 'modules', 'example_url', 'impact', 'is_featured', 'updated_at']
+            );
+        }
+
+        // 3) Inserts (createMany / insert)
+        if ($toInsert->isNotEmpty()) {
+            $rows = $toInsert->map(function ($f) use ($normalize) {
+                $data = $normalize($f);
+                $data['created_at'] = now();
+                return $data;
+            })->toArray();
+
+            Feature::insert($rows);
+        }
     }
 }

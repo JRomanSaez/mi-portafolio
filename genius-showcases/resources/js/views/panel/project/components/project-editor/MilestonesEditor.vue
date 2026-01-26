@@ -7,13 +7,13 @@
             </div>
 
             <button type="button" @click="add()"
-                class="rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800">
+                class="rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 cursor-pointer">
                 + Añadir hito
             </button>
         </div>
 
         <div class="mt-6 grid gap-3">
-            <div v-for="m in items" :key="m.id" class="rounded-2xl border border-slate-200 bg-white p-4">
+            <div v-for="m in items" :key="m.id ?? m.temp_id" class="rounded-2xl border border-slate-200 bg-white p-4">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div class="w-full">
                         <div class="grid gap-3 sm:grid-cols-2">
@@ -47,8 +47,8 @@
                     </div>
 
                     <div class="flex shrink-0 items-center gap-2">
-                        <button type="button" @click="remove(m.id)"
-                            class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100">
+                        <button type="button" @click="remove(m)"
+                            class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer">
                             Borrar
                         </button>
                     </div>
@@ -73,14 +73,17 @@ const items = defineModel({ type: Array, required: true });
 
 function add() {
     items.value.push({
-        id: crypto.randomUUID?.() || String(Date.now()),
+        id: null, // <- id de BD solo cuando existe
+        temp_id: crypto.randomUUID?.() || String(Date.now()),
         title: "",
         description: "",
         status: "planned",
+        target_date: null, // si lo usas en BD
     });
 }
 
-function remove(id) {
-    items.value = items.value.filter(m => m.id !== id);
+function remove(item) {
+    if (item.id) items.value = items.value.filter(m => m.id !== item.id);
+    else items.value = items.value.filter(m => m.temp_id !== item.temp_id);
 }
 </script>

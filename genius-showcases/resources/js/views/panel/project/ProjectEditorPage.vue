@@ -22,6 +22,8 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <OverviewForm v-if="tab === 'overview'" :mode="mode" v-model="project"
                     @removeImage="project.project_image = ''" />
+                
+                <FeaturesEditor v-else-if="tab === 'features'" v-model="project.features" />    
                 <InfraBoard v-else-if="tab === 'infra'" v-model="project.infra" />
                 <MilestonesEditor v-else-if="tab === 'milestones'" v-model="project.milestones" />
                 <DemosManager v-else-if="tab === 'demos'" v-model="project.demos" />
@@ -48,6 +50,7 @@ import DemosManager from "@/views/panel/project/components/project-editor/DemosM
 import InfraBoard from "@/views/panel/project/components/project-editor/InfraBoard.vue";
 import DangerZone from "@/views/panel/project/components/project-editor/DangerZone.vue";
 import ConfirmModal from "@/views/panel/project/components/project-editor/ConfirmModal.vue";
+import FeaturesEditor from "@/views/panel/project/components/project-editor/FeaturesEditor.vue";
 
 const props = defineProps({
     mode: { type: String, default: "edit" }, // "create" | "edit"
