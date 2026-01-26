@@ -37,37 +37,40 @@ export const useProjectsStore = defineStore("projects", () => {
      * @returns {Object} project
      */
     async function loadEditorProject(slug) {
-        const payloadRes = await loadProjectPayload(slug);
-        if (!payloadRes) {
-            current.value = null;
-            return null;
+        try {
+            const payloadRes = await loadProjectPayload(slug);
+            if (!payloadRes) {
+                current.value = null;
+                return null;
+            }
+            const p = payloadRes;
+            current.value = {
+                id: p.id,
+                slug: p.slug,
+                name: p.name,
+                tagline: p.tagline,
+                description: p.description,
+                status: p.status,
+                progress: p.progress,
+                project_image: p.project_image,
+                version: p.version,
+                visibility: p.visibility,
+                created: p.created_at,
+                updated: p.updated_at,
+                // Datos compuestos
+                contributors: p.contributors || [],
+                milestones: payloadRes.milestones || [],
+                demos: payloadRes.demos || [],
+                infra: payloadRes.infra || { nodes: [], links: [] },
+                features: payloadRes.features || [],
+                open_questions: payloadRes.open_questions || [],
+                update_logs: payloadRes.update_logs || [],
+            };
+
+            return current.value;
+        } catch (error) {
+            throw error;
         }
-
-        const p = payloadRes;
-        current.value = {
-            id: p.id,
-            slug: p.slug,
-            name: p.name,
-            tagline: p.tagline,
-            description: p.description,
-            status: p.status,
-            progress: p.progress,
-            project_image: p.project_image,
-            version: p.version,
-            visibility: p.visibility,
-            created: p.created_at,
-            updated: p.updated_at,
-            // Datos compuestos
-            contributors: p.contributors || [],
-            milestones: payloadRes.milestones || [],
-            demos: payloadRes.demos || [],
-            infra: payloadRes.infra || { nodes: [], links: [] },
-            features: payloadRes.features || [],
-            open_questions: payloadRes.open_questions || [],
-            update_logs: payloadRes.update_logs || [],
-        };
-
-        return current.value;
     }
 
     async function createFromEditor(projectData) {
@@ -85,17 +88,16 @@ export const useProjectsStore = defineStore("projects", () => {
 
     async function saveEditor(slug, editorModel) {
         const patch = {
-            project: {
-                slug: editorModel.slug,
-                name: editorModel.name,
-                tagline: editorModel.tagline,
-                description: editorModel.description,
-                status: editorModel.status,
-                progress: editorModel.progress,
-                version: editorModel.version,
-                visibility: editorModel.visibility,
-                contributors: editorModel.contributors || [],
-            },
+            id: editorModel.id,
+            slug: editorModel.slug,
+            name: editorModel.name,
+            tagline: editorModel.tagline,
+            description: editorModel.description,
+            status: editorModel.status,
+            progress: editorModel.progress,
+            version: editorModel.version,
+            visibility: editorModel.visibility,
+            contributors: editorModel.contributors || [],
             milestones: editorModel.milestones || [],
             demos: editorModel.demos || [],
             infra: editorModel.infra || { nodes: [], links: [] },
@@ -122,7 +124,7 @@ export const useProjectsStore = defineStore("projects", () => {
     async function uploadEditorImage(file) {
         if (!current.value?.slug) {
             throw new Error(
-                "No hay slug. Crea/guarda el proyecto antes de subir imagen."
+                "No hay slug. Crea/guarda el proyecto antes de subir imagen.",
             );
         }
 

@@ -1,3 +1,42 @@
+<script setup>
+import { computed, onMounted } from "vue";
+import { optionsFrom, MILESTONE_STATUS } from "@/utils/mapper";
+
+const items = defineModel({ type: Array, required: true });
+const statusOptions = computed(() => optionsFrom(MILESTONE_STATUS));
+
+function normalize() {
+    // garantiza que status exista y sea null si no viene (evita undefined)
+    items.value = (items.value || []).map((m) => ({
+        ...m,
+        temp_id: m.temp_id ?? (crypto.randomUUID?.() || String(Date.now() + Math.random())),
+        status: m.status ?? null,
+        description: m.description ?? "",
+        title: m.title ?? "",
+        target_date: m.target_date ?? null,
+    }));
+}
+
+onMounted(normalize);
+
+function add() {
+    items.value.push({
+        id: null,
+        temp_id: crypto.randomUUID?.() || String(Date.now()),
+        title: "",
+        description: "",
+        status: "planned",       // ✅ null por defecto para que aparezca el placeholder
+        target_date: null,
+        order: items.value.length, // opcional
+    });
+}
+
+function remove(item) {
+    items.value = items.value.filter((m) =>
+        item.id ? m.id !== item.id : m.temp_id !== item.temp_id
+    );
+}
+</script>
 <template>
     <div>
         <div class="flex items-start justify-between gap-4">
@@ -29,20 +68,18 @@
                                     class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"></textarea>
                             </div>
 
-                            <!-- Status filter -->
-                            <div class="lg:col-span-3">
+                            <!-- Status -->
+                            <div class="sm:col-span-2">
                                 <label class="text-xs font-semibold text-slate-600">Estado</label>
 
-                                <select v-model="status"
+                                <select v-model="m.status"
                                     class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
-                                    <option value="all">Todos</option>
-
+                                    <!-- placeholder real: null -->
                                     <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
                                         {{ opt.label }}
                                     </option>
                                 </select>
                             </div>
-
                         </div>
                     </div>
 
@@ -62,28 +99,3 @@
         </div>
     </div>
 </template>
-<script setup>
-import { ref, computed } from "vue";
-import { optionsFrom, MILESTONE_STATUS } from "@/utils/mapper";
-
-const status = ref("all");
-
-const statusOptions = computed(() => optionsFrom(MILESTONE_STATUS));
-const items = defineModel({ type: Array, required: true });
-
-function add() {
-    items.value.push({
-        id: null, // <- id de BD solo cuando existe
-        temp_id: crypto.randomUUID?.() || String(Date.now()),
-        title: "",
-        description: "",
-        status: "planned",
-        target_date: null, // si lo usas en BD
-    });
-}
-
-function remove(item) {
-    if (item.id) items.value = items.value.filter(m => m.id !== item.id);
-    else items.value = items.value.filter(m => m.temp_id !== item.temp_id);
-}
-</script>

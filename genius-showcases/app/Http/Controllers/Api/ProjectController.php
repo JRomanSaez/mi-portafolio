@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Services\Projects\Actions\CheckProjectSlugAvailabilityAction;
 use App\Services\Projects\Actions\CreateProjectAction;
 use App\Services\Projects\Actions\UpdateProjectAction;
+use App\Services\Projects\Dtos\UpdateProjectData;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -76,11 +77,13 @@ class ProjectController extends Controller
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'message' => 'Project not found',
+                'error' => 'project_not_found',
                 'slug' => $slug,
             ], 404);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return response()->json([
                 'message' => 'Internal server error',
+                'error' => 'internal_server_error',
             ], 500);
         }
     }
@@ -112,35 +115,43 @@ class ProjectController extends Controller
     public function update(Request $request, string $slug, UpdateProjectAction $action)
     {
         $data = $request->validate([
-            'project' => 'required|array',
+            'id' => ['required', 'integer'],
+            'slug' => ['required', 'string'],
             'milestones' => 'array',
             'demos' => 'array',
             'infra' => 'array',
             'features' => 'array',
+        ], [
+            'id.required' => 'El ID del proyecto es requerido',
+            'slug.required' => 'El slug del proyecto es requerido',
         ]);
 
+        // TODO: Hacer la request para validar todos los datos obligatorios y agregar opcionales
+        $data = array_merge($data, $request->all());
+
+        //TODO: Controlar que el proyecto sea del propietario && sanitizar datos
+        
+
         // Buscar proyecto
+        $slug = $data['slug'];
         $project = Project::where('slug', $slug)->firstOrFail();
 
         try {
             // Actualizar proyecto
-            $project = $action->handle($project, $data);
+            $project = $action->handle($project, UpdateProjectData::fromArray($data));
             return response()->json([
+                // Incluidos milestones, demos, infra y features
                 'project' => $project,
-                'milestones' => $project->milestones,
-                'demos' => $project->demos,
-                'infra' => $project->infra,
-                'features' => $project->features,
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'message' => 'Error al actualizar el proyecto: ' . $e->getMessage(),
-                'slug' => $slug,
+                'error' => 'project_update_error',
             ], 422);
         } catch (\Throwable $th) {
             return response()->json([
                 'message' => 'Error al actualizar el proyecto',
-                'slug' => $slug,
+                'error' => 'project_update_error',
             ], 422);
         }
     }

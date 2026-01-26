@@ -119,8 +119,14 @@ async function load() {
         return;
     }
 
-    const editor = await store.loadEditorProject(slug);
-    apply(editor || EMPTY);
+    try {
+        const editor = await store.loadEditorProject(slug);
+        apply(editor || EMPTY);
+    } catch (error) {
+        if (error?.response?.status === 404 && error?.response?.data?.error === "project_not_found") {
+            await router.push({ name: "panel.projects.create" });
+        }
+    }
 }
 
 // Carga inicial + recarga si cambia el slug
@@ -158,6 +164,9 @@ async function save() {
             await router.push({ name: "panel.projects.edit", params: { slug: (created?.slug || project.slug) } });
             return;
         } catch (e) {
+            if(error?.response?.status === 409 && error?.response?.data?.error === "project_slug_taken") {
+                return (saveError.value = "El slug ya esta en uso.");
+            }
             saveError.value = friendlyError(e);
             return;
         }

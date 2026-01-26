@@ -18,6 +18,8 @@ const visibleItems = computed(() => {
 });
 
 function add() {
+    // Poner el filtro add cuando se pulsa + añadir feature
+    statusFilter.value = "all";
     items.value.push({
         id: null, // IMPORTANTÍSIMO: id real solo cuando existe en BD
         temp_id: crypto.randomUUID?.() || String(Date.now()),

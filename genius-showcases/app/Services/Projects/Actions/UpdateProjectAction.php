@@ -6,41 +6,41 @@ use App\Models\Project;
 use App\Models\Milestone;
 use App\Models\Demo;
 use App\Models\Feature;
+use App\Services\Projects\Dtos\UpdateProjectData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Arr;
 
 class UpdateProjectAction
 {
 
-    public function handle(Project $project, array $data): Project
+    public function handle(Project $project, UpdateProjectData $data): Project
     {
         return DB::transaction(function () use ($project, $data) {
 
             // 1) Update proyecto
-            $project->update($data['project']);
+            $project->update($data->project());
 
             // 2) Milestones
-            if (isset($data['milestones'])) {
-                $this->syncMilestones($project, $data['milestones']);
+            if ($data->milestones() !== null) {
+                $this->syncMilestones($project, $data->milestones());
             }
 
-            // 3) Demos 
-            if (isset($data['demos'])) {
-                $this->syncDemos($project, $data['demos']);
+            // 3) Demos
+            if ($data->demos() !== null) {
+                $this->syncDemos($project, $data->demos());
             }
 
             // 4) Infra
-            if (isset($data['infra'])) {
-                $this->upsertInfra($project, $data['infra']);
+            if ($data->infra() !== null) {
+                $this->upsertInfra($project, $data->infra());
             }
 
-            // Features
-            if (isset($data['features'])) {
-                $this->syncFeatures($project, $data['features']);
+            // 5) Features
+            if ($data->features() !== null) {
+                $this->syncFeatures($project, $data->features());
             }
 
-            // 5) Devuelve modelo consistente
-            return $project->refresh()->load(['milestones', 'demos', 'infra']);
+            return $project->refresh()->load(['milestones', 'demos', 'infra', 'features']);
         });
     }
 

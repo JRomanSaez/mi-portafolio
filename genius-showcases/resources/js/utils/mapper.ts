@@ -2,6 +2,7 @@
 type MapItem = {
     label: string;
     badge?: string; // Clases badges opcionales
+    icon?: string;
 };
 
 
@@ -32,6 +33,10 @@ export function badgeOf(map: MapDict, key: unknown): string {
     return safeGet(map, key).badge ?? "";
 }
 
+export function iconOf(map: MapDict, key: unknown): string {
+    return safeGet(map, key).icon ?? "";
+}
+
 export function optionsFrom(map: MapDict) {
     return Object.entries(map).map(([value, cfg]) => ({
         value,
@@ -58,9 +63,9 @@ export const VISIBILITY = {
 
 // Ejemplo: milestones
 export const MILESTONE_STATUS = {
-    planned: { label: "Planificado", badge: "bg-slate-100 text-slate-700" },
-    in_progress: { label: "En curso", badge: "bg-indigo-100 text-indigo-700" },
-    done: { label: "Completado", badge: "bg-emerald-100 text-emerald-700" },
+    planned: { label: "Planificado", badge: "bg-slate-100 text-slate-700", icon: "📅" }, 
+    in_progress: { label: "En curso", badge: "bg-indigo-100 text-indigo-700", icon: "🚧" },
+    done: { label: "Completado", badge: "bg-emerald-100 text-emerald-700", icon: "✅" },
 } satisfies MapDict;
 
 // Ejemplo: features (ajusta a tus keys reales)
