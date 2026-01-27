@@ -115,7 +115,8 @@ class UpdateProjectAction
     {
         $incoming = collect($demos)->map(fn($d) => is_array($d) ? $d : (array) $d);
 
-        $incomingIds = $incoming->pluck('id')->filter()->values();
+        // Solo IDs numéricos reales
+        $incomingIds = $incoming->pluck('id')->filter(fn($id) => is_numeric($id))->values();
 
         // 1) Borra los que ya no vienen
         $project->demos()
@@ -123,30 +124,49 @@ class UpdateProjectAction
             ->when($incomingIds->isEmpty(), fn($q) => $q)
             ->delete();
 
-        // 2) Upsert (update o insert)
-        $rows = $incoming->map(function ($d) use ($project) {
-            $data = Arr::only($d, [
-                'id',
-                'type',
-                'title',
-                'url',
-                'description',
-                'status',
-                'order',
-            ]);
+        // Separar nuevos vs existentes
+        $new = $incoming->filter(fn($d) => empty($d['id']) || !is_numeric($d['id']));
+        $existing = $incoming->filter(fn($d) => !empty($d['id']) && is_numeric($d['id']));
 
-            $data['project_id'] = $project->id;
-            $data['updated_at'] = now();
-            $data['created_at'] = !empty($d['id']) ? ($d['created_at'] ?? now()) : now();
+        // 2) Crear nuevos (sin id)
+        $newRows = $new->map(function ($d) use ($project) {
+            return [
+                'project_id' => $project->id,
+                'type' => $d['type'] ?? null,
+                'title' => $d['title'] ?? '',
+                'url' => $d['url'] ?? null,
+                'description' => $d['description'] ?? '',
+                'status' => $d['status'] ?? 'draft',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        })->values()->all();
 
-            return $data;
-        })->toArray();
+        if (!empty($newRows)) {
+            $project->demos()->createMany($newRows);
+        }
 
-        Demo::upsert(
-            $rows,
-            ['id'],
-            ['project_id', 'type', 'title', 'url', 'description', 'status', 'order', 'updated_at']
-        );
+        // 3) Upsert existentes (con id int)
+        $rows = $existing->map(function ($d) use ($project) {
+            return [
+                'id' => (int) $d['id'],
+                'project_id' => $project->id,
+                'type' => $d['type'] ?? null,
+                'title' => $d['title'] ?? '',
+                'url' => $d['url'] ?? null,
+                'description' => $d['description'] ?? '',
+                'status' => $d['status'] ?? 'draft',
+                'updated_at' => now(),
+            ];
+        })->values()->all();
+
+        if (!empty($rows)) {
+            Demo::upsert(
+                $rows,
+                ['id'],
+                ['project_id', 'type', 'title', 'url', 'description', 'status', 'updated_at']
+            );
+        }
     }
 
     private function upsertInfra(Project $project, array $infra): void

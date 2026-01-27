@@ -7,12 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Demo extends Model
 {
     protected $fillable = [
-        'project_id','type','title','url','description','status','order',
+        'project_id','type','title','url','description','status', 'file_path', 'mime'
     ];
-
-    protected $casts = [
-        'order' => 'integer',
-    ];
-
     public function project(): BelongsTo { return $this->belongsTo(Project::class); }
 }

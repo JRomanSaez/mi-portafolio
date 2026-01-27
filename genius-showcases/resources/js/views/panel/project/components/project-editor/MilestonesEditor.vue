@@ -7,20 +7,23 @@ const statusOptions = computed(() => optionsFrom(MILESTONE_STATUS));
 
 function normalize() {
     // garantiza que status exista y sea null si no viene (evita undefined)
-    items.value = (items.value || []).map((m) => ({
-        ...m,
-        temp_id: m.temp_id ?? (crypto.randomUUID?.() || String(Date.now() + Math.random())),
-        status: m.status ?? null,
-        description: m.description ?? "",
-        title: m.title ?? "",
-        target_date: m.target_date ?? null,
-    }));
+    let changed = false
+
+    for (const m of items.value || []) {
+        if (!m.temp_id) { m.temp_id = crypto.randomUUID?.() || String(Date.now() + Math.random()); changed = true }
+        if (m.status === undefined) { m.status = null; changed = true }
+        if (m.description === undefined) { m.description = ""; changed = true }
+        if (m.title === undefined) { m.title = ""; changed = true }
+        if (m.target_date === undefined) { m.target_date = null; changed = true }
+    }
+
+    if (changed) items.value = items.value
 }
 
 onMounted(normalize);
 
 function add() {
-    items.value.push({
+    items.value.unshift({
         id: null,
         temp_id: crypto.randomUUID?.() || String(Date.now()),
         title: "",

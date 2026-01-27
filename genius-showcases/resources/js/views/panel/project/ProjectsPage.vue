@@ -2,9 +2,11 @@
 import { computed, onMounted } from 'vue'
 import { useProjectsStore } from '@/stores/projects'
 import { PROJECT_STATUS, VISIBILITY, labelOf, badgeOf } from '@/utils/mapper'
+import { useNotifyStore } from '@/stores/notify'
 
 
 const store = useProjectsStore()
+const notify = useNotifyStore()
 
 onMounted(async () => {
     if (!store.projects.length) {
@@ -14,6 +16,16 @@ onMounted(async () => {
 
 const projects = computed(() => store.projects)
 
+const confirmDelete = async (project) => {
+    const ok = confirm(`¿Seguro que quieres eliminar el proyecto "${project.name}"?`)
+    if (!ok) return
+    try {
+        await store.removeProject(project.slug)
+        notify.success('Proyecto eliminado correctamente')
+    } catch (e) {
+        notify.failed('No se pudo eliminar el proyecto')
+    }
+}
 
 </script>
 <template>
@@ -149,8 +161,7 @@ const projects = computed(() => store.projects)
 
                         <!-- Actions (estático) -->
                         <div class="flex items-center gap-2">
-                            <router-link
-                                :to="{ name: 'projects.show', params: { slug: p.slug } }"
+                            <router-link :to="{ name: 'projects.show', params: { slug: p.slug } }"
                                 class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                                 Ver
                             </router-link>
@@ -158,6 +169,11 @@ const projects = computed(() => store.projects)
                                 class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800">
                                 Abrir editor
                             </router-link>
+                            <button @click="confirmDelete(p)"
+                                class="rounded-xl bg-red-50 p-2 text-red-600 hover:bg-red-100 hover:text-red-700 cursor-pointer"
+                                title="Eliminar proyecto">
+                                🗑️
+                            </button>
                         </div>
 
                     </div>

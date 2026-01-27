@@ -62,12 +62,12 @@ class ProjectController extends Controller
 
             $project->load([
                 'infra', // ✅ importante para que $project->infra esté disponible
-                'features' => fn($q) => $q->orderByDesc('is_featured')->orderBy('order')->orderBy('id'),
-                'milestones' => fn($q) => $q->orderBy('order')->orderBy('id'),
-                'demos' => fn($q) => $q->orderBy('order')->orderBy('id'),
+                'features' => fn($q) => $q->orderByDesc('is_featured')->orderBy('id'),
+                'milestones' => fn($q) => $q->orderBy('id'),
+                'demos' => fn($q) => $q->orderBy('id'),
                 'updateLogs' => fn($q) => $q->orderByDesc('created_at')->orderByDesc('id'),
-                'openQuestions' => fn($q) => $q->orderBy('order')->orderBy('id'),
-                'sections' => fn($q) => $q->orderBy('order')->orderBy('id'),
+                'openQuestions' => fn($q) => $q->orderBy('id'),
+                'sections' => fn($q) => $q->orderBy('id'),
             ]);
 
             $projectData = ProjectResponse::from($project)->toArray();
@@ -130,7 +130,6 @@ class ProjectController extends Controller
         $data = array_merge($data, $request->all());
 
         //TODO: Controlar que el proyecto sea del propietario && sanitizar datos
-        
 
         // Buscar proyecto
         $slug = $data['slug'];
@@ -167,8 +166,9 @@ class ProjectController extends Controller
             $project = $action->handle($request->validated());
 
             return response()->json(
-                ProjectResponse::from($project)->toArray()
-            , 201);
+                ProjectResponse::from($project)->toArray(),
+                201
+            );
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -254,6 +254,39 @@ class ProjectController extends Controller
         ]);
     }
 
+    /**
+     * Eliminar proyecto y todas sus relaciones
+     * @param Request $request
+     * @param string $slug
+     */
+    public function destroy(string $slug)
+    {
+        try {
+            //TODO: Controlar que el proyecto a eliminar sea del usuario
+            $project = Project::where('slug', $slug)->firstOrFail(); //$request->input('slug')
+            $project->delete();
+
+            return response()->json(
+                [
+                    'message' => 'Proyecto eliminado correctamente',
+                    'success' => true
+                ],
+                200
+            );
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json([
+                'message' => 'Proyecto no encontrado',
+                'success' => false,
+                'error' => 'project_not_found',
+            ], 404);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Error al eliminar el proyecto',
+                'success' => false,
+                'error' => 'project_delete_error',
+            ], 404);
+        }
+    }
     /* =========================
      * Tabs privados (ordenados)
      * ========================= */
@@ -262,10 +295,9 @@ class ProjectController extends Controller
     {
         return response()->json([
             'project' => $project,
-            'milestones' => $project->milestones()->orderBy('order')->get(),
+            'milestones' => $project->milestones()->get(),
             'featured_features' => $project->features()
                 ->where('is_featured', true)
-                ->orderBy('order')
                 ->get(),
         ]);
     }
@@ -275,7 +307,6 @@ class ProjectController extends Controller
         return response()->json([
             'features' => $project->features()
                 ->orderByDesc('is_featured')
-                ->orderBy('order')
                 ->get(),
         ]);
     }
@@ -295,7 +326,6 @@ class ProjectController extends Controller
     {
         return response()->json([
             'demos' => $project->demos()
-                ->orderBy('order')
                 ->get(),
         ]);
     }
@@ -313,7 +343,6 @@ class ProjectController extends Controller
     {
         return response()->json([
             'open_questions' => $project->openQuestions()
-                ->orderBy('order')
                 ->get(),
         ]);
     }

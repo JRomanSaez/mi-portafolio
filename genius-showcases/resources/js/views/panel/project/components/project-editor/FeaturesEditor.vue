@@ -60,7 +60,7 @@ function remove(item) {
             <div class="sm:col-span-1">
                 <label class="text-xs font-semibold text-slate-600">Filtrar por estado</label>
                 <select v-model="statusFilter"
-                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
+                    class="mt-1 w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
                     <option value="all">Todos</option>
                     <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
                         {{ opt.label }}

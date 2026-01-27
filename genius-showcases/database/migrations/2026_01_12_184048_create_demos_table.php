@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('demos', function (Blueprint $table) {
-           $table->id();
+            $table->id();
 
             $table->foreignId('project_id')->constrained()->cascadeOnDelete();
 
@@ -20,13 +20,14 @@ return new class extends Migration
             $table->string('type')->default('url');
 
             $table->string('title')->nullable();
-            $table->string('url');
             $table->longText('description')->nullable();
 
             // draft|published
             $table->string('status')->default('draft');
-
-            $table->unsignedTinyInteger('order')->default(0);
+            
+            $table->string('url')->nullable();      // externa
+            $table->string('file_path')->nullable();          // subida
+            $table->string('mime')->nullable();               // opcional
 
             $table->timestamps();
 

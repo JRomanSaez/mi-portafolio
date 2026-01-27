@@ -22,8 +22,8 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <OverviewForm v-if="tab === 'overview'" :mode="mode" v-model="project"
                     @removeImage="project.project_image = ''" />
-                
-                <FeaturesEditor v-else-if="tab === 'features'" v-model="project.features" />    
+
+                <FeaturesEditor v-else-if="tab === 'features'" v-model="project.features" />
                 <InfraBoard v-else-if="tab === 'infra'" v-model="project.infra" />
                 <MilestonesEditor v-else-if="tab === 'milestones'" v-model="project.milestones" />
                 <DemosManager v-else-if="tab === 'demos'" v-model="project.demos" />
@@ -38,7 +38,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch, toRaw } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectsStore } from "@/stores/projects";
 
@@ -65,7 +65,7 @@ const tab = ref("overview");
 const confirmDeleteProject = ref(false);
 const saveError = ref("");
 
-// 1) Modelo base para CREATE (shape estable)
+// Modelo base para CREATE (shape estable)
 const EMPTY = {
     id: null,
     slug: "",
@@ -86,21 +86,21 @@ const EMPTY = {
     update_logs: [],
 };
 
-// 2) Draft local editable (lo usan tus v-model)
-const project = reactive(clone(EMPTY));
+// Draft local editable
+const project = ref(clone(EMPTY));
 
-// 3) Snapshot del último guardado (para isDirty/reset)
-const lastSavedSnapshot = ref(JSON.stringify(toRaw(project)));
+// Snapshot del último guardado
+const lastSavedSnapshot = ref(serialize(project.value));
 
 // slug real (una sola fuente)
 const currentSlug = computed(() => props.slug || route.params.slug || "");
 
 // isDirty
-const isDirty = computed(() => JSON.stringify(toRaw(project)) !== lastSavedSnapshot.value);
+const isDirty = computed(() => serialize(project.value) !== lastSavedSnapshot.value);
 
 // validación slug
 const slugIsValid = computed(() => {
-    const s = (project.slug || "").trim();
+    const s = (project.value.slug || "").trim();
     return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length >= 3;
 });
 
@@ -134,7 +134,7 @@ watch(currentSlug, load, { immediate: true });
 
 // Limpia error cuando el usuario cambia el slug
 watch(
-    () => project.slug,
+    () => project.value.slug,
     () => {
         if (saveError.value) saveError.value = "";
     }
@@ -146,7 +146,7 @@ async function save() {
 
     // CREATE
     if (props.mode === "create") {
-        const slug = (project.slug || "").trim();
+        const slug = (project.value.slug || "").trim();
 
         if (!slug) return (saveError.value = "Debes indicar un slug antes de guardar el proyecto.");
         if (!slugIsValid.value) {
@@ -155,16 +155,14 @@ async function save() {
         }
 
         try {
-            const created = await store.createFromEditor(project);
+            const created = await store.createFromEditor(project.value);
 
-            // sincroniza draft con lo que devolvió el backend
-            apply(created || store.current || project);
+            apply(created || store.current || project.value);
 
-            // navegar a edit
-            await router.push({ name: "panel.projects.edit", params: { slug: (created?.slug || project.slug) } });
+            await router.push({ name: "panel.projects.edit", params: { slug: created?.slug || project.value.slug } });
             return;
         } catch (e) {
-            if(error?.response?.status === 409 && error?.response?.data?.error === "project_slug_taken") {
+            if (e?.response?.status === 409 && e?.response?.data?.error === "project_slug_taken") {
                 return (saveError.value = "El slug ya esta en uso.");
             }
             saveError.value = friendlyError(e);
@@ -175,10 +173,9 @@ async function save() {
     // EDIT
     try {
         const slug = currentSlug.value;
-        await store.saveEditor(slug, project);
+        await store.saveEditor(slug, project.value);
 
-        // sincroniza con la fuente de verdad
-        apply(store.current || project);
+        apply(store.current || project.value);
     } catch (e) {
         saveError.value = friendlyError(e);
     }
@@ -197,14 +194,38 @@ async function deleteProject() {
     await router.push({ name: "panel.projects.create" });
 }
 
-// Helpers
+// Helpers mínimos
 function apply(data) {
-    Object.assign(project, clone(data));
-    lastSavedSnapshot.value = JSON.stringify(project);
+    project.value = clone(data);
+    lastSavedSnapshot.value = serialize(project.value);
 }
 
 function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
+}
+
+/**
+ * Serializa SOLO datos, evitando estructuras circulares/reactivas.
+ * - Si llega algo raro, se descarta lo no serializable.
+ */
+function serialize(input) {
+    return JSON.stringify(input, (key, value) => {
+        // Evitar refs/computed/store/reactivos raros que meten ciclos (ReactiveEffect, etc.)
+        if (value && typeof value === "object") {
+            // Si parece un Ref (tiene .value), serializamos su value
+            if (Object.prototype.hasOwnProperty.call(value, "value") && Object.keys(value).length <= 3) {
+                try {
+                    return value.value;
+                } catch {
+                    return undefined;
+                }
+            }
+            // Quitar cosas típicamente no serializables
+            if (value.constructor && ["ReactiveEffect"].includes(value.constructor.name)) return undefined;
+        }
+        if (typeof value === "function") return undefined;
+        return value;
+    });
 }
 
 function friendlyError(e) {

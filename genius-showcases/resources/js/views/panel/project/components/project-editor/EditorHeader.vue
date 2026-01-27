@@ -38,12 +38,18 @@
                     Ver
                 </router-link>
 
-                <button type="button" @click="onSave" :disabled="saving"
-                    class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="button" @click="onSave" :disabled="saving" :class="[
+                    'rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition',
+                    'hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60',
+                    isDirty && !saving
+                        ? 'shadow-[0_0_0_3px_rgba(251,191,36,0.35)] cursor-pointer'
+                        : 'shadow-sm'
+                ]">
                     Guardar cambios
                     <span v-if="isDirty && !saving"
-                        class="ml-2 inline-block h-2 w-2 rounded-full bg-amber-400 align-middle"></span>
+                        class="ml-2 inline-block h-2 w-2 rounded-full bg-amber-400 align-middle" />
                 </button>
+
 
                 <button type="button" @click="$emit('delete')"
                     class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100">
