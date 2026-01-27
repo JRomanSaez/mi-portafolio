@@ -1,7 +1,10 @@
 <template>
-    <button type="button"
-        class="group w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm hover:shadow-md transition"
-        @click="emit('open', demo)">
+    <button type="button" class="group w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-left
+         shadow-sm transition-all duration-300 ease-out
+         hover:scale-[1.02]
+         hover:shadow-[0_8px_30px_rgba(251,191,36,0.25)]
+         focus-visible:scale-[1.02] cursor-pointer" @click="emit('open', demo)">
+
         <div class="relative">
             <img v-if="cover" :src="cover" :alt="demo.title" class="h-40 w-full object-cover" loading="lazy" />
             <div v-else class="h-40 w-full bg-slate-100" />
@@ -49,11 +52,26 @@ const props = defineProps({
 const emit = defineEmits(["open"]);
 
 const cover = computed(() => {
-    // prioridad: cover > thumbnail > primera imagen de assets
     if (props.demo.cover) return props.demo.cover;
     if (props.demo.thumbnail) return props.demo.thumbnail;
+
+    // ✅ si es youtube, pinta thumbnail
+    const url = props.demo.url || "";
+    const id = extractYouTubeId(url);
+    if (id) return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
 
     const first = (props.demo.assets || []).find((a) => a?.type === "image" && a?.src);
     return first?.src ?? null;
 });
+
+function extractYouTubeId(url = "") {
+    const s = String(url || "");
+    const m1 = s.match(/[?&]v=([^&]+)/);
+    if (m1?.[1]) return m1[1];
+    const m2 = s.match(/youtu\.be\/([^?&/]+)/);
+    if (m2?.[1]) return m2[1];
+    const m3 = s.match(/youtube\.com\/embed\/([^?&/]+)/);
+    if (m3?.[1]) return m3[1];
+    return "";
+}
 </script>
