@@ -1,44 +1,88 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from "vue-router";
+import axios from "axios";
 
-import ProjectPage from '@/views/layouts/ProjectPage.vue'
-import DashboardPage from '@/views/panel/project/DashboardPage.vue'
-import ProjectsPage from '@/views/panel/project/ProjectsPage.vue'
+import ProjectPage from "@/views/layouts/ProjectPage.vue";
+import DashboardPage from "@/views/panel/project/DashboardPage.vue";
+import ProjectsPage from "@/views/panel/project/ProjectsPage.vue";
+import ProjectEditorPage from "@/views/panel/project/ProjectEditorPage.vue";
 
-// NUEVO: editor (create/edit)
-import ProjectEditorPage from '@/views/panel/project/ProjectEditorPage.vue'
-import HomeView from '../views/HomeView.vue'
-import NotFound from '../views/components/base/NotFound.vue'
+import HomeView from "@/views/HomeView.vue";
+import NotFound from "@/views/components/base/NotFound.vue";
 
-export default createRouter({
+import LoginPage from "@/views/auth/LoginPage.vue";
+import RegisterPage from "@/views/auth/RegisterPage.vue";
+import ForgotPasswordPage from "@/views/auth/ForgotPasswordPage.vue";
+
+const router = createRouter({
     history: createWebHistory(),
     routes: [
         /** Rutas públicas */
-        { path: '/', name: 'project', component: HomeView },
-        { path: '/projects/:slug', name: 'projects.show', component: ProjectPage },
-
-        /** Panel privado de usuario registrado */
-        { path: '/panel', name: 'panel.dashboard', component: DashboardPage },
-        { path: '/panel/projects', name: 'panel.projects.index', component: ProjectsPage },
-
-        /** Nuevo proyecto */
+        { path: "/", name: "project", component: HomeView },
         {
-            path: '/panel/projects/create',
-            name: 'panel.projects.create',
-            component: ProjectEditorPage,
-            props: { mode: 'create' }, // editor vacío
+            path: "/projects/:slug",
+            name: "projects.show",
+            component: ProjectPage,
         },
-        /** Editar un proyecto */
-        {
-            path: '/panel/projects/:slug/edit',
-            name: 'panel.projects.edit',
-            component: ProjectEditorPage,
-            props: route => ({ mode: 'edit', slug: route.params.slug }),
-        },
-        /** Gestión de errores */
-        // 404 explícita
-        { path: '/404', name: 'not-found', component: NotFound, props: { message: 'No existe esa página.' } },
 
-        // catch-all (cualquier ruta no definida)
-        { path: '/:pathMatch(.*)*', redirect: '/404' },
+        /** Auth */
+        { path: "/login", name: "login", component: LoginPage },
+        { path: "/register", name: "register", component: RegisterPage },
+        {
+            path: "/forgot-password",
+            name: "forgot-password",
+            component: ForgotPasswordPage,
+        },
+
+        /** Panel privado */
+        {
+            path: "/panel",
+            name: "panel.dashboard",
+            component: DashboardPage,
+            meta: { requiresAuth: true },
+        },
+        {
+            path: "/panel/projects",
+            name: "panel.projects.index",
+            component: ProjectsPage,
+            meta: { requiresAuth: true },
+        },
+        {
+            path: "/panel/projects/create",
+            name: "panel.projects.create",
+            component: ProjectEditorPage,
+            props: { mode: "create" },
+            meta: { requiresAuth: true },
+        },
+        {
+            path: "/panel/projects/:slug/edit",
+            name: "panel.projects.edit",
+            component: ProjectEditorPage,
+            props: (route) => ({ mode: "edit", slug: route.params.slug }),
+            meta: { requiresAuth: true },
+        },
+
+        /** Errores */
+        {
+            path: "/404",
+            name: "not-found",
+            component: NotFound,
+            props: { message: "No existe esa página." },
+        },
+        { path: "/:pathMatch(.*)*", redirect: "/404" },
     ],
-})
+});
+
+/** Guard */
+router.beforeEach(async (to) => {
+    if (!to.meta.requiresAuth) return true;
+
+    try {
+        await axios.get("/api/user", { withCredentials: true });
+        return true;
+    } catch {
+        sessionStorage.setItem("redirect_after_login", to.fullPath);
+        return { name: "login" }; // sin query fea
+    }
+});
+
+export default router;

@@ -3,41 +3,32 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\HealthController;
-
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-| API pública de la plataforma
-*/
+use Illuminate\Http\Request;
 
 Route::get('/health', [HealthController::class, 'index']);
 
+/**
+ * Endpoint estándar para saber quién está logueado (lo usa tu guard de Vue)
+ * /api/user
+ */
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+});
+
 Route::prefix('projects')->group(function () {
-    // GET /api/projects
+
+    /** Públicas */
     Route::get('/', [ProjectController::class, 'index'])->name('api.projects.index');
-
-    // POST /api/projects
-    Route::post('/', [ProjectController::class, 'store'])->name('api.projects.store');
-
-    // GET comprueba disponibilidad de slug
-    Route::get('/slug-availability/{slug}', [ProjectController::class, 'slugExists'])
-        ->name('api.projects.slug-availability');
-
-    // GET /api/projects/{slug}
+    Route::get('/slug-availability/{slug}', [ProjectController::class, 'slugExists'])->name('api.projects.slug-availability');
     Route::get('{slug}', [ProjectController::class, 'show'])->name('api.projects.show');
 
-    // PUT /api/projects/{slug}
-    Route::put('{slug}', [ProjectController::class, 'update'])->name('api.projects.update');
+    /** Privadas (requiere sesión) */
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/', [ProjectController::class, 'store'])->name('api.projects.store');
+        Route::put('{slug}', [ProjectController::class, 'update'])->name('api.projects.update');
+        Route::delete('{slug}', [ProjectController::class, 'destroy'])->name('api.projects.destroy');
 
-    // DELETE /api/projects/{slug}
-    Route::delete('{slug}', [ProjectController::class, 'destroy'])->name('api.projects.destroy');
-
-    // POST /api/projects/{slug}/image
-    Route::post('{slug}/image', [ProjectController::class, 'uploadImage'])
-        ->name('api.projects.image.upload');
-
-    // DELETE /api/projects/{slug}/image
-    Route::delete('{slug}/image', [ProjectController::class, 'deleteImage'])
-        ->name('api.projects.image.delete');
+        Route::post('{slug}/image', [ProjectController::class, 'uploadImage'])->name('api.projects.image.upload');
+        Route::delete('{slug}/image', [ProjectController::class, 'deleteImage'])->name('api.projects.image.delete');
+    });
 });
