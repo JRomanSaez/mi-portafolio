@@ -74,10 +74,9 @@ const props = defineProps({
     modelValue: {
         type: Object,
         default: () => ({
-            first_name: "",
-            last_name: "",
+            name: "",
+            lastname: "",
             email: "",
-            phone: "",
             updated_at: null,
         }),
     },

@@ -7,16 +7,7 @@ use Illuminate\Http\Request;
 
 Route::get('/health', [HealthController::class, 'index']);
 
-/**
- * Endpoint estándar para saber quién está logueado (lo usa tu guard de Vue)
- * /api/user
- */
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
-
 Route::prefix('projects')->group(function () {
-
     /** Públicas */
     Route::get('/', [ProjectController::class, 'index'])->name('api.projects.index');
     Route::get('/slug-availability/{slug}', [ProjectController::class, 'slugExists'])->name('api.projects.slug-availability');

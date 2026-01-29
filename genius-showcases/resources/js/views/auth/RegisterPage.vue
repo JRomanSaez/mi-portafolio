@@ -10,59 +10,51 @@
         <form class="space-y-4" @submit.prevent="submit">
           <div>
             <label class="block text-sm font-medium text-gray-700">Nombre</label>
-            <input
-              v-model.trim="form.name"
-              type="text"
-              autocomplete="name"
-              required
+            <input v-model.trim="form.name" type="text" autocomplete="name" required
               class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
-              placeholder="Tu nombre"
-            />
+              placeholder="Tu nombre" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Apellidos</label>
+            <input v-model.trim="form.lastname" type="text" autocomplete="lastname" required
+              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
+              placeholder="Tu nombre" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Apodo - Nombre de usuario</label>
+            <input v-model.trim="form.lastname" type="text" autocomplete="lastname" required
+              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
+              placeholder="Tu nombre" />
+            <small>No puede contener espacios</small>
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700">Email</label>
-            <input
-              v-model.trim="form.email"
-              type="email"
-              autocomplete="email"
-              required
+            <input v-model.trim="form.email" type="email" autocomplete="email" required
               class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
-              placeholder="tu@email.com"
-            />
+              placeholder="tu@email.com" />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700">Contraseña</label>
-            <input
-              v-model="form.password"
-              type="password"
-              autocomplete="new-password"
-              required
+            <input v-model="form.password" type="password" autocomplete="new-password" required
               class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
-              placeholder="••••••••"
-            />
+              placeholder="••••••••" />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700">Confirmar contraseña</label>
-            <input
-              v-model="form.password_confirmation"
-              type="password"
-              autocomplete="new-password"
-              required
+            <input v-model="form.password_confirmation" type="password" autocomplete="new-password" required
               class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
-              placeholder="••••••••"
-            />
+              placeholder="••••••••" />
           </div>
 
           <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
 
-          <button
-            type="submit"
-            :disabled="loading"
-            class="w-full rounded-lg bg-gray-900 text-white py-2.5 font-medium hover:bg-gray-800 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
+          <button type="submit" :disabled="loading"
+            class="w-full rounded-lg bg-gray-900 text-white py-2.5 font-medium hover:bg-gray-800 disabled:opacity-60 disabled:cursor-not-allowed">
             {{ loading ? "Creando..." : "Crear cuenta" }}
           </button>
         </form>
@@ -79,16 +71,20 @@
 </template>
 
 <script setup>
-import axios from "axios";
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
 
 const router = useRouter();
+const auth = useAuthStore();
+
 const loading = ref(false);
 const error = ref("");
 
 const form = reactive({
   name: "",
+  lastname: "",
+  username: "",
   email: "",
   password: "",
   password_confirmation: "",
@@ -100,15 +96,24 @@ function firstValidationError(errors) {
   return errors[key]?.[0] || "Datos inválidos.";
 }
 
+function sanitizeRedirect(value) {
+  if (!value || typeof value !== "string") return "/panel";
+  if (!value.startsWith("/")) return "/panel";
+  if (value.startsWith("/login") || value.startsWith("/register")) return "/panel";
+  return value;
+}
+
 async function submit() {
   loading.value = true;
   error.value = "";
 
   try {
-    await axios.get("/sanctum/csrf-cookie");
-    await axios.post("/register", form);
+    await auth.register(form);
 
-    await router.push("/panel");
+    const stored = sessionStorage.getItem("redirect_after_login");
+    sessionStorage.removeItem("redirect_after_login");
+
+    await router.push(sanitizeRedirect(stored));
   } catch (e) {
     if (e?.response?.status === 422) {
       error.value = firstValidationError(e.response.data?.errors);

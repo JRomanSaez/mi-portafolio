@@ -39,34 +39,23 @@
 </template>
 
 <script setup>
-import axios from "axios";
-import { onMounted, ref } from "vue";
+import { useAuthStore } from "@/stores/auth";
+import { onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
 
 const router = useRouter();
+const auth = useAuthStore();
 
-const user = ref(null);
-const loading = ref(true);
+const user = computed(() => auth.user);
+const loading = computed(() => auth.loading);
 
-async function fetchUser() {
-    try {
-        const { data } = await axios.get("/api/user");
-        user.value = data;
-    } catch {
-        user.value = null;
-    } finally {
-        loading.value = false;
-    }
-}
+
+onMounted(() => {
+  if (!auth.initialized) auth.fetchUser();
+});
 
 async function logout() {
-    try {
-        await axios.post("/logout");
-    } finally {
-        user.value = null;
-        router.push("/");
-    }
+  await auth.logout();
+  router.push("/");
 }
-
-onMounted(fetchUser);
 </script>

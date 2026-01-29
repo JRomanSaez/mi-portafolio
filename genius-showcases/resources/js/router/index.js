@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import axios from "axios";
+import { useAuthStore } from "@/stores/auth";
 
 import ProjectPage from "@/views/layouts/ProjectPage.vue";
 import DashboardPage from "@/views/panel/project/DashboardPage.vue";
@@ -74,15 +75,21 @@ const router = createRouter({
 
 /** Guard */
 router.beforeEach(async (to) => {
+    const auth = useAuthStore();
+
+    // inicializa una vez
+    if (!auth.initialized) {
+        await auth.fetchUser();
+    }
+
     if (!to.meta.requiresAuth) return true;
 
-    try {
-        await axios.get("/api/user", { withCredentials: true });
-        return true;
-    } catch {
+    if (!auth.isAuthenticated) {
         sessionStorage.setItem("redirect_after_login", to.fullPath);
-        return { name: "login" }; // sin query fea
+        return { name: "login" };
     }
+
+    return true;
 });
 
 export default router;
