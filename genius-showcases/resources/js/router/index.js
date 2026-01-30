@@ -13,6 +13,8 @@ import NotFound from "@/views/components/base/NotFound.vue";
 import LoginPage from "@/views/auth/LoginPage.vue";
 import RegisterPage from "@/views/auth/RegisterPage.vue";
 import ForgotPasswordPage from "@/views/auth/ForgotPasswordPage.vue";
+import ResetPasswordPage from "@/views/auth/ResetPasswordPage.vue";
+import PublicUserProjectsPage from "../views/pages/PublicUserProjectsPage.vue";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -24,6 +26,11 @@ const router = createRouter({
             name: "projects.show",
             component: ProjectPage,
         },
+        {
+            path: "/u/:username",
+            name: "public.user",
+            component: PublicUserProjectsPage,
+        },
 
         /** Auth */
         { path: "/login", name: "login", component: LoginPage },
@@ -32,6 +39,14 @@ const router = createRouter({
             path: "/forgot-password",
             name: "forgot-password",
             component: ForgotPasswordPage,
+        },
+        {
+            path: "/password-reset/:token",
+            name: "password-reset",
+            component: ResetPasswordPage,
+            props: (route) => ({
+                token: route.params.token,
+            }),
         },
 
         /** Panel privado */
@@ -67,9 +82,18 @@ const router = createRouter({
             path: "/404",
             name: "not-found",
             component: NotFound,
-            props: { message: "No existe esa página." },
+            props: (route) => ({
+                message: "No existe esa página.",
+                from: route.query.from || null,
+            }),
         },
-        { path: "/:pathMatch(.*)*", redirect: "/404" },
+        {
+            path: "/:pathMatch(.*)*",
+            redirect: (to) => ({
+                name: "not-found",
+                query: { from: to.fullPath },
+            }),
+        },
     ],
 });
 

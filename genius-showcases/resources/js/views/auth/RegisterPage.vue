@@ -23,11 +23,11 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700">Apodo - Nombre de usuario</label>
-            <input v-model.trim="form.lastname" type="text" autocomplete="lastname" required
+            <label class="block text-sm font-medium text-gray-700">Apodo|Username</label>
+            <input v-model.trim="form.username" type="text" autocomplete="username" required
               class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
-              placeholder="Tu nombre" />
-            <small>No puede contener espacios</small>
+              placeholder="john_doe" />
+            <small class="text-xs text-gray-500">Solo letras, numeros y guiones.</small>
           </div>
 
           <div>

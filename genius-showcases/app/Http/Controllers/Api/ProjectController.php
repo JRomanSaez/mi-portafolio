@@ -29,7 +29,9 @@ class ProjectController extends Controller
      */
     public function index(Request $request)
     {
-        $projects = Project::orderByDesc('updated_at')
+        $user = $request->user() ?? throw new Exception('User not found');
+        $projects = Project::where('user_id', $user->id)
+            ->orderByDesc('updated_at')
             ->get([
                 'id',
                 'slug',
@@ -163,7 +165,8 @@ class ProjectController extends Controller
     {
         try {
 
-            $project = $action->handle($request->validated());
+            $user = $request->user() ?? throw new Exception('User not found');
+            $project = $action->handle($request->validated(), $user->id);
 
             return response()->json(
                 ProjectResponse::from($project)->toArray(),

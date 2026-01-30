@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 class Project extends Model
 {
     protected $fillable = [
+        'user_id',
         'slug',
         'name',
         'tagline',
@@ -61,5 +62,10 @@ class Project extends Model
         return $value
             ? url(Storage::disk('public')->url($value))
             : null;
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

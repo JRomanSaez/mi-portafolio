@@ -59,7 +59,6 @@
 </template>
 
 <script setup>
-import axios from "axios";
 import { reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";

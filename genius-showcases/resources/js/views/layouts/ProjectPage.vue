@@ -13,19 +13,6 @@
         <div class="mx-auto max-w-6xl px-4 py-6 space-y-5">
             <!-- HEADER -->
             <ProjectHeader :project="project" @change-cover="onChangeCover" />
-
-            <div class="flex items-center justify-end gap-2">
-                <router-link :to="{ name: 'panel.projects.create' }"
-                    class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50">
-                    + Crear
-                </router-link>
-
-                <router-link :to="{ name: 'panel.projects.edit', params: { slug: route.params.slug } }"
-                    class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
-                    Editar
-                </router-link>
-            </div>
-
             <!-- STATS ROW -->
             <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

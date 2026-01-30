@@ -51,5 +51,21 @@ export const useAuthStore = defineStore("auth", {
                 this.initialized = true;
             }
         },
+        async requestPasswordReset(payload) {
+            await axios.get("/sanctum/csrf-cookie", { withCredentials: true });
+            // Laravel suele usar POST /forgot-password
+            return axios.post("/forgot-password", payload, {
+                withCredentials: true,
+            });
+        },
+        async resetPassword(payload) {
+            await axios.get("/sanctum/csrf-cookie", { withCredentials: true });
+            const res = await axios.post("/reset-password", payload, {
+                withCredentials: true,
+            });
+            await this.fetchUser().catch(() => {});
+
+            return res;
+        },
     },
 });

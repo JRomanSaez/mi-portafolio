@@ -9,11 +9,12 @@ use Illuminate\Support\Facades\DB;
 
 class CreateProjectAction
 {
-    public function handle(array $data): Project
+    public function handle(array $data, int $userId): Project
     {
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $userId) {
             $project = Project::create([
                 'name' => $data['name'],
+                'user_id' => $userId,
                 'slug' => $data['slug'],
                 'tagline' => $data['tagline'] ?? null,
                 'description' => $data['description'] ?? null,
