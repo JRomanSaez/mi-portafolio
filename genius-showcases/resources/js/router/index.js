@@ -101,9 +101,15 @@ const router = createRouter({
 router.beforeEach(async (to) => {
     const auth = useAuthStore();
 
-    // inicializa una vez
     if (!auth.initialized) {
         await auth.fetchUser();
+    }
+
+    if (to.name === "login" && auth.isAuthenticated) {
+        const redirect =
+            sessionStorage.getItem("redirect_after_login") || "/panel";
+        sessionStorage.removeItem("redirect_after_login");
+        return redirect;
     }
 
     if (!to.meta.requiresAuth) return true;

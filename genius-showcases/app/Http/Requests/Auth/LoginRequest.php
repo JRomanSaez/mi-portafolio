@@ -52,7 +52,6 @@ class LoginRequest extends FormRequest
         $user = Auth::user();
 
         if ($user && method_exists($user, 'hasVerifiedEmail') && ! $user->hasVerifiedEmail()) {
-            Auth::logout();
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

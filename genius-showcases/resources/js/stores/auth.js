@@ -6,6 +6,7 @@ export const useAuthStore = defineStore("auth", {
         user: null,
         loading: false,
         initialized: false,
+        _fetchUserPromise: null,
     }),
 
     getters: {
@@ -14,21 +15,28 @@ export const useAuthStore = defineStore("auth", {
 
     actions: {
         async fetchUser() {
-            // Evita spamear llamadas
-            if (this.loading) return;
+            if (this._fetchUserPromise) return this._fetchUserPromise;
 
             this.loading = true;
-            try {
-                const { data } = await axios.get("/user", {
-                    withCredentials: true,
-                });
-                this.user = data;
-            } catch {
-                this.user = null;
-            } finally {
-                this.loading = false;
-                this.initialized = true;
-            }
+
+            this._fetchUserPromise = (async () => {
+                try {
+                    const { data } = await axios.get("/user", {
+                        withCredentials: true,
+                    });
+                    this.user = data;
+                    return data;
+                } catch (e) {
+                    this.user = null;
+                    return null;
+                } finally {
+                    this.loading = false;
+                    this.initialized = true;
+                    this._fetchUserPromise = null;
+                }
+            })();
+
+            return this._fetchUserPromise;
         },
 
         async register(payload) {
