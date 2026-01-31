@@ -24,11 +24,14 @@
 
                     <!-- Logueado -->
                     <template v-else-if="user">
+                        <RouterLink to="/panel" class="text-sm font-medium text-gray-700 hover:text-gray-900">
+                            Mi Panel
+                        </RouterLink>
                         <RouterLink to="/panel/projects" class="text-sm font-medium text-gray-700 hover:text-gray-900">
                             Mis proyectos
                         </RouterLink>
 
-                        <button @click="logout" class="text-sm font-medium text-red-600 hover:underline">
+                        <button @click="logout" class="text-sm font-medium text-red-600 hover:underline cursor-pointer">
                             Salir
                         </button>
                     </template>
@@ -51,11 +54,11 @@ const loading = computed(() => auth.loading);
 
 
 onMounted(() => {
-  if (!auth.initialized) auth.fetchUser();
+    if (!auth.initialized) auth.fetchUser();
 });
 
 async function logout() {
-  await auth.logout();
-  router.push("/");
+    await auth.logout();
+    router.push("/");
 }
 </script>
