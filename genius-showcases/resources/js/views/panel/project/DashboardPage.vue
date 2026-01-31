@@ -122,8 +122,18 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import ProfileCard from "@/views/panel/project/ProfileCard.vue";
+import { useAuthStore } from "@/stores/auth";
+
+const auth = useAuthStore();
+/** Obtenemos los datos del usuario */
+const profile = ref({
+    name: auth.user.name,
+    lastname: auth.user.lastname,
+    email: auth.user.email,
+    updated_at: auth.user.updated_at,
+});
 
 /**
  * Mock temporal:
@@ -142,6 +152,10 @@ const stats = computed(() => ({
     planned: projects.filter((p) => p.status === "planned").length,
     done: projects.filter((p) => p.status === "done").length,
 }));
+
+function onSaveProfile(data) {
+    console.log("onSaveProfile", data);
+}
 
 /**
  * Componente local (para no crear archivo aún)

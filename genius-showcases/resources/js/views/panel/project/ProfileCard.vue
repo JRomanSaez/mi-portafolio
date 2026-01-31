@@ -19,14 +19,14 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label class="text-sm font-medium text-slate-900">Nombre</label>
-                    <input v-model="form.first_name" type="text"
+                    <input v-model="form.name" type="text"
                         class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-0 focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
                         placeholder="Juan" />
                 </div>
 
                 <div>
                     <label class="text-sm font-medium text-slate-900">Apellidos</label>
-                    <input v-model="form.last_name" type="text"
+                    <input v-model="form.lastname" type="text"
                         class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-0 focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
                         placeholder="Pérez" />
                 </div>
@@ -39,14 +39,9 @@
                bg-slate-200 text-slate-700
                px-3 py-2 text-sm outline-none
                cursor-not-allowed
-               disabled:opacity-100" placeholder="juan@genius.dev" />
+               disabled:opacity-100" placeholder="nombre@example.com" />
                 </div>
-                <div>
-                    <label class="text-sm font-medium text-slate-900">Teléfono</label>
-                    <input v-model="form.phone" type="tel"
-                        class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-0 focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
-                        placeholder="+34 600 000 000" />
-                </div>
+            
             </div>
 
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -68,7 +63,9 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from "vue";
+import { computed, reactive, ref, watch, toRaw } from "vue";
+import { parseDate } from "@/utils/dataParser";
+
 
 const props = defineProps({
     modelValue: {
@@ -81,45 +78,35 @@ const props = defineProps({
         }),
     },
 });
+/** Parseamos la fecha */
+const lastUpdatedLabel = computed(() =>
+    parseDate(props.modelValue?.updated_at)
+);
+
+/** Obtenemos el formulario y su copia */
+const form = reactive(props.modelValue);
+const original = reactive(clone(props.modelValue));
+
+/** Verificamos si hay cambios */
+const dirty = ref(false);
+
+
 
 const emit = defineEmits(["update:modelValue", "save"]);
 
 const saving = ref(false);
-const dirty = ref(false);
-
-const original = ref(structuredClone(props.modelValue));
-const form = reactive(structuredClone(props.modelValue));
-
-watch(
-    () => props.modelValue,
-    (val) => {
-        original.value = structuredClone(val);
-        Object.assign(form, structuredClone(val));
-        dirty.value = false;
-    },
-    { deep: true }
-);
-
-watch(
-    form,
-    () => {
-        dirty.value = JSON.stringify(form) !== JSON.stringify(original.value);
-        emit("update:modelValue", structuredClone(form));
-    },
-    { deep: true }
-);
-
-const lastUpdatedLabel = computed(() => {
-    if (!props.modelValue?.updated_at) return "—";
-    const d = new Date(props.modelValue.updated_at);
-    return d.toLocaleString();
-});
+function clone(v){
+    return structuredClone(toRaw(v || {}));
+}
 
 async function save() {
     saving.value = true;
 
-    // Simulación de guardado (luego será API)
-    await new Promise((r) => setTimeout(r, 350));
+    if (!dirty.value) {
+        saving.value = false;
+        return;
+    }
+
 
     const payload = {
         ...structuredClone(form),
