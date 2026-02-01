@@ -24,6 +24,10 @@
 
                     <!-- Logueado -->
                     <template v-else-if="user">
+                        <a :href="`/u/${user.username}`">
+                            <p class="text-sm font-medium text-gray-700">Perfil Público</p>
+                        </a>
+
                         <RouterLink to="/panel" class="text-sm font-medium text-gray-700 hover:text-gray-900">
                             Mi Panel
                         </RouterLink>
