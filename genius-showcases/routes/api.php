@@ -3,9 +3,14 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\MeController;
 use Illuminate\Http\Request;
 
 Route::get('/health', [HealthController::class, 'index']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::put('/me', [MeController::class, 'update']);
+});
 
 Route::prefix('projects')->group(function () {
     /** Públicas */

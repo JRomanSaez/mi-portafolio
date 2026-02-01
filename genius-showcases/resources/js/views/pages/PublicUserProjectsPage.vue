@@ -23,8 +23,7 @@ const projects = computed(() => store.projects);
         <div class="flex items-start justify-between gap-6">
           <div class="min-w-0">
             <div
-              class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white"
-            >
+              class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white">
               <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
               Portfolio público
             </div>
@@ -38,22 +37,6 @@ const projects = computed(() => store.projects);
               Proyectos publicados públicamente. Puedes abrir cada proyecto para ver sus detalles.
             </p>
           </div>
-
-          <div class="flex items-center gap-3 shrink-0">
-            <RouterLink
-              :to="{ name: 'project' }"
-              class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-900 shadow-sm hover:bg-slate-50"
-            >
-              Volver al inicio
-            </RouterLink>
-
-            <RouterLink
-              :to="{ name: 'login' }"
-              class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800"
-            >
-              Iniciar sesión
-            </RouterLink>
-          </div>
         </div>
 
         <!-- User card -->
@@ -61,8 +44,7 @@ const projects = computed(() => store.projects);
           <div class="flex items-center justify-between gap-4">
             <div class="flex items-center gap-4 min-w-0">
               <div
-                class="h-12 w-12 rounded-2xl border border-slate-200 bg-slate-100 flex items-center justify-center text-slate-500"
-              >
+                class="h-12 w-12 rounded-2xl border border-slate-200 bg-slate-100 flex items-center justify-center text-slate-500">
                 <!-- placeholder avatar -->
                 <span class="text-sm font-semibold">
                   {{ (user?.name || route.params.username).slice(0, 1).toUpperCase() }}
@@ -92,11 +74,7 @@ const projects = computed(() => store.projects);
     <div class="mx-auto max-w-6xl px-6 py-10">
       <!-- Loading state -->
       <div v-if="store.loading" class="grid gap-4 md:grid-cols-2">
-        <div
-          v-for="i in 6"
-          :key="i"
-          class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-        >
+        <div v-for="i in 6" :key="i" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div class="flex items-start justify-between gap-4">
             <div class="flex items-start gap-3 w-full">
               <div class="h-11 w-11 rounded-xl bg-slate-100 animate-pulse"></div>
@@ -122,18 +100,14 @@ const projects = computed(() => store.projects);
       </div>
 
       <!-- Empty state -->
-      <div
-        v-else-if="projects.length === 0"
-        class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"
-      >
+      <div v-else-if="projects.length === 0"
+        class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
         <p class="text-sm font-medium text-slate-900">No hay proyectos públicos todavía</p>
         <p class="mt-2 text-sm text-slate-600">
           Este usuario aún no ha publicado proyectos. Vuelve más tarde.
         </p>
-        <RouterLink
-          :to="{ name: 'project' }"
-          class="mt-5 inline-flex rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-        >
+        <RouterLink :to="{ name: 'project' }"
+          class="mt-5 inline-flex rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
           Ir al inicio
         </RouterLink>
       </div>
@@ -147,20 +121,12 @@ const projects = computed(() => store.projects);
         </div>
 
         <div class="mt-6 grid gap-4 md:grid-cols-2">
-          <article
-            v-for="p in projects"
-            :key="p.slug"
-            class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-shadow"
-          >
+          <article v-for="p in projects" :key="p.slug"
+            class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-start justify-between gap-4">
               <div class="flex items-start gap-3 min-w-0">
                 <div class="h-11 w-11 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shrink-0">
-                  <img
-                    v-if="p.project_image"
-                    :src="p.project_image"
-                    alt=""
-                    class="h-full w-full object-cover"
-                  />
+                  <img v-if="p.project_image" :src="p.project_image" alt="" class="h-full w-full object-cover" />
                 </div>
 
                 <div class="min-w-0">
@@ -177,25 +143,21 @@ const projects = computed(() => store.projects);
 
                   <div class="mt-3 flex flex-wrap items-center gap-2">
                     <!-- Status -->
-                    <span
-                      class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
-                      :class="badgeOf(PROJECT_STATUS, p.status)"
-                    >
+                    <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
+                      :class="badgeOf(PROJECT_STATUS, p.status)">
                       <span class="h-2 w-2 rounded-full" :class="badgeOf(PROJECT_STATUS, p.status)"></span>
                       {{ labelOf(PROJECT_STATUS, p.status) }}
                     </span>
 
                     <!-- Visibility -->
                     <span
-                      class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700"
-                    >
+                      class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
                       {{ labelOf(VISIBILITY, p.visibility) }}
                     </span>
 
                     <!-- Version -->
                     <span
-                      class="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
-                    >
+                      class="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
                       v{{ p.version || "0.1.0" }}
                     </span>
                   </div>
@@ -204,8 +166,7 @@ const projects = computed(() => store.projects);
 
               <RouterLink
                 class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
-                :to="{ name: 'projects.show', params: { slug: p.slug } }"
-              >
+                :to="{ name: 'projects.show', params: { slug: p.slug } }">
                 Ver
               </RouterLink>
             </div>

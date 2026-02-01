@@ -64,3 +64,8 @@ export async function checkSlugAvailability(slug) {
     // esperado: { available: boolean }
     return data;
 }
+
+export async function updateMyProfile(profilePatch) {
+    const { data } = await http.put("/me", profilePatch);
+    return data; 
+}

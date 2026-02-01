@@ -41,7 +41,7 @@
                cursor-not-allowed
                disabled:opacity-100" placeholder="nombre@example.com" />
                 </div>
-            
+
             </div>
 
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -66,7 +66,6 @@
 import { computed, reactive, ref, watch, toRaw } from "vue";
 import { parseDate } from "@/utils/dataParser";
 
-
 const props = defineProps({
     modelValue: {
         type: Object,
@@ -78,26 +77,41 @@ const props = defineProps({
         }),
     },
 });
-/** Parseamos la fecha */
-const lastUpdatedLabel = computed(() =>
-    parseDate(props.modelValue?.updated_at)
-);
-
-/** Obtenemos el formulario y su copia */
-const form = reactive(props.modelValue);
-const original = reactive(clone(props.modelValue));
-
-/** Verificamos si hay cambios */
-const dirty = ref(false);
-
-
 
 const emit = defineEmits(["update:modelValue", "save"]);
 
-const saving = ref(false);
-function clone(v){
+function clone(v) {
     return structuredClone(toRaw(v || {}));
 }
+
+/** Copia local (NO mutar props) */
+const form = reactive(clone(props.modelValue));
+const original = ref(clone(props.modelValue));
+
+/** Si el padre cambia el modelValue, sincronizamos el form */
+watch(
+    () => props.modelValue,
+    (nv) => {
+        Object.assign(form, clone(nv));
+        original.value = clone(nv);
+        dirty.value = false;
+    },
+    { deep: true }
+);
+
+/** Dirty: comparar form vs original */
+const dirty = ref(false);
+watch(
+    form,
+    () => {
+        dirty.value = JSON.stringify(form) !== JSON.stringify(original.value);
+    },
+    { deep: true }
+);
+
+const lastUpdatedLabel = computed(() => parseDate(props.modelValue?.updated_at));
+
+const saving = ref(false);
 
 async function save() {
     saving.value = true;
@@ -107,14 +121,20 @@ async function save() {
         return;
     }
 
-
     const payload = {
-        ...structuredClone(form),
+        ...clone(form),
         updated_at: new Date().toISOString(),
     };
 
-    // “Persistimos” en el padre
+    // Actualiza el v-model del padre
+    emit("update:modelValue", payload);
+
+    // Notifica “persistencia” (API/store/etc.)
     emit("save", payload);
+
+    // Resetea el original para que quede como “guardado”
+    original.value = clone(payload);
+    dirty.value = false;
 
     saving.value = false;
 }

@@ -125,6 +125,7 @@
 import { computed, ref } from "vue";
 import ProfileCard from "@/views/panel/project/ProfileCard.vue";
 import { useAuthStore } from "@/stores/auth";
+import { updateMyProfile } from "@/services/api";
 
 const auth = useAuthStore();
 /** Obtenemos los datos del usuario */
@@ -153,8 +154,35 @@ const stats = computed(() => ({
     done: projects.filter((p) => p.status === "done").length,
 }));
 
-function onSaveProfile(data) {
-    console.log("onSaveProfile", data);
+async function onSaveProfile(data) {
+    try {
+        // solo mandamos lo que se puede editar
+        const payload = {
+            name: data.name,
+            lastname: data.lastname,
+        };
+
+        const res = await updateMyProfile(payload);
+
+        // si tu backend devuelve { user: ... }
+        const user = res.user ?? res;
+
+        // actualiza v-model local
+        profile.value = {
+            ...profile.value,
+            name: user.name,
+            lastname: user.lastname,
+            email: user.email,
+            updated_at: user.updated_at,
+        };
+
+        // actualiza store auth (si lo usas globalmente)
+        auth.user = user;
+
+    } catch (e) {
+        console.error("Error updating profile", e);
+        // aquí puedes mostrar toast/notificación
+    }
 }
 
 /**
