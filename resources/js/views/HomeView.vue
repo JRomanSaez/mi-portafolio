@@ -286,7 +286,7 @@
                         <p class="text-sm text-slate-200">
                             “Ahora envío un link y en 1 minuto entienden el proyecto. Mucho más profesional.”
                         </p>
-                        <p class="mt-4 text-xs font-semibold text-white">— Usuario</p>
+                        <p class="mt-4 text-xs font-semibold text-white">— Antonio Pérez</p>
                     </div>
 
                     <div class="rounded-2xl bg-white/10 p-6 ring-1 ring-white/15">
@@ -294,7 +294,7 @@
                             “Me gusta que tenga secciones para demo y arquitectura. Es justo lo que pedían en
                             entrevistas.”
                         </p>
-                        <p class="mt-4 text-xs font-semibold text-white">— Usuario</p>
+                        <p class="mt-4 text-xs font-semibold text-white">— Carla García</p>
                     </div>
 
                     <div class="rounded-2xl bg-white/10 p-6 ring-1 ring-white/15">
@@ -302,7 +302,7 @@
                             “La visibilidad privado/público me permite prepararlo con calma y publicarlo cuando está
                             listo.”
                         </p>
-                        <p class="mt-4 text-xs font-semibold text-white">— Usuario</p>
+                        <p class="mt-4 text-xs font-semibold text-white">— Luis Rodríguez</p>
                     </div>
                 </div>
 

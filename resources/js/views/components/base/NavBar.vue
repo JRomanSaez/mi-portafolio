@@ -5,7 +5,7 @@
                 <!-- Logo -->
                 <RouterLink to="/" class="flex items-center gap-2">
                     <!-- Puedes sustituir esto por un SVG o imagen -->
-                    <span class="text-lg font-semibold text-gray-900">MiPortfolio</span>
+                    <span class="text-lg font-semibold text-gray-900">Portfolio - Project Show</span>
                 </RouterLink>
 
                 <!-- Navegación derecha -->
