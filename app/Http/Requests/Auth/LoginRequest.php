@@ -49,16 +49,6 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        $user = Auth::user();
-
-        if ($user && method_exists($user, 'hasVerifiedEmail') && ! $user->hasVerifiedEmail()) {
-            RateLimiter::hit($this->throttleKey());
-
-            throw ValidationException::withMessages([
-                'email' => 'Debes verificar tu correo electrónico antes de acceder.',
-            ]);
-        }
-
         RateLimiter::clear($this->throttleKey());
     }
 
