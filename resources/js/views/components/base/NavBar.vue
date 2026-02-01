@@ -32,7 +32,7 @@
                             Mi Panel
                         </RouterLink>
                         <RouterLink to="/panel/projects" class="text-sm font-medium text-gray-700 hover:text-gray-900">
-                            Mis proyectos
+                            Mis Proyectos
                         </RouterLink>
 
                         <button @click="logout" class="text-sm font-medium text-red-600 hover:underline cursor-pointer">
