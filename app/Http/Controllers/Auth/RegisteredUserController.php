@@ -44,6 +44,8 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->string('password')),
         ]);
 
+        Auth::login($user);
+
         event(new Registered($user));
         return response()->noContent();
     }
