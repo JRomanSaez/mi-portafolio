@@ -13,6 +13,7 @@ use App\Services\Projects\Dtos\UpdateProjectData;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
@@ -224,8 +225,14 @@ class ProjectController extends Controller
         ]);
 
         $file = $request->file('file');
+        $directory = "projects/{$slug}/demos";
+
+        // Crear la carpeta con ruta absoluta (evita fallos en algunos servidores)
+        $fullPath = Storage::disk('public')->path($directory);
+        File::ensureDirectoryExists($fullPath, 0755);
+
         $path = $file->storeAs(
-            "projects/{$slug}/demos",
+            $directory,
             Str::uuid()->toString() . '.' . $file->getClientOriginalExtension(),
             'public'
         );
