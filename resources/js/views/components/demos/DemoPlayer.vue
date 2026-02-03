@@ -112,8 +112,14 @@ watch(
 
 const images = computed(() => {
     const a = props.demo?.assets;
-    if (!Array.isArray(a)) return [];
-    return a.filter((x) => x && x.type === "image" && x.src);
+    if (Array.isArray(a) && a.length) {
+        return a.filter((x) => x && x.type === "image" && x.src);
+    }
+    // ✅ demo con imagen subida (file_url desde API)
+    if (props.demo?.file_url && props.demo?.type === "image") {
+        return [{ type: "image", src: props.demo.file_url, alt: props.demo.title }];
+    }
+    return [];
 });
 
 const activeImage = computed(() => images.value[activeIndex.value] || null);
@@ -125,7 +131,11 @@ function resolveMedia(src) {
     return "/" + s.replace(/^\/+/, "");
 }
 
-const resolvedUrl = computed(() => resolveMedia(props.demo?.url || ""));
+const resolvedUrl = computed(() => {
+    // Vídeo/imagen subido (file_url desde API)
+    if (props.demo?.file_url) return props.demo.file_url;
+    return resolveMedia(props.demo?.url || "");
+});
 const provider = computed(() => String(props.demo?.provider || "").toLowerCase());
 
 const videoMode = computed(() => {

@@ -16,9 +16,8 @@ watch(
 
             // si viene de BD con url, márcalo como external si no viene source
             if (!d.source && d.url) d.source = "external";
-
-            // si viene de BD con file_path o similar, podrás marcar upload más adelante
-            // if (!d.source && d.file_path) d.source = "upload";
+            // si viene de BD con file_path (imagen/vídeo subido), marcar como upload
+            if (!d.source && d.file_path) d.source = "upload";
         });
     },
     { immediate: true, deep: true }
@@ -102,6 +101,13 @@ function externalPreview(d) {
     return "";
 }
 
+/** URL para preview: local (d.preview) o guardado en storage (d.file_url desde API) */
+function mediaPreviewUrl(d) {
+    if (d?.preview) return d.preview;
+    if (d?.file_url) return d.file_url;
+    return "";
+}
+
 </script>
 
 <template>
@@ -165,12 +171,14 @@ function externalPreview(d) {
                         <img :src="externalPreview(d)" class="h-48 w-full object-cover" alt="" />
                     </template>
 
-                    <template v-else-if="d.type === 'image' && d.preview">
-                        <img :src="d.preview" class="h-48 w-full object-cover" alt="" />
+                    <!-- ✅ Imagen: local (preview) o guardada en storage (file_url) -->
+                    <template v-else-if="d.type === 'image' && mediaPreviewUrl(d)">
+                        <img :src="mediaPreviewUrl(d)" class="h-48 w-full object-cover" alt="" />
                     </template>
 
-                    <template v-else-if="d.type === 'video' && d.preview">
-                        <video :src="d.preview" class="h-48 w-full object-cover" controls />
+                    <!-- ✅ Vídeo: local (preview) o guardado en storage (file_url) -->
+                    <template v-else-if="d.type === 'video' && mediaPreviewUrl(d)">
+                        <video :src="mediaPreviewUrl(d)" class="h-48 w-full object-cover" controls />
                     </template>
 
                     <template v-else>

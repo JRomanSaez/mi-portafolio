@@ -87,6 +87,31 @@ export const useProjectsStore = defineStore("projects", () => {
     }
 
     async function saveEditor(slug, editorModel) {
+        const demosRaw = editorModel.demos || [];
+
+        // 1) Subir primero cada archivo de demo y obtener path/mime
+        const demos = await Promise.all(
+            demosRaw.map(async (d) => {
+                const base = {
+                    id: d.id ?? null,
+                    type: d.type || "url",
+                    title: d.title ?? "",
+                    description: d.description ?? "",
+                    status: d.status ?? "draft",
+                    url: d.url ?? "",
+                };
+                if (d.file && d.file instanceof File) {
+                    const res = await api.uploadDemoFile(slug, d.file);
+                    return { ...base, file_path: res.path, mime: res.mime ?? null };
+                }
+                return {
+                    ...base,
+                    file_path: d.file_path ?? null,
+                    mime: d.mime ?? null,
+                };
+            })
+        );
+
         const patch = {
             id: editorModel.id,
             slug: editorModel.slug,
@@ -99,7 +124,7 @@ export const useProjectsStore = defineStore("projects", () => {
             visibility: editorModel.visibility,
             contributors: editorModel.contributors || [],
             milestones: editorModel.milestones || [],
-            demos: editorModel.demos || [],
+            demos,
             infra: editorModel.infra || { nodes: [], links: [] },
             features: editorModel.features || [],
             open_questions: editorModel.open_questions || [],

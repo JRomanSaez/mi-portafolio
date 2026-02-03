@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 class Project extends Model
 {
@@ -59,9 +58,11 @@ class Project extends Model
     /** Accessors */
     public function getProjectImageAttribute($value)
     {
-        return $value
-            ? url(Storage::disk('public')->url($value))
-            : null;
+        if (empty($value)) {
+            return null;
+        }
+        // Misma URL que demos: /api/storage/ para que Laravel sirva el archivo
+        return url('/api/storage/' . ltrim($value, '/'));
     }
 
     public function user()

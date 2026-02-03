@@ -1,4 +1,4 @@
-import http from "./http";
+import http, { httpUpload } from "./http";
 
 // GET /api/projects
 export async function fetchProjects() {
@@ -23,12 +23,23 @@ export async function createProjectPayload(partialProject) {
 }
 
 /**
- * Actualizar payload del proyecto
+ * Actualizar payload del proyecto (JSON).
  * PUT /api/projects/:slug
- * body: payloadPatch
  */
 export async function updateProjectPayload(slug, payloadPatch) {
     const { data } = await http.put(`/projects/${slug}`, payloadPatch);
+    return data;
+}
+
+/**
+ * Subir archivo de demo (imagen o vídeo).
+ * Devuelve { path, mime } para guardar en BD (path sin dominio).
+ * Usa httpUpload (sin Content-Type) para que el navegador envíe multipart con boundary.
+ */
+export async function uploadDemoFile(slug, file) {
+    const form = new FormData();
+    form.append("file", file);
+    const { data } = await httpUpload.post(`/projects/${slug}/demos/upload`, form);
     return data;
 }
 
@@ -44,11 +55,7 @@ export async function deleteProject(slug) {
 export async function uploadProjectImage(slug, file) {
     const form = new FormData();
     form.append("image", file);
-
-    const { data } = await http.post(`/projects/${slug}/image`, form, {
-        headers: { "Content-Type": "multipart/form-data" },
-    });
-
+    const { data } = await httpUpload.post(`/projects/${slug}/image`, form);
     return data; // { path, url }
 }
 

@@ -1,12 +1,22 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\MeController;
 use Illuminate\Http\Request;
 
 Route::get('/health', [HealthController::class, 'index']);
+
+/** Servir archivos de storage (ruta bajo /api para que no la capture el SPA ni el symlink) */
+Route::get('/storage/{path}', function (string $path) {
+    $path = str_replace(['..', '\\'], ['', '/'], $path);
+    if (! Storage::disk('public')->exists($path)) {
+        abort(404);
+    }
+    return Storage::disk('public')->response($path);
+})->where('path', '.*')->name('api.storage.serve');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::put('/me', [MeController::class, 'update']);
@@ -26,5 +36,6 @@ Route::prefix('projects')->group(function () {
 
         Route::post('{slug}/image', [ProjectController::class, 'uploadImage'])->name('api.projects.image.upload');
         Route::delete('{slug}/image', [ProjectController::class, 'deleteImage'])->name('api.projects.image.delete');
+        Route::post('{slug}/demos/upload', [ProjectController::class, 'uploadDemoFile'])->name('api.projects.demos.upload');
     });
 });

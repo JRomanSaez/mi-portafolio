@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import { usePublicProjectsStore } from "@/stores/publicProjects";
 import { PROJECT_STATUS, VISIBILITY, labelOf, badgeOf } from "@/utils/mapper";
@@ -7,12 +7,23 @@ import { PROJECT_STATUS, VISIBILITY, labelOf, badgeOf } from "@/utils/mapper";
 const route = useRoute();
 const store = usePublicProjectsStore();
 
+const initialized = ref(false);
+
 onMounted(async () => {
-  await store.load(route.params.username);
+  try {
+    await store.load(route.params.username);
+  } finally {
+    initialized.value = true;
+  }
 });
 
 const user = computed(() => store.user);
-const projects = computed(() => store.projects);
+
+// 👇 importante: evita que la página se quede “sin estados” si store.projects viene undefined/null
+const safeProjects = computed(() => Array.isArray(store.projects) ? store.projects : []);
+const projects = safeProjects;
+
+const userNotFound = computed(() => initialized.value && !store.loading && !store.user);
 </script>
 
 <template>
@@ -29,8 +40,19 @@ const projects = computed(() => store.projects);
             </div>
 
             <h1 class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
-              Proyectos de
-              <span class="text-slate-700">{{ user?.name || route.params.username }}</span>
+              <template v-if="initialized && !userNotFound">
+                Proyectos de
+                <span class="text-slate-700">{{ user?.name || route.params.username }}</span>
+              </template>
+
+              <template v-else-if="initialized && userNotFound">
+                Perfil no disponible
+              </template>
+
+              <template v-else>
+                Proyectos de
+                <span class="text-slate-700">{{ route.params.username }}</span>
+              </template>
             </h1>
 
             <p class="mt-2 max-w-2xl text-sm text-slate-600">
@@ -40,12 +62,14 @@ const projects = computed(() => store.projects);
         </div>
 
         <!-- User card -->
-        <div class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div
+          v-if="initialized && !userNotFound"
+          class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
           <div class="flex items-center justify-between gap-4">
             <div class="flex items-center gap-4 min-w-0">
               <div
                 class="h-12 w-12 rounded-2xl border border-slate-200 bg-slate-100 flex items-center justify-center text-slate-500">
-                <!-- placeholder avatar -->
                 <span class="text-sm font-semibold">
                   {{ (user?.name || route.params.username).slice(0, 1).toUpperCase() }}
                 </span>
@@ -73,7 +97,7 @@ const projects = computed(() => store.projects);
     <!-- Content -->
     <div class="mx-auto max-w-6xl px-6 py-10">
       <!-- Loading state -->
-      <div v-if="store.loading" class="grid gap-4 md:grid-cols-2">
+      <div v-if="!initialized || store.loading" class="grid gap-4 md:grid-cols-2">
         <div v-for="i in 6" :key="i" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div class="flex items-start justify-between gap-4">
             <div class="flex items-start gap-3 w-full">
@@ -99,15 +123,38 @@ const projects = computed(() => store.projects);
         </div>
       </div>
 
+      <!-- User not found -->
+      <div
+        v-else-if="userNotFound"
+        class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"
+      >
+        <p class="text-sm font-medium text-slate-900">No existe un perfil público para este usuario</p>
+        <p class="mt-2 text-sm text-slate-600">
+          El usuario <strong>@{{ route.params.username }}</strong> no existe o no tiene un perfil público.
+        </p>
+
+        <RouterLink
+          :to="{ name: 'project' }"
+          class="mt-5 inline-flex rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Ir al inicio
+        </RouterLink>
+      </div>
+
       <!-- Empty state -->
-      <div v-else-if="projects.length === 0"
-        class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+      <div
+        v-else-if="projects.length === 0"
+        class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"
+      >
         <p class="text-sm font-medium text-slate-900">No hay proyectos públicos todavía</p>
         <p class="mt-2 text-sm text-slate-600">
           Este usuario aún no ha publicado proyectos. Vuelve más tarde.
         </p>
-        <RouterLink :to="{ name: 'project' }"
-          class="mt-5 inline-flex rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
+
+        <RouterLink
+          :to="{ name: 'project' }"
+          class="mt-5 inline-flex rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
           Ir al inicio
         </RouterLink>
       </div>
@@ -121,8 +168,11 @@ const projects = computed(() => store.projects);
         </div>
 
         <div class="mt-6 grid gap-4 md:grid-cols-2">
-          <article v-for="p in projects" :key="p.slug"
-            class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
+          <article
+            v-for="p in projects"
+            :key="p.slug"
+            class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-shadow"
+          >
             <div class="flex items-start justify-between gap-4">
               <div class="flex items-start gap-3 min-w-0">
                 <div class="h-11 w-11 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shrink-0">
@@ -143,21 +193,25 @@ const projects = computed(() => store.projects);
 
                   <div class="mt-3 flex flex-wrap items-center gap-2">
                     <!-- Status -->
-                    <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
-                      :class="badgeOf(PROJECT_STATUS, p.status)">
+                    <span
+                      class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
+                      :class="badgeOf(PROJECT_STATUS, p.status)"
+                    >
                       <span class="h-2 w-2 rounded-full" :class="badgeOf(PROJECT_STATUS, p.status)"></span>
                       {{ labelOf(PROJECT_STATUS, p.status) }}
                     </span>
 
                     <!-- Visibility -->
                     <span
-                      class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
+                      class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700"
+                    >
                       {{ labelOf(VISIBILITY, p.visibility) }}
                     </span>
 
                     <!-- Version -->
                     <span
-                      class="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
+                      class="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+                    >
                       v{{ p.version || "0.1.0" }}
                     </span>
                   </div>
@@ -166,7 +220,8 @@ const projects = computed(() => store.projects);
 
               <RouterLink
                 class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
-                :to="{ name: 'projects.show', params: { slug: p.slug } }">
+                :to="{ name: 'projects.show', params: { slug: p.slug } }"
+              >
                 Ver
               </RouterLink>
             </div>
@@ -193,6 +248,14 @@ const projects = computed(() => store.projects);
             </div>
           </article>
         </div>
+      </div>
+
+      <!-- Fallback: nunca debería ocurrir, pero evita pantalla en blanco -->
+      <div
+        v-if="initialized && !store.loading && !userNotFound && projects === undefined"
+        class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-700"
+      >
+        No se ha podido cargar el contenido correctamente. Revisa que <code>store.projects</code> sea un array.
       </div>
     </div>
   </div>

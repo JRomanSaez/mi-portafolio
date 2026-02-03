@@ -10,16 +10,15 @@ use App\Services\Projects\Actions\CheckProjectSlugAvailabilityAction;
 use App\Services\Projects\Actions\CreateProjectAction;
 use App\Services\Projects\Actions\UpdateProjectAction;
 use App\Services\Projects\Dtos\UpdateProjectData;
-use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-
+use Illuminate\Support\Facades\Log;
 use League\Config\Exception\ValidationException;
 
-use function PHPSTORM_META\sql_injection_subst;
+use Exception;
 
 class ProjectController extends Controller
 {
@@ -90,73 +89,48 @@ class ProjectController extends Controller
         }
     }
 
-    /**
-     * GET /api/projects/{slug}/tab/{tab}
-     * Devuelve solo una pestaña (optimización de payload)
-     */
-    public function tab(string $slug, string $tab)
-    {
-        $project = Project::where('slug', $slug)->firstOrFail();
-        $tab = strtolower($tab);
-
-        return match ($tab) {
-            'overview' => $this->overviewTab($project),
-            'features' => $this->featuresTab($project),
-            'infra'    => $this->infraTab($project),
-            'demos'    => $this->demosTab($project),
-            'logs'     => $this->logsTab($project),
-            'questions' => $this->questionsTab($project),
-            default    => response()->json(['message' => 'Unknown tab'], 400),
-        };
-    }
-
-    /**
-     * PUT /api/projects/{slug}
-     * Actualizar un proyecto
-     */
     public function update(Request $request, string $slug, UpdateProjectAction $action)
     {
-        $data = $request->validate([
-            'id' => ['required', 'integer'],
-            'slug' => ['required', 'string'],
-            'milestones' => 'array',
-            'demos' => 'array',
-            'infra' => 'array',
-            'features' => 'array',
-        ], [
-            'id.required' => 'El ID del proyecto es requerido',
-            'slug.required' => 'El slug del proyecto es requerido',
-        ]);
-
-        // TODO: Hacer la request para validar todos los datos obligatorios y agregar opcionales
-        $data = array_merge($data, $request->all());
-
-        //TODO: Controlar que el proyecto sea del propietario && sanitizar datos
-
-        // Buscar proyecto
-        $slug = $data['slug'];
-        $project = Project::where('slug', $slug)->firstOrFail();
+        $requestId = (string) Str::uuid();
 
         try {
-            // Actualizar proyecto
-            $project = $action->handle($project, UpdateProjectData::fromArray($data));
-            return response()->json([
-                // Incluidos milestones, demos, infra y features
-                'project' => $project,
+            $data = $request->validate([
+                'id' => ['required', 'integer'],
+                'slug' => ['required', 'string'],
+                'milestones' => 'array',
+                'demos' => 'array',
+                'infra' => 'array',
+                'features' => 'array',
             ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'message' => 'Error al actualizar el proyecto: ' . $e->getMessage(),
-                'error' => 'project_update_error',
-            ], 422);
-        } catch (\Throwable $th) {
+            $data = array_merge($data, $request->all());
+
+            $project = Project::where('slug', $data['slug'])->firstOrFail();
+
+            $project = $action->handle(
+                $project,
+                UpdateProjectData::fromArray($data)
+            );
+
+            return response()->json(['project' => $project]);
+        } catch (\Throwable $e) {
+            Log::error('ProjectController:update failed', [
+                'request_id' => $requestId,
+                'slug' => $slug,
+                'user_id' => $request->user()?->id,
+                'ip' => $request->ip(),
+                'error_class' => get_class($e),
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
             return response()->json([
                 'message' => 'Error al actualizar el proyecto',
                 'error' => 'project_update_error',
+                'request_id' => $requestId,
             ], 422);
         }
     }
-
     /**
      * POST /api/projects
      * Crear un proyecto
@@ -205,15 +179,12 @@ class ProjectController extends Controller
         $filename = Str::uuid()->toString() . '.' . $file->getClientOriginalExtension();
         $path = $file->storeAs("projects/{$slug}", $filename, 'public');
 
-        // ✅ URL absoluta (evita problema Vite host)
-        $url = url(Storage::disk('public')->url($path));
-
         $project->project_image = $path; // guardamos PATH
         $project->save();
 
         return response()->json([
             'path' => $path,
-            'url' => $url,
+            'url' => url('/api/storage/' . ltrim($path, '/')),
         ]);
     }
 
@@ -233,6 +204,36 @@ class ProjectController extends Controller
         $project->save();
 
         return response()->json(true);
+    }
+
+    /**
+     * POST /api/projects/{slug}/demos/upload
+     * Sube un archivo de demo (imagen o vídeo), lo guarda en storage/public y devuelve path (sin dominio).
+     */
+    public function uploadDemoFile(string $slug, Request $request): JsonResponse
+    {
+        Project::where('slug', $slug)->firstOrFail();
+
+        $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'mimes:jpg,jpeg,png,webp,gif,mp4,webm,ogg,mov',
+                'max:102400',
+            ],
+        ]);
+
+        $file = $request->file('file');
+        $path = $file->storeAs(
+            "projects/{$slug}/demos",
+            Str::uuid()->toString() . '.' . $file->getClientOriginalExtension(),
+            'public'
+        );
+
+        return response()->json([
+            'path' => $path,
+            'mime' => $file->getMimeType(),
+        ]);
     }
 
     /**
@@ -289,69 +290,5 @@ class ProjectController extends Controller
                 'error' => 'project_delete_error',
             ], 404);
         }
-    }
-    /* =========================
-     * Tabs privados (ordenados)
-     * ========================= */
-
-    protected function overviewTab(Project $project)
-    {
-        return response()->json([
-            'project' => $project,
-            'milestones' => $project->milestones()->get(),
-            'featured_features' => $project->features()
-                ->where('is_featured', true)
-                ->get(),
-        ]);
-    }
-
-    protected function featuresTab(Project $project)
-    {
-        return response()->json([
-            'features' => $project->features()
-                ->orderByDesc('is_featured')
-                ->get(),
-        ]);
-    }
-
-    protected function infraTab(Project $project)
-    {
-        // ✅ Infra en tabla propia 1:1
-        $project->load('infra');
-        $infraGraph = $project->infra?->graph ?? ['nodes' => [], 'links' => []];
-
-        return response()->json([
-            'infra' => $infraGraph,
-        ]);
-    }
-
-    protected function demosTab(Project $project)
-    {
-        return response()->json([
-            'demos' => $project->demos()
-                ->get(),
-        ]);
-    }
-
-    protected function logsTab(Project $project)
-    {
-        return response()->json([
-            'update_logs' => $project->updateLogs()
-                ->orderByDesc('created_at')
-                ->get(),
-        ]);
-    }
-
-    protected function questionsTab(Project $project)
-    {
-        return response()->json([
-            'open_questions' => $project->openQuestions()
-                ->get(),
-        ]);
-    }
-
-    protected function publicImageUrl(?string $path): ?string
-    {
-        return $path ? url(Storage::disk('public')->url($path)) : null;
     }
 }
