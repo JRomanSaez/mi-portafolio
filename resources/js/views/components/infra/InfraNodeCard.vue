@@ -1,13 +1,20 @@
 <template>
-    <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm min-w-[180px]">
-        <div class="font-semibold text-slate-900">{{ data.label }}</div>
-        <div class="text-xs text-slate-500 mt-1">{{ data.subtitle }}</div>
-        <div v-if="data.tag" class="mt-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
-            {{ data.tag }}
-        </div>
+    <!-- Estilo Draw.io: icono grande + nombre del nodo (ej. Docker → Ia service) -->
+    <div class="infra-node-drawio flex items-center gap-3 rounded-lg border border-slate-300/80 bg-white px-3 py-2 shadow-sm">
+        <InfraIcon :type="data?.icon ?? 'generic'" :size="36" class="shrink-0" />
+        <span class="text-sm font-semibold text-slate-800 truncate max-w-[140px]">{{ data?.label || 'Nodo' }}</span>
     </div>
 </template>
 
 <script setup>
-defineProps({ data: Object })
+import InfraIcon from "@/views/components/infra/InfraIcon.vue";
+
+defineProps({ data: Object });
 </script>
+
+<style scoped>
+.infra-node-drawio {
+    min-width: fit-content;
+    max-width: 180px;
+}
+</style>
