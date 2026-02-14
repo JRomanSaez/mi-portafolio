@@ -117,15 +117,89 @@
                 <ProfileCard v-model="profile" @save="onSaveProfile" />
             </div>
 
+            <!-- Cambiar contraseña -->
+            <div class="mt-6">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h2 class="text-base font-semibold text-slate-900">Cambiar contraseña</h2>
+                    <p class="mt-1 text-sm text-slate-600">
+                        Introduce tu contraseña actual y la nueva. Debe tener al menos 8 caracteres.
+                    </p>
+                    <form class="mt-5 space-y-4" @submit.prevent="onChangePassword">
+                        <div>
+                            <label class="text-sm font-medium text-slate-900">Contraseña actual</label>
+                            <input v-model="passwordForm.current_password" type="password" required
+                                class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
+                                placeholder="••••••••" />
+                            <p v-if="passwordError" class="mt-1 text-sm text-red-600">{{ passwordError }}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-slate-900">Nueva contraseña</label>
+                            <input v-model="passwordForm.password" type="password" required
+                                class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
+                                placeholder="••••••••" />
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-slate-900">Confirmar nueva contraseña</label>
+                            <input v-model="passwordForm.password_confirmation" type="password" required
+                                class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
+                                placeholder="••••••••" />
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button type="submit"
+                                class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 disabled:opacity-60"
+                                :disabled="passwordSaving">
+                                {{ passwordSaving ? "Guardando..." : "Actualizar contraseña" }}
+                            </button>
+                            <span v-if="passwordSuccess" class="text-sm text-emerald-600">Contraseña actualizada.</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Borrar cuenta -->
+            <div class="mt-6">
+                <div class="rounded-2xl border border-red-200 bg-red-50/50 p-5 shadow-sm">
+                    <h2 class="text-base font-semibold text-red-900">Borrar cuenta</h2>
+                    <p class="mt-1 text-sm text-red-800/90">
+                        Esta acción es irreversible. Se eliminarán tu cuenta, todos tus proyectos y sus datos (features, demos, milestones, etc.).
+                    </p>
+                    <form class="mt-5 space-y-4" @submit.prevent="onDeleteAccount">
+                        <div>
+                            <label class="text-sm font-medium text-slate-900">Tu contraseña</label>
+                            <input v-model="deleteForm.password" type="password" required
+                                class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-red-300 focus:ring-2 focus:ring-red-200"
+                                placeholder="••••••••" />
+                            <p v-if="deleteError" class="mt-1 text-sm text-red-600">{{ deleteError }}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-slate-900">Escribe <strong>ELIMINAR MI CUENTA</strong> para confirmar</label>
+                            <input v-model="deleteForm.confirmation" type="text" required
+                                class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-red-300 focus:ring-2 focus:ring-red-200"
+                                placeholder="ELIMINAR MI CUENTA" />
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button type="submit"
+                                class="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-60"
+                                :disabled="deleteSaving">
+                                {{ deleteSaving ? "Eliminando..." : "Eliminar mi cuenta" }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
         </div>
     </section>
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, reactive } from "vue";
+import { useRouter } from "vue-router";
 import ProfileCard from "@/views/panel/project/ProfileCard.vue";
 import { useAuthStore } from "@/stores/auth";
-import { updateMyProfile } from "@/services/api";
+import { updateMyProfile, changeMyPassword, deleteMyAccount } from "@/services/api";
+
+const router = useRouter();
 
 const auth = useAuthStore();
 /** Obtenemos los datos del usuario */
@@ -135,6 +209,76 @@ const profile = ref({
     email: auth.user.email,
     updated_at: auth.user.updated_at,
 });
+
+/** Cambio de contraseña */
+const passwordForm = reactive({
+    current_password: "",
+    password: "",
+    password_confirmation: "",
+});
+const passwordSaving = ref(false);
+const passwordError = ref("");
+const passwordSuccess = ref(false);
+
+/** Borrar cuenta */
+const deleteForm = reactive({
+    password: "",
+    confirmation: "",
+});
+const deleteSaving = ref(false);
+const deleteError = ref("");
+
+async function onChangePassword() {
+    passwordError.value = "";
+    passwordSuccess.value = false;
+    if (passwordForm.password !== passwordForm.password_confirmation) {
+        passwordError.value = "La nueva contraseña y su confirmación no coinciden.";
+        return;
+    }
+    passwordSaving.value = true;
+    try {
+        await changeMyPassword({
+            current_password: passwordForm.current_password,
+            password: passwordForm.password,
+            password_confirmation: passwordForm.password_confirmation,
+        });
+        passwordSuccess.value = true;
+        passwordForm.current_password = "";
+        passwordForm.password = "";
+        passwordForm.password_confirmation = "";
+    } catch (e) {
+        const msg = e.response?.data?.errors
+            ? Object.values(e.response.data.errors).flat().join(" ")
+            : e.response?.data?.message || "Error al cambiar la contraseña.";
+        passwordError.value = msg;
+    } finally {
+        passwordSaving.value = false;
+    }
+}
+
+async function onDeleteAccount() {
+    if (deleteForm.confirmation !== "ELIMINAR MI CUENTA") {
+        deleteError.value = 'Debes escribir exactamente "ELIMINAR MI CUENTA" para confirmar.';
+        return;
+    }
+    deleteError.value = "";
+    deleteSaving.value = true;
+    try {
+        await deleteMyAccount({
+            password: deleteForm.password,
+            confirmation: deleteForm.confirmation,
+        });
+        await auth.logout();
+        await router.replace({ name: "project" });
+    } catch (e) {
+        const msg = e.response?.data?.errors
+            ? Object.values(e.response.data.errors).flat().join(" ")
+            : e.response?.data?.message || "Error al eliminar la cuenta.";
+        deleteError.value = msg;
+    } finally {
+        deleteSaving.value = false;
+    }
+}
 
 /**
  * Mock temporal:

@@ -20,6 +20,8 @@ Route::get('/storage/{path}', function (string $path) {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::put('/me', [MeController::class, 'update']);
+    Route::put('/me/password', [MeController::class, 'changePassword']);
+    Route::delete('/me', [MeController::class, 'destroy']);
 });
 
 Route::prefix('projects')->group(function () {

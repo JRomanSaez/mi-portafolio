@@ -15,10 +15,11 @@
 
                 <!-- Links -->
                 <nav class="flex flex-col sm:flex-row gap-4 text-sm">
-                    <a v-for="link in links" :key="link.label" :href="link.href" class="hover:text-white transition">
-                        {{ link.label }}
-                    </a>
-                    <a href="mailto:info@projshow.com" class="hover:text-white transition">info@projshow.com</a>
+                    <router-link to="/" class="hover:text-white transition">Inicio</router-link>
+                    <router-link to="/aviso-legal" class="hover:text-white transition">Aviso legal</router-link>
+                    <router-link to="/terminos-y-condiciones" class="hover:text-white transition">Términos y condiciones</router-link>
+                    <router-link to="/politica-privacidad" class="hover:text-white transition">Privacidad</router-link>
+                    <router-link to="/politica-cookies" class="hover:text-white transition">Cookies</router-link>
                 </nav>
 
             </div>
@@ -33,9 +34,4 @@
 
 <script setup>
 const year = new Date().getFullYear()
-
-const links = [
-    { label: 'Inicio', href: '/' },
-    { label: 'Aviso legal', href: '/aviso-legal' },
-]
 </script>

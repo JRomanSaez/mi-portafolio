@@ -74,5 +74,25 @@ export async function checkSlugAvailability(slug) {
 
 export async function updateMyProfile(profilePatch) {
     const { data } = await http.put("/me", profilePatch);
-    return data; 
+    return data;
+}
+
+/**
+ * Cambiar contraseña del usuario autenticado.
+ * PUT /api/me/password
+ * body: { current_password, password, password_confirmation }
+ */
+export async function changeMyPassword(payload) {
+    const { data } = await http.put("/me/password", payload);
+    return data;
+}
+
+/**
+ * Borrar cuenta y todos los datos del usuario (proyectos y relaciones).
+ * DELETE /api/me
+ * body: { password, confirmation: "ELIMINAR MI CUENTA" }
+ */
+export async function deleteMyAccount(payload) {
+    const { data } = await http.delete("/me", { data: payload });
+    return data;
 }

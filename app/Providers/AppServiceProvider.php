@@ -21,7 +21,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
-            return config('app.frontend_url')."/password-reset/$token?email={$notifiable->getEmailForPasswordReset()}";
+            $base = rtrim(config('app.frontend_url') ?? config('app.url') ?? 'http://localhost', '/');
+            return $base."/password-reset/$token?email=".urlencode($notifiable->getEmailForPasswordReset());
         });
     }
 }

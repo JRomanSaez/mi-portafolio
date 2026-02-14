@@ -10,6 +10,11 @@ import ProjectEditorPage from "@/views/panel/project/ProjectEditorPage.vue";
 import HomeView from "@/views/HomeView.vue";
 import NotFound from "@/views/components/base/NotFound.vue";
 
+import AvisoLegalPage from "@/views/legal/AvisoLegalPage.vue";
+import TerminosCondicionesPage from "@/views/legal/TerminosCondicionesPage.vue";
+import PoliticaPrivacidadPage from "@/views/legal/PoliticaPrivacidadPage.vue";
+import PoliticaCookiesPage from "@/views/legal/PoliticaCookiesPage.vue";
+
 import LoginPage from "@/views/auth/LoginPage.vue";
 import RegisterPage from "@/views/auth/RegisterPage.vue";
 import ForgotPasswordPage from "@/views/auth/ForgotPasswordPage.vue";
@@ -31,6 +36,12 @@ const router = createRouter({
             name: "public.user",
             component: PublicUserProjectsPage,
         },
+
+        /** Páginas legales */
+        { path: "/aviso-legal", name: "legal.aviso", component: AvisoLegalPage },
+        { path: "/terminos-y-condiciones", name: "legal.terminos", component: TerminosCondicionesPage },
+        { path: "/politica-privacidad", name: "legal.privacidad", component: PoliticaPrivacidadPage },
+        { path: "/politica-cookies", name: "legal.cookies", component: PoliticaCookiesPage },
 
         /** Auth */
         { path: "/login", name: "login", component: LoginPage },

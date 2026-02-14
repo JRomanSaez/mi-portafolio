@@ -56,6 +56,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Frontend URL (enlaces en emails: restablecer contraseña, etc.)
+    |--------------------------------------------------------------------------
+    |
+    | URL base del frontend (SPA). En producción debe ser tu dominio real
+    | (ej. https://tudominio.com). Si no se define FRONTEND_URL, se usa APP_URL.
+    |
+    */
+    'frontend_url' => env('FRONTEND_URL', env('APP_URL', 'http://localhost')),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
