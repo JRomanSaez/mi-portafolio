@@ -4,10 +4,14 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\PublicUserController;
 use App\Http\Controllers\MeController;
 use Illuminate\Http\Request;
 
 Route::get('/health', [HealthController::class, 'index']);
+
+/** Perfil público: proyectos públicos de un usuario por username */
+Route::get('/public/users/{username}/projects', [PublicUserController::class, 'projects']);
 
 /** Servir archivos de storage (ruta bajo /api para que no la capture el SPA ni el symlink) */
 Route::get('/storage/{path}', function (string $path) {

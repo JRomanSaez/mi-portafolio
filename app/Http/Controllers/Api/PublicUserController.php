@@ -5,32 +5,34 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Project;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class PublicUserController extends Controller
 {
-
-    //
+    /**
+     * GET /api/public/users/{username}/projects
+     * Proyectos públicos de un usuario para el perfil público.
+     */
     public function projects(string $username)
     {
         try {
             $user = User::where('username', $username)->firstOrFail();
+
             $projects = Project::query()
                 ->where('user_id', $user->id)
                 ->where('visibility', 'public')
-                ->latest()
+                ->orderByDesc('updated_at')
                 ->get();
 
-            // Cargar relaciones de los proyectos
-            $projects->load(
+            $projects->load([
                 'features',
                 'demos',
                 'infra',
                 'sections',
                 'milestones',
                 'updateLogs',
-                'openQuestions'
-            );
-
+                'openQuestions',
+            ]);
 
             return response()->json([
                 'user' => [
@@ -39,8 +41,17 @@ class PublicUserController extends Controller
                 ],
                 'projects' => $projects,
             ]);
-        } catch (\Throwable $th) {
-            //throw $th;
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'message' => 'Usuario no encontrado',
+                'error' => 'user_not_found',
+            ], 404);
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json([
+                'message' => 'Error al cargar el perfil',
+                'error' => 'server_error',
+            ], 500);
         }
     }
 }

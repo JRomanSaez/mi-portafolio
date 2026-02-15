@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Api\PublicUserController;
 
 require __DIR__.'/auth.php';
 
@@ -16,9 +15,6 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->get('/user', function (Request $request) {
     return $request->user();
 });
-
-Route::get('/public/users/{username}/projects', [PublicUserController::class, 'projects']);
-
 
 /**
  * SPA pública (todo lo demás, incluido /login)

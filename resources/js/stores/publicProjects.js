@@ -11,12 +11,17 @@ export const usePublicProjectsStore = defineStore("publicProjects", {
     actions: {
         async load(username) {
             this.loading = true;
+            this.user = null;
+            this.projects = [];
             try {
                 const { data } = await axios.get(
-                    `/public/users/${username}/projects`,
+                    `/api/public/users/${username}/projects`,
                 );
-                this.user = data.user;
-                this.projects = data.projects;
+                this.user = data.user ?? null;
+                this.projects = Array.isArray(data.projects) ? data.projects : [];
+            } catch (err) {
+                this.user = null;
+                this.projects = [];
             } finally {
                 this.loading = false;
             }
