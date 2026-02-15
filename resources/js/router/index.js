@@ -4,6 +4,7 @@ import { useAuthStore } from "@/stores/auth";
 
 import ProjectPage from "@/views/layouts/ProjectPage.vue";
 import DashboardPage from "@/views/panel/project/DashboardPage.vue";
+import InstruccionesPage from "@/views/panel/InstruccionesPage.vue";
 import ProjectsPage from "@/views/panel/project/ProjectsPage.vue";
 import ProjectEditorPage from "@/views/panel/project/ProjectEditorPage.vue";
 
@@ -65,6 +66,12 @@ const router = createRouter({
             path: "/panel",
             name: "panel.dashboard",
             component: DashboardPage,
+            meta: { requiresAuth: true },
+        },
+        {
+            path: "/panel/instrucciones",
+            name: "panel.instrucciones",
+            component: InstruccionesPage,
             meta: { requiresAuth: true },
         },
         {

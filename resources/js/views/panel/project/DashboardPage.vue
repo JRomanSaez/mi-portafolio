@@ -24,7 +24,11 @@
                         </p>
                     </div>
 
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <RouterLink to="/panel/instrucciones"
+                            class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                            Instrucciones
+                        </RouterLink>
                         <RouterLink to="/panel/projects"
                             class="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-900 ring-1 ring-slate-200 hover:bg-slate-50">
                             Ver proyectos
@@ -94,22 +98,26 @@
                     </div>
                 </RouterLink>
 
-                <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <RouterLink to="/panel/instrucciones"
+                    class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md">
                     <div class="absolute -right-10 -top-10 h-24 w-24 rounded-full bg-amber-100 blur-2xl"></div>
 
-                    <div class="relative">
-                        <p class="text-sm font-semibold text-slate-900">Siguiente paso</p>
-                        <p class="mt-1 text-sm text-slate-600">
-                            En breve: actividad reciente, borradores y notificaciones del editor.
-                        </p>
-
-                        <div
-                            class="mt-4 inline-flex items-center gap-2 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
-                            <span class="h-2 w-2 rounded-full bg-amber-400"></span>
-                            Coming soon
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">Instrucciones de uso</p>
+                            <p class="mt-1 text-sm text-slate-600">
+                                Qué puedes modificar y qué significa cada parte del panel y del editor.
+                            </p>
+                            <div
+                                class="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                                <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                                Ayuda
+                            </div>
                         </div>
+                        <span
+                            class="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-slate-600">→</span>
                     </div>
-                </div>
+                </RouterLink>
             </div>
 
             <!-- Profile Data -->

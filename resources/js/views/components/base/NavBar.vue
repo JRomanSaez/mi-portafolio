@@ -34,6 +34,9 @@
                         <RouterLink to="/panel/projects" class="text-sm font-medium text-gray-700 hover:text-gray-900">
                             Mis Proyectos
                         </RouterLink>
+                        <RouterLink to="/panel/instrucciones" class="text-sm font-medium text-gray-700 hover:text-gray-900">
+                            Instrucciones
+                        </RouterLink>
 
                         <button @click="logout" class="text-sm font-medium text-red-600 hover:underline cursor-pointer">
                             Salir
