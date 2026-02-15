@@ -13,14 +13,20 @@
                     </p>
                 </div>
 
-                <!-- Links -->
-                <nav class="flex flex-col sm:flex-row gap-4 text-sm">
-                    <router-link to="/" class="hover:text-white transition">Inicio</router-link>
-                    <router-link to="/aviso-legal" class="hover:text-white transition">Aviso legal</router-link>
-                    <router-link to="/terminos-y-condiciones" class="hover:text-white transition">Términos y condiciones</router-link>
-                    <router-link to="/politica-privacidad" class="hover:text-white transition">Privacidad</router-link>
-                    <router-link to="/politica-cookies" class="hover:text-white transition">Cookies</router-link>
-                </nav>
+                <!-- Navegación + Legal -->
+                <div class="flex flex-col sm:flex-row gap-8">
+                    <nav class="flex flex-col gap-2 text-sm">
+                        <span class="text-xs font-medium uppercase tracking-wider text-gray-500">Navegación</span>
+                        <router-link to="/" class="hover:text-white transition">Inicio</router-link>
+                    </nav>
+                    <nav class="flex flex-col gap-2 text-sm" aria-label="Enlaces legales">
+                        <span class="text-xs font-medium uppercase tracking-wider text-gray-500">Legal</span>
+                        <router-link to="/aviso-legal" class="hover:text-white transition">Aviso legal</router-link>
+                        <router-link to="/terminos-y-condiciones" class="hover:text-white transition">Términos y condiciones</router-link>
+                        <router-link to="/politica-privacidad" class="hover:text-white transition">Política de privacidad</router-link>
+                        <router-link to="/politica-cookies" class="hover:text-white transition">Política de cookies</router-link>
+                    </nav>
+                </div>
 
             </div>
         </div>
