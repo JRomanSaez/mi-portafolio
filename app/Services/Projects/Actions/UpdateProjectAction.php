@@ -2,14 +2,15 @@
 
 namespace App\Services\Projects\Actions;
 
-use App\Models\Project;
-use App\Models\Milestone;
+use App\Jobs\SendProjectUpdateNotificationJob;
 use App\Models\Demo;
 use App\Models\Feature;
+use App\Models\Milestone;
+use App\Models\Project;
 use App\Services\Projects\Dtos\UpdateProjectData;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Arr;
 use Throwable;
 
 class UpdateProjectAction
@@ -51,7 +52,16 @@ class UpdateProjectAction
                     $this->syncFeatures($project, $data->features());
                 }
 
-                return $project->refresh()->load(['milestones', 'demos', 'infra', 'features']);
+                $updated = $project->refresh()->load(['milestones', 'demos', 'infra', 'features']);
+
+                // Dispatch a delayed notification to all subscribers.
+                // ShouldBeUnique ensures only one job per project is queued
+                // at a time, so multiple saves within the 2-hour window
+                // result in a single email being sent.
+                SendProjectUpdateNotificationJob::dispatch($updated->id)
+                    ->delay(now()->addHours(2));
+
+                return $updated;
             });
         } catch (Throwable $e) {
             Log::error('UpdateProject:failed', $context + [

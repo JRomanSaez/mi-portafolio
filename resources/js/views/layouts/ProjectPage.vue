@@ -13,6 +13,7 @@
         <div class="mx-auto max-w-6xl px-4 py-6 space-y-5">
             <!-- HEADER -->
             <ProjectHeader :project="project" @change-cover="onChangeCover" />
+
             <!-- STATS ROW -->
             <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -38,6 +39,11 @@
                 </div>
             </section>
 
+            <!-- FOLLOW BUTTON -->
+            <div class="flex items-center justify-end">
+                <FollowProjectButton :slug="route.params.slug" />
+            </div>
+
             <!-- TABS -->
             <ProjectTabs v-model="activeTab" :tabs="tabs" />
 
@@ -54,12 +60,15 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectsStore } from "@/stores/projects";
+import { useNotifyStore } from "@/stores/notify";
+import { recordProjectView } from "@/services/api";
 
 import ProjectHeader from "../components/ProjectHeader.vue";
 import ProjectTabs from "../components/ProjectTabs.vue";
+import FollowProjectButton from "../components/FollowProjectButton.vue";
 
 import ProjectOverviewTab from "../components/tabs/ProjectOverviewTab.vue";
 import ProjectFeaturesTab from "../components/tabs/ProjectFeaturesTab.vue";
@@ -70,6 +79,7 @@ import ProjectLogsTab from "../components/tabs/ProjectLogsTab.vue";
 const store = useProjectsStore();
 const route = useRoute();
 const router = useRouter();
+const notify = useNotifyStore();
 
 const loading = ref(true);
 
@@ -77,8 +87,6 @@ const project = computed(() => store.payload ?? null);
 const features = computed(() => store.payload?.features ?? []);
 const milestones = computed(() => store.payload?.milestones ?? []);
 const demos = computed(() => store.payload?.demos ?? []);
-const infra = computed(() => store.payload?.infra ?? { nodes: [], links: [] });
-const logs = computed(() => store.payload?.update_logs ?? []);
 
 const featuresTotal = computed(() => features.value.length);
 const featuresDone = computed(() => features.value.filter((f) => f.status === "done").length);
@@ -95,6 +103,20 @@ const tabs = [
 
 const activeTab = ref("overview");
 
+/**
+ * Returns or creates a per-tab-session UUID stored in sessionStorage.
+ * Cleared automatically when the user closes the tab.
+ */
+function getOrCreateSessionToken() {
+    const key = 'ps_session_token';
+    let token = sessionStorage.getItem(key);
+    if (!token) {
+        token = crypto.randomUUID();
+        sessionStorage.setItem(key, token);
+    }
+    return token;
+}
+
 async function load(slug) {
     if (!slug) return;
 
@@ -104,7 +126,12 @@ async function load(slug) {
 
         if (!store.payload?.id) {
             router.replace({ name: "not-found" });
+            return;
         }
+
+        // Record view non-blocking after successful load
+        const sessionToken = getOrCreateSessionToken();
+        recordProjectView(slug, sessionToken);
     } catch (e) {
         if (e?.response?.status === 404) {
             router.replace({ name: "not-found" });
@@ -116,18 +143,33 @@ async function load(slug) {
     }
 }
 
-// Un solo sitio donde cargas (y recargas al cambiar slug)
+// Reload when slug changes (navigation between projects)
 watch(
     () => route.params.slug,
     (slug) => load(slug),
     { immediate: true }
 );
 
-function onChangeCover() {
-    // Mejor: crea una action en el store si esto se va a quedar.
-    // Aquí lo dejo “simple” para demo:
-    if (!store.payload) return;
+// Show unsubscribe confirmation toast when redirected back from /api/unsubscribe
+onMounted(() => {
+    if (route.query.unsubscribed === '1') {
+        // Limpiar flag local de suscripción para este proyecto (si existía)
+        try {
+            const slug = route.params.slug;
+            if (typeof slug === 'string') {
+                localStorage.removeItem(`ps_subscribed_${slug}`);
+            }
+        } catch {
+            // ignorar errores de storage
+        }
 
+        notify.success('Te has dado de baja correctamente. Ya no recibirás notificaciones de este proyecto.');
+        router.replace({ query: {} });
+    }
+});
+
+function onChangeCover() {
+    if (!store.payload) return;
     store.payload.project_image = store.payload.project_image
         ? null
         : "images/genius-order.png";

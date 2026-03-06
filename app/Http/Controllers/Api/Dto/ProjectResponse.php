@@ -43,6 +43,7 @@ class ProjectResponse
             'version' => $p->version,
             'visibility' => $p->visibility,
             'contributors' => $p->contributors,
+            'views_count' => $p->views()->count(),
             'created_at' => $p->created_at?->toISOString(),
             'updated_at' => $p->updated_at?->toISOString(),
             //relationships
