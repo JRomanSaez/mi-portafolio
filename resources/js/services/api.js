@@ -72,6 +72,30 @@ export async function checkSlugAvailability(slug) {
     return data;
 }
 
+/**
+ * Records a unique project view for the current browser session.
+ * The session token is generated on the frontend and stored in sessionStorage.
+ * POST /api/projects/:slug/view
+ */
+export async function recordProjectView(slug, sessionToken) {
+    try {
+        await http.post(`/projects/${slug}/view`, {}, {
+            headers: { 'X-Session-Token': sessionToken },
+        });
+    } catch {
+        // Silently ignore: view recording is non-critical
+    }
+}
+
+/**
+ * Subscribes an email address to project update notifications.
+ * POST /api/projects/:slug/subscribe
+ */
+export async function subscribeToProject(slug, email) {
+    const { data } = await http.post(`/projects/${slug}/subscribe`, { email });
+    return data;
+}
+
 export async function updateMyProfile(profilePatch) {
     const { data } = await http.put("/me", profilePatch);
     return data;

@@ -1,0 +1,107 @@
+<mxfile host="65bd71144e">
+    <diagram name="Project Subscriptions - Class Diagram" id="page1">
+        <mxGraphModel dx="750" dy="673" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="ctrl" value="«Controller»&#10;ProjectSubscriptionController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="40" y="80" width="220" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="ctrl-note" value="subscribe(slug, email)&#10;unsubscribe(token)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=2;fontSize=10;align=left;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="40" y="148" width="220" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="svc" value="«Service»&#10;ProjectSubscriptionService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=8;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="360" y="80" width="260" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="svc-note" value="subscribe(projectId, email)&#10;unsubscribe(token)&#10;getSubscribersForProject(projectId)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=2;fontSize=10;align=left;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="360" y="148" width="260" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="repo-iface" value="«interface»&#10;ProjectSubscriberRepositoryInterface" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;fontStyle=2" parent="1" vertex="1">
+                    <mxGeometry x="360" y="280" width="260" height="48" as="geometry"/>
+                </mxCell>
+                <mxCell id="repo-iface-note" value="findByToken, findByProjectAndEmail&#10;findOrCreate, deleteByToken&#10;findAllByProjectId" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;align=left;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="360" y="338" width="260" height="48" as="geometry"/>
+                </mxCell>
+                <mxCell id="repo-impl" value="EloquentProjectSubscriberRepository" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;spacingLeft=8;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="360" y="450" width="260" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="entity" value="«Entity»&#10;ProjectSubscriberEntity" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;spacingLeft=8;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="720" y="80" width="220" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="entity-note" value="id, projectId, email&#10;unsubscribeToken&#10;getters/setters" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;align=left;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="720" y="148" width="220" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="model" value="«Model»&#10;ProjectSubscriber&#10;(Eloquent)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;spacingLeft=8;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="720" y="280" width="220" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="job" value="«Job»&#10;SendProjectUpdateNotificationJob" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="40" y="480" width="260" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="job-note" value="handle(ProjectSubscriptionService)&#10;uses getSubscribersForProject()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;align=left;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="40" y="532" width="260" height="36" as="geometry"/>
+                </mxCell>
+                <mxCell id="mail" value="«Mailable»&#10;ProjectUpdateMail" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=8;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="720" y="480" width="180" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="project-model" value="Project&#10;(Eloquent)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;spacingLeft=8" parent="1" vertex="1">
+                    <mxGeometry x="720" y="400" width="180" height="36" as="geometry"/>
+                </mxCell>
+                <mxCell id="arrow-ctrl-svc" value="uses" style="endArrow=block;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="ctrl" target="svc" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="arrow-svc-repo" value="depends on" style="endArrow=block;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="svc" target="repo-iface" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="arrow-impl-iface" value="implements" style="endArrow=block;html=1;rounded=0;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="1" source="repo-impl" target="repo-iface" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="arrow-svc-entity" value="returns" style="endArrow=block;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="svc" target="entity" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="arrow-repo-model" value="uses" style="endArrow=block;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="repo-impl" target="model" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="680" y="470"/>
+                            <mxPoint x="680" y="308"/>
+                            <mxPoint x="720" y="308"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="arrow-repo-entity" value="maps to" style="endArrow=block;html=1;rounded=0;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="1" source="repo-impl" target="entity" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="490" y="380"/>
+                            <mxPoint x="830" y="380"/>
+                            <mxPoint x="830" y="108"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="arrow-job-svc" value="uses" style="endArrow=block;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="job" target="svc" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="320" y="502"/>
+                            <mxPoint x="320" y="108"/>
+                            <mxPoint x="360" y="108"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="arrow-job-mail" value="sends" style="endArrow=block;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="job" target="mail" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="320" y="502"/>
+                            <mxPoint x="320" y="500"/>
+                            <mxPoint x="700" y="500"/>
+                            <mxPoint x="700" y="500"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="arrow-mail-project" value="needs Project" style="endArrow=block;html=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="1" source="mail" target="project-model" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend" value="Leyenda: Controller → Service → Repository (interface + impl) → Model.&#10;Entity = DTO sin Eloquent. Job usa Service para obtener suscriptores." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;align=left;spacingLeft=8;verticalAlign=top" parent="1" vertex="1">
+                    <mxGeometry x="40" y="620" width="860" height="44" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

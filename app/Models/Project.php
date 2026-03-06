@@ -55,6 +55,16 @@ class Project extends Model
         return $this->hasOne(ProjectInfra::class);
     }
 
+    public function views(): HasMany
+    {
+        return $this->hasMany(ProjectView::class);
+    }
+
+    public function subscribers(): HasMany
+    {
+        return $this->hasMany(ProjectSubscriber::class);
+    }
+
     /** Accessors */
     public function getProjectImageAttribute($value)
     {

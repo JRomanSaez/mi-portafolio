@@ -31,6 +31,7 @@ class ProjectController extends Controller
     {
         $user = $request->user() ?? throw new Exception('User not found');
         $projects = Project::where('user_id', $user->id)
+            ->withCount('views')
             ->orderByDesc('updated_at')
             ->get([
                 'id',
@@ -46,7 +47,8 @@ class ProjectController extends Controller
                 'contributors',
                 'created_at',
                 'updated_at',
-            ]);
+            ])
+            ->map(fn ($p) => array_merge($p->toArray(), ['views_count' => $p->views_count]));
 
         return response()->json($projects);
     }
