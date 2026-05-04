@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
-use League\Config\Exception\ValidationException;
+use Illuminate\Validation\ValidationException;
 
 use Exception;
 
@@ -152,13 +152,14 @@ class ProjectController extends Controller
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Error de validación: ' . $e->getMessage(),
-            ]);
+                'message' => 'Error de validacion',
+                'errors' => $e->errors(),
+            ], 422);
         } catch (\Throwable $th) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Error al crear el proyecto',
-            ]);
+            ], 500);
         }
     }
 

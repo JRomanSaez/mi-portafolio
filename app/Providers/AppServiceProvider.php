@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Repositories\Eloquent\EloquentProjectSubscriberRepository;
 use App\Repositories\ProjectSubscriberRepositoryInterface;
+use App\Services\Payments\FakePaymentGateway;
+use App\Services\Payments\PaymentGatewayInterface;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +19,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             ProjectSubscriberRepositoryInterface::class,
             EloquentProjectSubscriberRepository::class
+        );
+
+        $this->app->bind(
+            PaymentGatewayInterface::class,
+            FakePaymentGateway::class
         );
     }
 

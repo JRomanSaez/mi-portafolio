@@ -4,14 +4,23 @@
 namespace App\Services\Projects\Actions;
 
 use App\Models\Project;
+use App\Models\User;
+use App\Services\Monetization\Actions\AssertUserCanCreateProjectAction;
 use Exception;
 use Illuminate\Support\Facades\DB;
 
 class CreateProjectAction
 {
+    public function __construct(
+        private readonly AssertUserCanCreateProjectAction $assertUserCanCreateProject,
+    ) {}
+
     public function handle(array $data, int $userId): Project
     {
         return DB::transaction(function () use ($data, $userId) {
+            $user = User::findOrFail($userId);
+            $this->assertUserCanCreateProject->handle($user);
+
             $project = Project::create([
                 'name' => $data['name'],
                 'user_id' => $userId,

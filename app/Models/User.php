@@ -51,4 +51,19 @@ class User extends Authenticatable
     {
         return $this->hasMany(Project::class);
     }
+
+    public function projectQuota()
+    {
+        return $this->hasOne(UserProjectQuota::class);
+    }
+
+    public function projectQuotaEvents()
+    {
+        return $this->hasMany(ProjectQuotaEvent::class);
+    }
+
+    public function projectPayments()
+    {
+        return $this->hasMany(ProjectPayment::class);
+    }
 }

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectSubscriptionController;
@@ -35,7 +36,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/me', [MeController::class, 'update']);
     Route::put('/me/password', [MeController::class, 'changePassword']);
     Route::delete('/me', [MeController::class, 'destroy']);
+
+    Route::get('/billing/project-quota', [BillingController::class, 'quota']);
+    Route::get('/billing/project-slot-packs', [BillingController::class, 'projectSlotPacks']);
+    Route::post('/billing/project-slots/checkout', [BillingController::class, 'createProjectSlotsCheckout']);
 });
+
+Route::get('/billing/fake/checkout/{providerPaymentId}/complete', [BillingController::class, 'completeFakeCheckout']);
+Route::post('/billing/webhooks/fake', [BillingController::class, 'fakeWebhook']);
 
 Route::prefix('projects')->group(function () {
     /** Públicas */
