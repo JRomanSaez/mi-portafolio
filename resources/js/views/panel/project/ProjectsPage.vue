@@ -1,12 +1,23 @@
 <script setup>
 import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useProjectsStore } from '@/stores/projects'
 import { PROJECT_STATUS, VISIBILITY, labelOf, badgeOf } from '@/utils/mapper'
 import { useNotifyStore } from '@/stores/notify'
+import { useProjectQuotaGate } from '@/utils/projectQuotaGate'
+import ProjectQuotaModal from '@/views/panel/project/components/project-editor/ProjectQuotaModal.vue'
 
 
 const store = useProjectsStore()
 const notify = useNotifyStore()
+const router = useRouter()
+const {
+    showQuotaModal,
+    quotaLoading,
+    quotaInfo,
+    quotaPacks,
+    ensureCreateProjectAllowed,
+} = useProjectQuotaGate()
 
 onMounted(async () => {
     if (!store.projects.length) {
@@ -24,6 +35,13 @@ const confirmDelete = async (project) => {
         notify.success('Proyecto eliminado correctamente')
     } catch (e) {
         notify.failed('No se pudo eliminar el proyecto')
+    }
+}
+
+async function goToCreateProject() {
+    const allowed = await ensureCreateProjectAllowed()
+    if (allowed) {
+        await router.push({ name: 'panel.projects.create' })
     }
 }
 
@@ -55,10 +73,10 @@ const confirmDelete = async (project) => {
                             Volver al panel
                         </router-link>
 
-                        <router-link :to="{ name: 'panel.projects.create' }"
+                        <button type="button" @click="goToCreateProject"
                             class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800">
                             + Nuevo proyecto
-                        </router-link>
+                        </button>
                     </div>
                 </div>
 
@@ -169,10 +187,16 @@ const confirmDelete = async (project) => {
                                 class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800">
                                 Abrir editor
                             </router-link>
-                            <button @click="confirmDelete(p)"
-                                class="rounded-xl bg-red-50 p-2 text-red-600 hover:bg-red-100 hover:text-red-700 cursor-pointer"
-                                title="Eliminar proyecto">
-                                🗑️
+                            <button
+                                type="button"
+                                @click="confirmDelete(p)"
+                                class="group inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-[0] text-rose-500 shadow-sm transition-all duration-200 hover:border-rose-200 hover:bg-rose-100 hover:text-rose-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2"
+                                title="Eliminar proyecto"
+                                aria-label="Eliminar proyecto"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.681.107 1.02.166m-1.02-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.84 5.79m14.28 0a48.05 48.05 0 00-3.478-.397m-12 .562c.34-.059.679-.114 1.02-.165m0 0a48.11 48.11 0 013.477-.397m7.5 0v-.92a1.125 1.125 0 00-1.125-1.125h-4.5A1.125 1.125 0 007.5 3.75v.92m7.5 0c-2.026-.062-4.052-.062-6.078 0" />
+                                </svg>
                             </button>
                         </div>
 
@@ -216,12 +240,19 @@ const confirmDelete = async (project) => {
                     Crea tu primer proyecto para empezar a definir features, milestones y demos.
                 </p>
                 <div class="mt-5">
-                    <router-link :to="{ name: 'panel.projects.create' }"
+                    <button type="button" @click="goToCreateProject"
                         class="mt-3 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800">
                         + Nuevo proyecto
-                    </router-link>
+                    </button>
                 </div>
             </div>
         </div>
+
+        <ProjectQuotaModal
+            v-model="showQuotaModal"
+            :quota="quotaInfo"
+            :packs="quotaPacks"
+            :loading="quotaLoading"
+        />
     </div>
 </template>

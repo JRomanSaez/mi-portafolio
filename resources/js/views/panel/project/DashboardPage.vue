@@ -34,11 +34,11 @@
                             Ver proyectos
                         </RouterLink>
 
-                        <RouterLink to="/panel/projects/create"
+                        <button type="button" @click="goToCreateProject"
                             class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800">
                             <span class="text-base leading-none">+</span>
                             Nuevo proyecto
-                        </RouterLink>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -77,8 +77,8 @@
                     </div>
                 </RouterLink>
 
-                <RouterLink to="/panel/projects/create"
-                    class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md">
+                <button type="button" @click="goToCreateProject"
+                    class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm hover:shadow-md">
                     <div class="absolute -right-10 -top-10 h-24 w-24 rounded-full bg-emerald-100 blur-2xl"></div>
 
                     <div class="relative flex items-start justify-between gap-3">
@@ -96,7 +96,7 @@
                         <span
                             class="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-slate-600">→</span>
                     </div>
-                </RouterLink>
+                </button>
 
                 <RouterLink to="/panel/instrucciones"
                     class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md">
@@ -165,8 +165,8 @@
             </div>
 
             <!-- Borrar cuenta -->
-            <div class="mt-6">
-                <div class="rounded-2xl border border-red-200 bg-red-50/50 p-5 shadow-sm">
+        <div class="mt-6">
+            <div class="rounded-2xl border border-red-200 bg-red-50/50 p-5 shadow-sm">
                     <h2 class="text-base font-semibold text-red-900">Borrar cuenta</h2>
                     <p class="mt-1 text-sm text-red-800/90">
                         Esta acción es irreversible. Se eliminarán tu cuenta, todos tus proyectos y sus datos (features, demos, milestones, etc.).
@@ -197,6 +197,13 @@
             </div>
 
         </div>
+
+        <ProjectQuotaModal
+            v-model="showQuotaModal"
+            :quota="quotaInfo"
+            :packs="quotaPacks"
+            :loading="quotaLoading"
+        />
     </section>
 </template>
 
@@ -206,8 +213,17 @@ import { useRouter } from "vue-router";
 import ProfileCard from "@/views/panel/project/ProfileCard.vue";
 import { useAuthStore } from "@/stores/auth";
 import { updateMyProfile, changeMyPassword, deleteMyAccount } from "@/services/api";
+import { useProjectQuotaGate } from "@/utils/projectQuotaGate";
+import ProjectQuotaModal from "@/views/panel/project/components/project-editor/ProjectQuotaModal.vue";
 
 const router = useRouter();
+const {
+    showQuotaModal,
+    quotaLoading,
+    quotaInfo,
+    quotaPacks,
+    ensureCreateProjectAllowed,
+} = useProjectQuotaGate();
 
 const auth = useAuthStore();
 /** Obtenemos los datos del usuario */
@@ -334,6 +350,13 @@ async function onSaveProfile(data) {
     } catch (e) {
         console.error("Error updating profile", e);
         // aquí puedes mostrar toast/notificación
+    }
+}
+
+async function goToCreateProject() {
+    const allowed = await ensureCreateProjectAllowed();
+    if (allowed) {
+        await router.push({ name: "panel.projects.create" });
     }
 }
 

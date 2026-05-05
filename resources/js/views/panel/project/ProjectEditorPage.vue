@@ -1,6 +1,5 @@
 <template>
     <div class="min-h-screen bg-slate-50">
-        <!-- Sticky global -->
         <div class="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
             <div class="mx-auto max-w-6xl px-6 py-4">
                 <EditorHeader :mode="mode" :project="project" :isDirty="isDirty" @save="save" @reset="reset"
@@ -53,7 +52,7 @@ import ConfirmModal from "@/views/panel/project/components/project-editor/Confir
 import FeaturesEditor from "@/views/panel/project/components/project-editor/FeaturesEditor.vue";
 
 const props = defineProps({
-    mode: { type: String, default: "edit" }, // "create" | "edit"
+    mode: { type: String, default: "edit" },
     slug: { type: String, default: "" },
 });
 
@@ -65,7 +64,6 @@ const tab = ref("overview");
 const confirmDeleteProject = ref(false);
 const saveError = ref("");
 
-// Modelo base para CREATE (shape estable)
 const EMPTY = {
     id: null,
     slug: "",
@@ -86,25 +84,15 @@ const EMPTY = {
     update_logs: [],
 };
 
-// Draft local editable
 const project = ref(clone(EMPTY));
-
-// Snapshot del último guardado
 const lastSavedSnapshot = ref(serialize(project.value));
-
-// slug real (una sola fuente)
 const currentSlug = computed(() => props.slug || route.params.slug || "");
-
-// isDirty
 const isDirty = computed(() => serialize(project.value) !== lastSavedSnapshot.value);
-
-// validación slug
 const slugIsValid = computed(() => {
     const s = (project.value.slug || "").trim();
     return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length >= 3;
 });
 
-// Cargar proyecto (create vs edit)
 async function load() {
     saveError.value = "";
 
@@ -129,10 +117,8 @@ async function load() {
     }
 }
 
-// Carga inicial + recarga si cambia el slug
 watch(currentSlug, load, { immediate: true });
 
-// Limpia error cuando el usuario cambia el slug
 watch(
     () => project.value.slug,
     () => {
@@ -140,11 +126,9 @@ watch(
     }
 );
 
-// Guardar (create vs edit)
 async function save() {
     saveError.value = "";
 
-    // CREATE
     if (props.mode === "create") {
         const slug = (project.value.slug || "").trim();
 
@@ -170,11 +154,9 @@ async function save() {
         }
     }
 
-    // EDIT
     try {
         const slug = currentSlug.value;
         await store.saveEditor(slug, project.value);
-
         apply(store.current || project.value);
     } catch (e) {
         saveError.value = friendlyError(e);
@@ -194,7 +176,6 @@ async function deleteProject() {
     await router.push({ name: "panel.projects.create" });
 }
 
-// Helpers mínimos
 function apply(data) {
     project.value = clone(data);
     lastSavedSnapshot.value = serialize(project.value);
@@ -204,15 +185,9 @@ function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
 }
 
-/**
- * Serializa SOLO datos, evitando estructuras circulares/reactivas.
- * - Si llega algo raro, se descarta lo no serializable.
- */
 function serialize(input) {
     return JSON.stringify(input, (key, value) => {
-        // Evitar refs/computed/store/reactivos raros que meten ciclos (ReactiveEffect, etc.)
         if (value && typeof value === "object") {
-            // Si parece un Ref (tiene .value), serializamos su value
             if (Object.prototype.hasOwnProperty.call(value, "value") && Object.keys(value).length <= 3) {
                 try {
                     return value.value;
@@ -220,7 +195,6 @@ function serialize(input) {
                     return undefined;
                 }
             }
-            // Quitar cosas típicamente no serializables
             if (value.constructor && ["ReactiveEffect"].includes(value.constructor.name)) return undefined;
         }
         if (typeof value === "function") return undefined;

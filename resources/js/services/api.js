@@ -52,6 +52,16 @@ export async function deleteProject(slug) {
     return data;
 }
 
+export async function fetchProjectQuota() {
+    const { data } = await http.get("/billing/project-quota");
+    return data;
+}
+
+export async function fetchProjectSlotPacks() {
+    const { data } = await http.get("/billing/project-slot-packs");
+    return data;
+}
+
 export async function uploadProjectImage(slug, file) {
     const form = new FormData();
     form.append("image", file);
