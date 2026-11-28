@@ -72,8 +72,12 @@ function remove(item) {
                                     class="gp-input mt-1"></textarea>
                             </div>
 
-                            <!-- Status -->
-                            <div class="sm:col-span-2">
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Fecha</label>
+                                <input v-model="m.target_date" type="date" class="gp-input mt-1" />
+                            </div>
+
+                            <div>
                                 <label class="text-xs font-semibold text-slate-600">Estado</label>
 
                                 <select v-model="m.status"

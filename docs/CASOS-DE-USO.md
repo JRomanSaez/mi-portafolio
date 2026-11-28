@@ -54,12 +54,16 @@ pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/Pro
 - **Quién / para qué:** el dueño, para mantener la ficha al día.
 - **Entrada:** editor del panel → `PUT /api/projects/{slug}`.
 - **Reglas:** solo el dueño (si no, 403). El proyecto se busca por el slug de la URL; el `slug` del cuerpo puede ser
-  uno nuevo (renombrar), máx. 52 y único.
+  uno nuevo (renombrar), máx. 52 y único. Las listas (hitos, demos, funcionalidades, preguntas) se sincronizan con
+  `UpdateProjectAction::syncChildren`: solo se actualizan elementos de este proyecto; un id de otro proyecto se trata
+  como nuevo (antes se podía sobrescribir y quedarse un hito ajeno). Desde el editor no se cambia si una pregunta
+  está resuelta (eso es del debate, caso 13); borrar una pregunta borra sus respuestas.
 - **Pasos:** actualiza la ficha y sincroniza hitos, demos, infraestructura (grafo Vue Flow) y funcionalidades en una
   transacción; programa el aviso a suscriptores con 2 h de retraso (caso 9).
 - **Si falla:** registra el error con `request_id` y responde 422 con ese id.
 - **Código:** `ProjectController::update`, `UpdateProjectAction.php`, `Dtos/UpdateProjectData.php`.
-- **Tests:** `tests/Feature/Projects/ProjectAuthorizationTest.php` (dueño, ajeno, invitado, slug del cuerpo).
+- **Tests:** `tests/Feature/Projects/ProjectAuthorizationTest.php` (dueño, ajeno, invitado, slug del cuerpo),
+  `ProjectUpdateTest.php` (sincronizar listas, ids ajenos, estado de las preguntas).
 
 ## 5. Subir imagen y ficheros de demo
 - **Entrada:** `POST|DELETE /api/projects/{slug}/image` (jpg/png/webp, 5 MB), `POST /api/projects/{slug}/demos/upload`
@@ -85,15 +89,16 @@ pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/Pro
 - **Código:** `ProjectController::index|show`, `Dto/ProjectResponse.php`, `PublicUserController.php`,
   `resources/js/views/layouts/ProjectPage.vue`, `views/pages/PublicUserProjectsPage.vue`.
 - **Qué se ve:** en la ficha, cabecera (portada o iniciales, estado, visibilidad, versión, progreso), indicadores
-  (funcionalidades, hitos completados, última actualización) y pestañas Resumen (descripción, preguntas abiertas no
-  cerradas, hitos con fecha), Funcionalidades (recuento por tipo, búsqueda y filtros por tipo y módulo),
-  Infraestructura, Demos y Registro. En el panel, «Tu panel» cuenta tus proyectos reales por estado y «Mis proyectos»
+  (funcionalidades, hitos completados, última actualización) y pestañas Resumen (descripción, siguiente hito y estado
+  del debate), Funcionalidades (recuento por tipo, búsqueda y filtros por tipo y módulo), Hitos (línea de tiempo),
+  Infraestructura, Demos, Debate (caso 13) y Registro. `?tab=debate` abre directamente esa pestaña. En el panel, «Tu panel» cuenta tus proyectos reales por estado y «Mis proyectos»
   los busca y filtra por estado.
 - **Formato:** las fechas de hitos viajan como día (`Y-m-d`, sin zona horaria) para que no salga el día anterior.
 - **Reglas:** `show` devuelve un privado solo a su dueño (sesión leída del guard de Sanctum aunque la ruta sea
   pública); a los demás, 404.
 - **Tests:** `ProjectAuthorizationTest` (privado oculto a invitados y ajenos, visible al dueño; público a invitados),
   `ProjectShowTest` (fechas de hitos y preguntas abiertas).
+- **Respuesta:** incluye `viewer` (`is_owner`, `can_reply`) según quién mira, para que la SPA muestre sus acciones.
 
 ## 8. Contar visitas
 - **Entrada:** la ficha pública llama a `POST /api/projects/{slug}/view` con la cabecera `X-Session-Token`.
@@ -147,3 +152,26 @@ pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/Pro
   por email en `LoginRequest`); `subscribe` 5/min por IP y 10/h por email; `email-links` 20/min por IP;
   `project-views` 60/min por IP; `uploads` 30/min por usuario.
 - **Tests:** `ProjectSubscriptionTest::test_subscribe_is_rate_limited_per_ip`, `tests/Feature/Auth/AuthRateLimitTest.php`.
+
+## 13. Debate de las preguntas abiertas
+- **Quién / para qué:** el dueño deja preguntas por decidir; cualquier usuario con cuenta que pueda ver el proyecto
+  opina; el dueño elige la respuesta que la resuelve.
+- **Entrada:** editor → pestaña «Preguntas» (crear, editar, borrar; se guarda con el proyecto, caso 4). Ficha →
+  pestaña «Debate»: `POST /api/projects/{slug}/questions/{id}/replies`, `DELETE …/replies/{reply}`,
+  `POST …/resolve` (`reply_id` opcional) y `DELETE …/resolve` (reabrir). Todas con sesión.
+- **Pasos:** responder crea la respuesta y encola `QuestionReplyMail` al dueño (no si responde él). Resolver pone la
+  pregunta en `closed` con la respuesta elegida y la fecha; ya no admite respuestas. Reabrir lo deshace.
+- **Reglas:** responder exige ver el proyecto (un privado ajeno da 404) y que la pregunta esté abierta
+  (`QuestionClosedException`, 422). La pregunta y la respuesta elegida tienen que ser de ese proyecto y esa pregunta.
+  Resolver y reabrir, solo el dueño (403). Borrar una respuesta, su autor o el dueño (`QuestionReplyPolicy`).
+  Respuestas de 2 a 2000 caracteres. Las respuestas muestran nombre y usuario del autor, nunca el correo.
+- **Límites:** 5 respuestas por minuto y 50 al día por usuario (`throttle:replies`).
+- **Si falla:** el correo al dueño va por cola con 3 intentos. Resolver, reabrir y borrar quedan en el log
+  (`Debate:*`, con quién lo hizo).
+- **Código:** `Http/Controllers/Api/ProjectDiscussionController.php`, `Dto/QuestionResponse.php`,
+  `Requests/ReplyToQuestionRequest.php`, `Requests/ResolveQuestionRequest.php`,
+  `Services/Projects/Discussion/ProjectDiscussionService.php`, `Models/QuestionReply.php`, `Models/OpenQuestion.php`,
+  `Enums/QuestionStatus.php`, `Exceptions/QuestionClosedException.php`, `Policies/QuestionReplyPolicy.php`,
+  `Mail/QuestionReplyMail.php`, `resources/views/emails/question-reply.blade.php`,
+  `components/tabs/ProjectDebateTab.vue`, `project-editor/QuestionsEditor.vue`.
+- **Tests:** `tests/Feature/Projects/ProjectDiscussionTest.php`.

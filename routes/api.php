@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\ProjectDiscussionController;
 use App\Http\Controllers\Api\ProjectSubscriptionController;
 use App\Http\Controllers\Api\ProjectViewController;
 use App\Http\Controllers\Api\PublicUserController;
@@ -51,6 +52,14 @@ Route::prefix('projects')->group(function () {
         Route::post('/', [ProjectController::class, 'store'])->name('api.projects.store');
         Route::put('{slug}', [ProjectController::class, 'update'])->name('api.projects.update');
         Route::delete('{slug}', [ProjectController::class, 'destroy'])->name('api.projects.destroy');
+
+        /** Debate de las preguntas abiertas */
+        Route::post('{slug}/questions/{question}/replies', [ProjectDiscussionController::class, 'reply'])
+            ->whereNumber('question')->middleware('throttle:replies');
+        Route::delete('{slug}/questions/{question}/replies/{reply}', [ProjectDiscussionController::class, 'deleteReply'])
+            ->whereNumber(['question', 'reply']);
+        Route::post('{slug}/questions/{question}/resolve', [ProjectDiscussionController::class, 'resolve'])->whereNumber('question');
+        Route::delete('{slug}/questions/{question}/resolve', [ProjectDiscussionController::class, 'reopen'])->whereNumber('question');
 
         Route::middleware('throttle:uploads')->group(function () {
             Route::post('{slug}/image', [ProjectController::class, 'uploadImage'])->name('api.projects.image.upload');

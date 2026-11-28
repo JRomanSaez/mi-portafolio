@@ -120,3 +120,29 @@ export async function deleteMyAccount(payload) {
     const { data } = await http.delete("/me", { data: payload });
     return data;
 }
+/**
+ * Debate: responder a una pregunta abierta. Devuelve la pregunta actualizada.
+ * POST /api/projects/:slug/questions/:id/replies
+ */
+export async function replyToQuestion(slug, questionId, body) {
+    const { data } = await http.post(`/projects/${slug}/questions/${questionId}/replies`, { body });
+    return data;
+}
+
+/** Debate: borrar una respuesta (su autor o el dueño). Devuelve la pregunta actualizada. */
+export async function deleteQuestionReply(slug, questionId, replyId) {
+    const { data } = await http.delete(`/projects/${slug}/questions/${questionId}/replies/${replyId}`);
+    return data;
+}
+
+/** Debate: el dueño da la pregunta por resuelta, con la respuesta elegida o sin ella. */
+export async function resolveQuestion(slug, questionId, replyId = null) {
+    const { data } = await http.post(`/projects/${slug}/questions/${questionId}/resolve`, { reply_id: replyId });
+    return data;
+}
+
+/** Debate: el dueño vuelve a abrir una pregunta resuelta. */
+export async function reopenQuestion(slug, questionId) {
+    const { data } = await http.delete(`/projects/${slug}/questions/${questionId}/resolve`);
+    return data;
+}

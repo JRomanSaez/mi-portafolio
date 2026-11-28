@@ -1,49 +1,53 @@
 <template>
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div class="space-y-6 lg:col-span-2">
-            <section>
-                <h2 class="text-lg font-bold text-ink-900">Resumen</h2>
-                <p v-if="project?.description" class="mt-2 whitespace-pre-line leading-7 text-ink-700">{{ project.description }}</p>
-                <p v-else class="mt-2 text-ink-500">Este proyecto todavía no tiene descripción.</p>
-            </section>
-            <OpenQuestionsPanel v-if="questions.length" :questions="questions" />
-        </div>
-
-        <section>
-            <h2 class="text-lg font-bold text-ink-900">Hitos</h2>
-            <ol v-if="milestones.length" class="mt-3 space-y-2">
-                <li v-for="m in milestones" :key="m.id ?? m.title" class="gp-card px-4 py-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="font-semibold text-ink-900 break-words">{{ m.title }}</span>
-                        <span class="gp-pill shrink-0" :class="badgeOf(MILESTONE_STATUS, m.status)">{{ labelOf(MILESTONE_STATUS, m.status) }}</span>
-                    </div>
-                    <p v-if="m.description" class="mt-1 text-sm leading-snug text-ink-500">{{ m.description }}</p>
-                    <p v-if="m.target_date" class="mt-1 text-xs font-medium text-ink-500">{{ formatDate(m.target_date) }}</p>
-                </li>
-            </ol>
-            <p v-else class="mt-2 text-ink-500">Sin hitos todavía.</p>
+        <section class="lg:col-span-2">
+            <h2 class="text-lg font-bold text-ink-900">Resumen</h2>
+            <p v-if="project?.description" class="mt-2 whitespace-pre-line leading-7 text-ink-700">{{ project.description }}</p>
+            <p v-else class="mt-2 text-ink-500">Este proyecto todavía no tiene descripción.</p>
         </section>
+
+        <aside class="space-y-4">
+            <div v-if="nextMilestone" class="gp-card p-4">
+                <p class="text-sm font-semibold text-ink-500">Siguiente hito</p>
+                <p class="mt-1 font-bold text-ink-900 break-words">{{ nextMilestone.title }}</p>
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                    <span class="gp-pill" :class="badgeOf(MILESTONE_STATUS, nextMilestone.status)">{{ labelOf(MILESTONE_STATUS, nextMilestone.status) }}</span>
+                    <span v-if="nextMilestone.target_date" class="text-sm text-ink-500">{{ formatDay(nextMilestone.target_date) }}</span>
+                </div>
+                <button type="button" class="gp-btn gp-btn--sm gp-btn-secondary mt-3" @click="$emit('go', 'milestones')">Ver todos los hitos</button>
+            </div>
+
+            <div v-if="openCount" class="gp-card p-4">
+                <p class="text-sm font-semibold text-ink-500">Debate</p>
+                <p class="mt-1 font-bold text-ink-900">
+                    {{ openCount }} {{ openCount === 1 ? 'pregunta abierta' : 'preguntas abiertas' }}
+                </p>
+                <p class="mt-1 text-sm text-ink-500 break-words">{{ firstOpen.question }}</p>
+                <button type="button" class="gp-btn gp-btn--sm gp-btn-secondary mt-3" @click="$emit('go', 'debate')">Ir al debate</button>
+            </div>
+        </aside>
     </div>
 </template>
 
 <script setup>
 /**
- * Pestaña «Resumen» de la ficha: descripción, preguntas abiertas e hitos con su estado y fecha.
+ * Pestaña «Resumen» de la ficha: la descripción y, al lado, el siguiente hito y el estado del debate,
+ * con acceso a sus pestañas.
  */
-import { MILESTONE_STATUS, labelOf, badgeOf } from "@/utils/mapper";
-import OpenQuestionsPanel from "@/views/components/OpenQuestionsPanel.vue";
+import { computed } from "vue";
+import { MILESTONE_STATUS, labelOf, badgeOf, formatDay } from "@/utils/mapper";
 
-defineProps({
+const props = defineProps({
     project: { type: Object, required: true },
     milestones: { type: Array, required: true },
     questions: { type: Array, default: () => [] },
 });
+defineEmits(["go"]);
 
-const dateFormat = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" });
-
-/** «2026-10-16» o «2026-10-16T00:00:00Z» → «16 oct 2026». Se lee como fecha local: en UTC saldría el día anterior. */
-function formatDate(value) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ""));
-    return m ? dateFormat.format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : "";
-}
+const nextMilestone = computed(() =>
+    props.milestones.find((m) => m.status === "in_progress") ?? props.milestones.find((m) => m.status !== "done") ?? null
+);
+const openQuestions = computed(() => props.questions.filter((q) => q.status !== "closed"));
+const openCount = computed(() => openQuestions.value.length);
+const firstOpen = computed(() => openQuestions.value[0] ?? null);
 </script>

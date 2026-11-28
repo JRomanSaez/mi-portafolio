@@ -109,3 +109,16 @@ export function initialsOf(name: unknown): string {
         .map((w) => w.charAt(0).toUpperCase())
         .join("");
 }
+
+const dayFormat = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" });
+
+/**
+ * «2026-10-16» o «2026-10-16T08:00:00Z» → «16 oct 2026». Las fechas de día (sin hora) se leen como locales:
+ * en UTC saldrían el día anterior.
+ */
+export function formatDay(value: unknown): string {
+    const s = String(value ?? "");
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(s);
+    return s && !Number.isNaN(d.getTime()) ? dayFormat.format(d) : "";
+}

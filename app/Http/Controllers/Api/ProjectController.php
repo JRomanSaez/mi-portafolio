@@ -81,7 +81,7 @@ class ProjectController extends Controller
                 'sections' => fn ($q) => $q->orderBy('id'),
             ]);
 
-            $projectData = ProjectResponse::from($project)->toArray();
+            $projectData = ProjectResponse::from($project, $request->user('sanctum'))->toArray();
 
             return response()->json(
                 $projectData

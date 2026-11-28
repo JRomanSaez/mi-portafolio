@@ -22,6 +22,7 @@
                 <InfraBoard v-else-if="tab === 'infra'" v-model="project.infra" />
                 <MilestonesEditor v-else-if="tab === 'milestones'" v-model="project.milestones" />
                 <DemosManager v-else-if="tab === 'demos'" v-model="project.demos" />
+                <QuestionsEditor v-else-if="tab === 'questions'" v-model="project.open_questions" />
             </div>
 
             <DangerZone class="mt-6" :mode="mode" @reset="reset" @delete="confirmDeleteProject = true" />
@@ -43,6 +44,7 @@ import OverviewForm from "@/views/panel/project/components/project-editor/Overvi
 import MilestonesEditor from "@/views/panel/project/components/project-editor/MilestonesEditor.vue";
 import DemosManager from "@/views/panel/project/components/project-editor/DemosManager.vue";
 import InfraBoard from "@/views/panel/project/components/project-editor/InfraBoard.vue";
+import QuestionsEditor from "@/views/panel/project/components/project-editor/QuestionsEditor.vue";
 import DangerZone from "@/views/panel/project/components/project-editor/DangerZone.vue";
 import ConfirmModal from "@/views/panel/project/components/project-editor/ConfirmModal.vue";
 import FeaturesEditor from "@/views/panel/project/components/project-editor/FeaturesEditor.vue";

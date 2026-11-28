@@ -17,5 +17,6 @@ const tabs = [
     { key: "milestones", label: "Hitos" },
     { key: "infra", label: "Infraestructura" },
     { key: "demos", label: "Demos" },
+    { key: "questions", label: "Preguntas" },
 ];
 </script>

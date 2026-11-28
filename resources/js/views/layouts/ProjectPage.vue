@@ -40,10 +40,14 @@
 
             <!-- CONTENT -->
             <div class="gp-card p-5">
-                <ProjectOverviewTab v-if="activeTab === 'overview'" :project="project" :milestones="milestones" :questions="openQuestions" />
+                <ProjectOverviewTab v-if="activeTab === 'overview'" :project="project" :milestones="milestones"
+                    :questions="questions" @go="activeTab = $event" />
                 <ProjectFeaturesTab v-else-if="activeTab === 'features'" :project="project" />
+                <ProjectMilestonesTab v-else-if="activeTab === 'milestones'" :milestones="milestones" />
                 <ProjectInfraTab v-else-if="activeTab === 'infra'" :infra="project.infra" />
                 <ProjectDemosTab v-else-if="activeTab === 'demos'" :project="project" />
+                <ProjectDebateTab v-else-if="activeTab === 'debate'" :slug="project.slug" :questions="questions"
+                    :viewer="project.viewer" @updated="replaceQuestion" />
                 <ProjectLogsTab v-else-if="activeTab === 'logs'" :project="project" />
             </div>
         </div>
@@ -67,6 +71,8 @@ import ProjectFeaturesTab from "../components/tabs/ProjectFeaturesTab.vue";
 import ProjectInfraTab from "../components/tabs/ProjectInfraTab.vue";
 import ProjectDemosTab from "../components/tabs/ProjectDemosTab.vue";
 import ProjectLogsTab from "../components/tabs/ProjectLogsTab.vue";
+import ProjectMilestonesTab from "../components/tabs/ProjectMilestonesTab.vue";
+import ProjectDebateTab from "../components/tabs/ProjectDebateTab.vue";
 
 const store = useProjectsStore();
 const route = useRoute();
@@ -84,18 +90,27 @@ const milestonesDone = computed(() => milestones.value.filter((m) => m.status ==
 
 const updatedAt = computed(() => formatUpdatedAt(project.value?.updated_at));
 
-/** Solo lo que sigue por decidir; las cerradas no se enseñan en la ficha. */
-const openQuestions = computed(() => (project.value?.open_questions ?? []).filter((q) => q.status !== "closed"));
+const questions = computed(() => store.payload?.open_questions ?? []);
+
+/** El debate devuelve la pregunta tras cada acción: se sustituye en la ficha sin recargarla entera. */
+function replaceQuestion(updated) {
+    const list = store.payload?.open_questions;
+    const i = list?.findIndex((q) => q.id === updated.id) ?? -1;
+    if (i >= 0) list.splice(i, 1, updated);
+}
 
 const tabs = [
     { key: "overview", label: "Resumen" },
     { key: "features", label: "Funcionalidades" },
+    { key: "milestones", label: "Hitos" },
     { key: "infra", label: "Infraestructura" },
     { key: "demos", label: "Demos" },
+    { key: "debate", label: "Debate" },
     { key: "logs", label: "Registro" },
 ];
 
-const activeTab = ref("overview");
+// ?tab=debate abre directamente esa pestaña (enlace del correo al dueño, vuelta tras iniciar sesión).
+const activeTab = ref(typeof route.query.tab === "string" ? route.query.tab : "overview");
 
 /**
  * Returns or creates a per-tab-session UUID stored in sessionStorage.

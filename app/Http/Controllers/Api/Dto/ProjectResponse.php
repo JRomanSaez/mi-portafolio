@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers\Api\Dto;
 
+use App\Models\OpenQuestion;
 use App\Models\Project;
+use App\Models\User;
 
 class ProjectResponse
 {
-    public function __construct(private Project $project) {}
+    public function __construct(private Project $project, private ?User $viewer = null) {}
 
-    public static function from(Project $project): self
+    /**
+     * @param  User|null  $viewer  quien mira la ficha: decide los permisos que se devuelven (dueño, responder).
+     */
+    public static function from(Project $project, ?User $viewer = null): self
     {
-        return new self($project);
+        return new self($project, $viewer);
     }
 
     public function toArray(): array
@@ -51,7 +56,13 @@ class ProjectResponse
             'milestones' => $p->milestones,
             'demos' => $p->demos,
             'update_logs' => $p->updateLogs,
-            'open_questions' => $p->openQuestions,
+            'open_questions' => $p->openQuestions
+                ->map(fn (OpenQuestion $q) => QuestionResponse::from($q->setRelation('project', $p), $this->viewer)->toArray())
+                ->values()->all(),
+            'viewer' => [
+                'is_owner' => $this->viewer !== null && $p->user_id === $this->viewer->id,
+                'can_reply' => $this->viewer !== null,
+            ],
             'sections' => $p->sections,
             'infra' => $infraGraph,
         ];

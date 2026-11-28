@@ -62,6 +62,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('project-views', fn (Request $r) => Limit::perMinute(60)->by($r->ip())->response($tooMany));
 
+        // Debate: frena el spam de respuestas por usuario.
+        RateLimiter::for('replies', fn (Request $r) => [
+            Limit::perMinute(5)->by('replies:'.$r->user()?->id)->response($tooMany),
+            Limit::perDay(50)->by('replies-day:'.$r->user()?->id)->response($tooMany),
+        ]);
+
         RateLimiter::for('uploads', fn (Request $r) => Limit::perMinute(30)
             ->by((string) ($r->user()?->id ?? $r->ip()))->response($tooMany));
     }
