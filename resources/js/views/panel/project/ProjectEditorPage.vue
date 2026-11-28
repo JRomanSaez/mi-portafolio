@@ -18,7 +18,7 @@
                 <OverviewForm v-if="tab === 'overview'" :mode="mode" v-model="project"
                     @removeImage="project.project_image = ''" />
 
-                <FeaturesEditor v-else-if="tab === 'features'" v-model="project.features" />
+                <FeaturesEditor v-else-if="tab === 'features'" v-model="project.features" :demos="project.demos" />
                 <InfraBoard v-else-if="tab === 'infra'" v-model="project.infra" />
                 <MilestonesEditor v-else-if="tab === 'milestones'" v-model="project.milestones" />
                 <DemosManager v-else-if="tab === 'demos'" v-model="project.demos" :features="project.features" />
