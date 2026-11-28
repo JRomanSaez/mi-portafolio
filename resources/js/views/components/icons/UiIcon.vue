@@ -25,6 +25,7 @@ const ICONS = {
     user: ["M20 21a8 8 0 0 0-16 0", "M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"],
     upload: ["M12 16V4", "M7 9l5-5 5 5", "M4 20h16"],
     x: ["M18 6L6 18", "M6 6l12 12"],
+    menu: ["M4 6h16", "M4 12h16", "M4 18h16"],
 };
 
 const props = defineProps({
