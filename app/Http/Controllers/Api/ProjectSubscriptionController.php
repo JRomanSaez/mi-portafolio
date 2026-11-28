@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Requests\SubscribeToProjectRequest;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Services\ProjectSubscriptionService;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
+/**
+ * Seguir un proyecto público por correo: alta, confirmación desde el enlace y baja.
+ */
 class ProjectSubscriptionController extends Controller
 {
     public function __construct(
@@ -18,54 +20,40 @@ class ProjectSubscriptionController extends Controller
 
     /**
      * POST /api/projects/{slug}/subscribe
-     *
-     * Subscribes an email address to project update notifications.
-     * Idempotent: re-subscribing with the same email returns 200 silently.
+     * Envía el correo de confirmación. Responde igual tanto si el email ya estaba suscrito como si no.
      */
-    public function subscribe(Request $request, string $slug): JsonResponse
+    public function subscribe(SubscribeToProjectRequest $request, string $slug): JsonResponse
     {
-        $request->validate([
-            'email' => ['required', 'email', 'max:255'],
-        ]);
+        $project = Project::where('slug', $slug)->public()->firstOrFail();
 
-        try {
-            $project = Project::where('slug', $slug)
-                ->public()
-                ->firstOrFail();
+        $this->subscriptionService->subscribe($project, $request->validated('email'));
 
-            $this->subscriptionService->subscribe($project->id, $request->input('email'));
+        return response()->json(['pending_confirmation' => true], 202);
+    }
 
-            return response()->json(['subscribed' => true]);
-        } catch (ModelNotFoundException) {
-            return response()->json(['error' => 'project_not_found'], 404);
-        } catch (\Throwable $e) {
-            report($e);
+    /**
+     * GET /api/subscriptions/confirm/{token}
+     * Enlace del correo: confirma y vuelve a la ficha con ?subscribed=1 para que la SPA lo avise.
+     */
+    public function confirm(string $token): RedirectResponse
+    {
+        $slug = $this->subscriptionService->confirm($token);
 
-            return response()->json(['error' => 'server_error'], 500);
-        }
+        return redirect($slug === null
+            ? url('/?subscription_error=not_found')
+            : url("/projects/{$slug}?subscribed=1"));
     }
 
     /**
      * GET /api/unsubscribe/{token}
-     *
-     * Removes the subscriber matching the given token and redirects
-     * to the SPA project page with ?unsubscribed=1 so the frontend
-     * can show a confirmation toast.
+     * Enlace del correo: borra la suscripción y vuelve a la ficha con ?unsubscribed=1.
      */
     public function unsubscribe(string $token): RedirectResponse
     {
-        try {
-            $projectSlug = $this->subscriptionService->unsubscribe($token);
+        $slug = $this->subscriptionService->unsubscribe($token);
 
-            if ($projectSlug === null) {
-                return redirect(url('/?unsubscribe_error=not_found'));
-            }
-
-            return redirect(url("/projects/{$projectSlug}?unsubscribed=1"));
-        } catch (\Throwable $e) {
-            report($e);
-
-            return redirect(url('/?unsubscribe_error=server_error'));
-        }
+        return redirect($slug === null
+            ? url('/?unsubscribe_error=not_found')
+            : url("/projects/{$slug}?unsubscribed=1"));
     }
 }

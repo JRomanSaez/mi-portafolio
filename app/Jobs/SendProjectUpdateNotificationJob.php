@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Enums\ProjectVisibility;
 use App\Mail\ProjectUpdateMail;
 use App\Models\Project;
 use App\Services\ProjectSubscriptionService;
@@ -46,8 +47,9 @@ class SendProjectUpdateNotificationJob implements ShouldQueue, ShouldBeUnique
     {
         $project = Project::find($this->projectId);
 
-        if (! $project) {
-            Log::warning('SendProjectUpdateNotificationJob: project not found', [
+        // Si ya no es público (o no existe) no se avisa: el enlace llevaría a un 404.
+        if (! $project || $project->visibility !== ProjectVisibility::Public->value) {
+            Log::warning('SendProjectUpdateNotificationJob: project not found or not public', [
                 'project_id' => $this->projectId,
             ]);
             return;

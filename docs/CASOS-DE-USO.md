@@ -12,8 +12,7 @@ registro de cambios, preguntas abiertas) y los visitantes los siguen por correo.
 (incluidas imagen y demos) y borrar, solo el dueño. A quien no es dueño se le responde 403 al modificar y 404 al
 pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/ProjectVisibility.php`.
 
-> **Pendiente:** correo de producción por Brevo (en dev va a Mailpit, ver caso 9) y más tests de creación, cuenta y
-> suscripciones.
+> **Pendiente:** correo de producción por Brevo (en dev va a Mailpit, ver caso 9) y más tests de creación y cuenta.
 
 ---
 
@@ -94,19 +93,30 @@ pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/Pro
 
 ## 9. Seguir un proyecto y recibir avisos
 - **Quién / para qué:** visitante que quiere enterarse de las novedades de un proyecto público.
-- **Entrada:** botón «Seguir» → `POST /api/projects/{slug}/subscribe`; baja con el enlace del correo
-  `GET /api/unsubscribe/{token}`; envío automático tras editar (caso 4).
-- **Pasos:** alta idempotente por (proyecto, email) con token de baja; al editar se encola
-  `SendProjectUpdateNotificationJob` (único por proyecto durante 2 h, 3 intentos) que manda `ProjectUpdateMail` a cada
-  suscriptor; la baja borra la suscripción y redirige a la ficha con `?unsubscribed=1`.
-- **Si falla:** un envío fallido se registra y sigue con el resto (no se reintenta ese destinatario).
-- **Código:** `ProjectSubscriptionController.php`, `Services/ProjectSubscriptionService.php`,
-  `Repositories/*ProjectSubscriber*`, `Domain/ProjectSubscriberEntity.php`, `Jobs/SendProjectUpdateNotificationJob.php`,
-  `Mail/ProjectUpdateMail.php`, `resources/views/emails/project-update.blade.php`.
+- **Entrada:** botón «Seguir» → `POST /api/projects/{slug}/subscribe` (202); enlaces del correo
+  `GET /api/subscriptions/confirm/{token}` y `GET /api/unsubscribe/{token}`; envío automático tras editar (caso 4).
+- **Pasos (doble confirmación):**
+  1. Alta sin confirmar por (proyecto, email normalizado) y se encola `SubscriptionConfirmationMail` con el enlace.
+  2. Al pulsarlo se guarda `confirmed_at` y se vuelve a la ficha con `?subscribed=1` (aviso y botón «Siguiendo»).
+  3. Al editar el proyecto se encola `SendProjectUpdateNotificationJob` (único por proyecto durante 2 h, 3 intentos),
+     que manda `ProjectUpdateMail` solo a los confirmados y solo si el proyecto sigue siendo público.
+  4. La baja borra la suscripción y vuelve a la ficha con `?unsubscribed=1`.
+- **Reglas:** responde siempre igual (no revela si el email ya seguía el proyecto); no reenvía la confirmación antes de
+  10 min (`ProjectSubscriptionService::CONFIRMATION_RESEND_MINUTES`); las altas sin confirmar se borran a los 7 días
+  (`ProjectSubscriber::UNCONFIRMED_TTL_DAYS`, `model:prune` diario); solo proyectos públicos (si no, 404). Las
+  suscripciones anteriores a la doble confirmación se migraron como confirmadas.
+- **Límites:** 5/min por IP y 10/h por email al seguir; 20/min por IP en los enlaces del correo (caso 12).
+- **Si falla:** el correo de confirmación va por cola con 3 intentos; un aviso fallido se registra y sigue con el
+  resto (no se reintenta ese destinatario). Enlace con token inexistente → portada con `?subscription_error=not_found`.
 - **Entorno:** la cola (`QUEUE_CONNECTION=database`) necesita un worker (`php artisan queue:work`); en dev es el
-  servicio `queue` del compose y el correo va a Mailpit (`dev-mailpit`, usuario SMTP `genius-projects`). En
-  producción, pendiente: Brevo y worker propio.
-- **Tests:** ninguno.
+  servicio `queue` del compose y el correo va a Mailpit (`dev-mailpit`, usuario SMTP `genius-projects`).
+  `model:prune` necesita el planificador (`schedule:run`), que en dev aún no corre.
+- **Código:** `ProjectSubscriptionController.php`, `Requests/SubscribeToProjectRequest.php`,
+  `Services/ProjectSubscriptionService.php`, `Repositories/*ProjectSubscriber*`, `Domain/ProjectSubscriberEntity.php`,
+  `Models/ProjectSubscriber.php`, `Jobs/SendProjectUpdateNotificationJob.php`, `Mail/SubscriptionConfirmationMail.php`,
+  `Mail/ProjectUpdateMail.php`, `resources/views/emails/*` (plantilla común `layout`),
+  `components/FollowProjectButton.vue`, `layouts/ProjectPage.vue`.
+- **Tests:** `tests/Feature/Projects/ProjectSubscriptionTest.php`.
 
 ## 10. Páginas legales e instrucciones
 - **Entrada:** SPA `/aviso-legal`, `/terminos-y-condiciones`, `/politica-privacidad`, `/politica-cookies`,
@@ -117,3 +127,12 @@ pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/Pro
 
 ## 11. Estado del servicio
 - **Entrada:** `GET /api/health`. **Código:** `HealthController.php`.
+
+## 12. Límites de peticiones
+- **Para qué:** frenar fuerza bruta, spam de correos y abuso de rutas abiertas o costosas.
+- **Dónde:** `AppServiceProvider::configureRateLimits()`; responden 429 con «Demasiados intentos. Espera un momento y
+  vuelve a probarlo.».
+- **Límites:** `auth` 10/min por IP (login, registro, recuperar y restablecer contraseña; el login además 5 intentos
+  por email en `LoginRequest`); `subscribe` 5/min por IP y 10/h por email; `email-links` 20/min por IP;
+  `project-views` 60/min por IP; `uploads` 30/min por usuario.
+- **Tests:** `ProjectSubscriptionTest::test_subscribe_is_rate_limited_per_ip`, `tests/Feature/Auth/AuthRateLimitTest.php`.

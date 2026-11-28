@@ -2,9 +2,10 @@
 
 namespace App\Domain;
 
+use DateTimeInterface;
+
 /**
- * Domain entity for a project subscriber.
- * Plain PHP object with getters/setters; no framework dependencies.
+ * Suscriptor de un proyecto, sin dependencias del framework. Lo devuelve el repositorio.
  */
 final class ProjectSubscriberEntity
 {
@@ -13,8 +14,8 @@ final class ProjectSubscriberEntity
         private int $projectId,
         private string $email,
         private string $unsubscribeToken,
-        private ?\DateTimeInterface $createdAt = null,
-        private ?\DateTimeInterface $updatedAt = null,
+        private ?DateTimeInterface $confirmedAt = null,
+        private ?DateTimeInterface $confirmationSentAt = null,
     ) {}
 
     public function getId(): ?int
@@ -32,23 +33,21 @@ final class ProjectSubscriberEntity
         return $this->email;
     }
 
+    /**
+     * Token secreto de los enlaces de confirmar y darse de baja.
+     */
     public function getUnsubscribeToken(): string
     {
         return $this->unsubscribeToken;
     }
 
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function isConfirmed(): bool
     {
-        return $this->createdAt;
+        return $this->confirmedAt !== null;
     }
 
-    public function getUpdatedAt(): ?\DateTimeInterface
+    public function getConfirmationSentAt(): ?DateTimeInterface
     {
-        return $this->updatedAt;
-    }
-
-    public function setId(int $id): void
-    {
-        $this->id = $id;
+        return $this->confirmationSentAt;
     }
 }

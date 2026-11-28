@@ -16,11 +16,14 @@ Route::get('/health', [HealthController::class, 'index']);
 Route::get('/public/users/{username}/projects', [PublicUserController::class, 'projects']);
 
 /** Visitas: registro de vista única por sesión */
-Route::post('/projects/{slug}/view', [ProjectViewController::class, 'record']);
+Route::post('/projects/{slug}/view', [ProjectViewController::class, 'record'])->middleware('throttle:project-views');
 
 /** Suscripciones: seguir y dejar de seguir un proyecto */
-Route::post('/projects/{slug}/subscribe', [ProjectSubscriptionController::class, 'subscribe']);
-Route::get('/unsubscribe/{token}', [ProjectSubscriptionController::class, 'unsubscribe']);
+Route::post('/projects/{slug}/subscribe', [ProjectSubscriptionController::class, 'subscribe'])->middleware('throttle:subscribe');
+Route::middleware('throttle:email-links')->group(function () {
+    Route::get('/subscriptions/confirm/{token}', [ProjectSubscriptionController::class, 'confirm']);
+    Route::get('/unsubscribe/{token}', [ProjectSubscriptionController::class, 'unsubscribe']);
+});
 
 /** Servir archivos de storage (ruta bajo /api para que no la capture el SPA ni el symlink) */
 Route::get('/storage/{path}', function (string $path) {
@@ -49,8 +52,10 @@ Route::prefix('projects')->group(function () {
         Route::put('{slug}', [ProjectController::class, 'update'])->name('api.projects.update');
         Route::delete('{slug}', [ProjectController::class, 'destroy'])->name('api.projects.destroy');
 
-        Route::post('{slug}/image', [ProjectController::class, 'uploadImage'])->name('api.projects.image.upload');
-        Route::delete('{slug}/image', [ProjectController::class, 'deleteImage'])->name('api.projects.image.delete');
-        Route::post('{slug}/demos/upload', [ProjectController::class, 'uploadDemoFile'])->name('api.projects.demos.upload');
+        Route::middleware('throttle:uploads')->group(function () {
+            Route::post('{slug}/image', [ProjectController::class, 'uploadImage'])->name('api.projects.image.upload');
+            Route::delete('{slug}/image', [ProjectController::class, 'deleteImage'])->name('api.projects.image.delete');
+            Route::post('{slug}/demos/upload', [ProjectController::class, 'uploadDemoFile'])->name('api.projects.demos.upload');
+        });
     });
 });

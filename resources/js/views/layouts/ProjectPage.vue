@@ -60,7 +60,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectsStore } from "@/stores/projects";
 import { useNotifyStore } from "@/stores/notify";
@@ -150,23 +150,36 @@ watch(
     { immediate: true }
 );
 
-// Show unsubscribe confirmation toast when redirected back from /api/unsubscribe
-onMounted(() => {
-    if (route.query.unsubscribed === '1') {
-        // Limpiar flag local de suscripción para este proyecto (si existía)
-        try {
-            const slug = route.params.slug;
-            if (typeof slug === 'string') {
-                localStorage.removeItem(`ps_subscribed_${slug}`);
-            }
-        } catch {
-            // ignorar errores de storage
-        }
+// Avisos al volver de los enlaces del correo (confirmar suscripción o darse de baja).
+// Va en setup y no en onMounted: FollowProjectButton lee la marca al montarse, antes que el padre.
+handleEmailLinkReturn();
 
+function handleEmailLinkReturn() {
+    const { subscribed, unsubscribed } = route.query;
+    if (subscribed !== '1' && unsubscribed !== '1') return;
+
+    setSubscribedFlag(route.params.slug, subscribed === '1');
+    if (subscribed === '1') {
+        notify.success('Suscripción confirmada. Te avisaremos por correo cuando el proyecto tenga novedades.');
+    } else {
         notify.success('Te has dado de baja correctamente. Ya no recibirás notificaciones de este proyecto.');
-        router.replace({ query: {} });
     }
-});
+    router.replace({ query: {} });
+}
+
+/** Recuerda en este navegador si se sigue el proyecto (lo lee FollowProjectButton). */
+function setSubscribedFlag(slug, subscribed) {
+    if (typeof slug !== 'string') return;
+    try {
+        if (subscribed) {
+            localStorage.setItem(`ps_subscribed_${slug}`, '1');
+        } else {
+            localStorage.removeItem(`ps_subscribed_${slug}`);
+        }
+    } catch {
+        // ignorar errores de storage (modo privado, etc.)
+    }
+}
 
 function onChangeCover() {
     if (!store.payload) return;

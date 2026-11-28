@@ -7,6 +7,11 @@
         Siguiendo el proyecto
     </div>
 
+    <!-- Pending confirmation: el correo con el enlace va de camino -->
+    <p v-else-if="state === 'pending'" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600">
+        Te hemos enviado un correo a <strong class="break-all">{{ email }}</strong>. Pulsa el enlace para empezar a seguir el proyecto.
+    </p>
+
     <!-- Idle / form state -->
     <div v-else class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <!-- Initial button -->
@@ -73,7 +78,7 @@ const props = defineProps({
     slug: { type: String, required: true },
 });
 
-const state = ref('idle'); // 'idle' | 'form' | 'loading' | 'subscribed'
+const state = ref('idle'); // 'idle' | 'form' | 'loading' | 'pending' | 'subscribed'
 const email = ref('');
 const errorMessage = ref('');
 const emailInput = ref(null);
@@ -84,15 +89,12 @@ async function submit() {
     errorMessage.value = '';
     try {
         await subscribeToProject(props.slug, email.value);
-        try {
-            localStorage.setItem(`ps_subscribed_${props.slug}`, '1');
-        } catch {
-            // ignore storage errors (private mode, etc.)
-        }
-        state.value = 'subscribed';
+        // Se marca como «siguiendo» al volver del enlace de confirmación (ProjectPage, ?subscribed=1).
+        state.value = 'pending';
     } catch (err) {
         state.value = 'form';
-        errorMessage.value = err?.response?.data?.message ?? 'No se pudo suscribir. Inténtalo de nuevo.';
+        const data = err?.response?.data;
+        errorMessage.value = data?.errors?.email?.[0] ?? data?.message ?? 'No se pudo suscribir. Inténtalo de nuevo.';
     }
 }
 

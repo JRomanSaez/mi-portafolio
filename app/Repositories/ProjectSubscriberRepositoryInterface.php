@@ -4,39 +4,35 @@ namespace App\Repositories;
 
 use App\Domain\ProjectSubscriberEntity;
 
+/**
+ * Persistencia de suscriptores de proyectos; el email se guarda normalizado (minúsculas, sin espacios).
+ */
 interface ProjectSubscriberRepositoryInterface
 {
     /**
-     * Find a subscriber by unique unsubscribe token.
-     */
-    public function findByToken(string $token): ?ProjectSubscriberEntity;
-
-    /**
-     * Find a subscriber by project id and email, or null if none.
-     */
-    public function findByProjectAndEmail(int $projectId, string $email): ?ProjectSubscriberEntity;
-
-    /**
-     * Create a new subscription or return the existing one (idempotent).
-     * When creating, a new unsubscribe token is generated.
+     * Crea la suscripción (sin confirmar) o devuelve la que ya existe para ese proyecto y email.
      */
     public function findOrCreate(int $projectId, string $email, string $newToken): ProjectSubscriberEntity;
 
     /**
-     * Delete the subscriber identified by the given token.
-     * Returns the project slug before deleting, for redirect URL; null if not found.
+     * Anota cuándo se envió el último correo de confirmación (para no reenviarlo en bucle).
+     */
+    public function markConfirmationSent(int $subscriberId): void;
+
+    /**
+     * Confirma la suscripción del token (idempotente). Devuelve el slug del proyecto, o null si no existe.
+     */
+    public function confirmByToken(string $token): ?string;
+
+    /**
+     * Borra la suscripción del token. Devuelve el slug del proyecto, o null si no existe.
      */
     public function deleteByToken(string $token): ?string;
 
     /**
-     * Return the project slug for the subscriber with the given token, or null.
-     */
-    public function getProjectSlugByToken(string $token): ?string;
-
-    /**
-     * Return all subscribers for a project (e.g. for sending notifications).
+     * Suscriptores confirmados de un proyecto (los únicos que reciben avisos).
      *
      * @return ProjectSubscriberEntity[]
      */
-    public function findAllByProjectId(int $projectId): array;
+    public function findConfirmedByProjectId(int $projectId): array;
 }

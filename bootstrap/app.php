@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('queue:work --stop-when-empty')
             ->everyMinute()
             ->withoutOverlapping();
+        // Borra las suscripciones sin confirmar caducadas (ProjectSubscriber::prunable).
+        $schedule->command('model:prune')->daily();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         // La app solo escucha en 127.0.0.1 y le llega todo por el túnel de Cloudflare: se confía en su

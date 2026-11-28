@@ -5,41 +5,38 @@ namespace App\Repositories\Eloquent;
 use App\Domain\ProjectSubscriberEntity;
 use App\Models\ProjectSubscriber as ProjectSubscriberModel;
 use App\Repositories\ProjectSubscriberRepositoryInterface;
-use Illuminate\Support\Str;
 
+/**
+ * Implementación Eloquent del repositorio de suscriptores.
+ */
 class EloquentProjectSubscriberRepository implements ProjectSubscriberRepositoryInterface
 {
-    public function findByToken(string $token): ?ProjectSubscriberEntity
-    {
-        $model = ProjectSubscriberModel::where('unsubscribe_token', $token)->first();
-
-        return $model ? $this->toEntity($model) : null;
-    }
-
-    public function findByProjectAndEmail(int $projectId, string $email): ?ProjectSubscriberEntity
-    {
-        $normalized = strtolower(trim($email));
-        $model = ProjectSubscriberModel::where('project_id', $projectId)
-            ->where('email', $normalized)
-            ->first();
-
-        return $model ? $this->toEntity($model) : null;
-    }
-
     public function findOrCreate(int $projectId, string $email, string $newToken): ProjectSubscriberEntity
     {
-        $normalized = strtolower(trim($email));
         $model = ProjectSubscriberModel::firstOrCreate(
-            [
-                'project_id' => $projectId,
-                'email'      => $normalized,
-            ],
-            [
-                'unsubscribe_token' => $newToken,
-            ]
+            ['project_id' => $projectId, 'email' => strtolower(trim($email))],
+            ['unsubscribe_token' => $newToken],
         );
 
         return $this->toEntity($model);
+    }
+
+    public function markConfirmationSent(int $subscriberId): void
+    {
+        ProjectSubscriberModel::whereKey($subscriberId)->update(['confirmation_sent_at' => now()]);
+    }
+
+    public function confirmByToken(string $token): ?string
+    {
+        $model = ProjectSubscriberModel::with('project')->where('unsubscribe_token', $token)->first();
+        if (! $model) {
+            return null;
+        }
+
+        $model->confirmed_at ??= now();
+        $model->save();
+
+        return $model->project?->slug;
     }
 
     public function deleteByToken(string $token): ?string
@@ -48,27 +45,20 @@ class EloquentProjectSubscriberRepository implements ProjectSubscriberRepository
         if (! $model) {
             return null;
         }
+
         $slug = $model->project?->slug;
         $model->delete();
 
         return $slug;
     }
 
-    public function getProjectSlugByToken(string $token): ?string
+    public function findConfirmedByProjectId(int $projectId): array
     {
-        $model = ProjectSubscriberModel::with('project')->where('unsubscribe_token', $token)->first();
-
-        return $model?->project?->slug;
-    }
-
-    /**
-     * @return ProjectSubscriberEntity[]
-     */
-    public function findAllByProjectId(int $projectId): array
-    {
-        $models = ProjectSubscriberModel::where('project_id', $projectId)->get();
-
-        return $models->map(fn ($m) => $this->toEntity($m))->all();
+        return ProjectSubscriberModel::where('project_id', $projectId)
+            ->confirmed()
+            ->get()
+            ->map(fn (ProjectSubscriberModel $m) => $this->toEntity($m))
+            ->all();
     }
 
     private function toEntity(ProjectSubscriberModel $model): ProjectSubscriberEntity
@@ -78,8 +68,8 @@ class EloquentProjectSubscriberRepository implements ProjectSubscriberRepository
             projectId: $model->project_id,
             email: $model->email,
             unsubscribeToken: $model->unsubscribe_token,
-            createdAt: $model->created_at?->toDateTime(),
-            updatedAt: $model->updated_at?->toDateTime(),
+            confirmedAt: $model->confirmed_at?->toDateTime(),
+            confirmationSentAt: $model->confirmation_sent_at?->toDateTime(),
         );
     }
 }
