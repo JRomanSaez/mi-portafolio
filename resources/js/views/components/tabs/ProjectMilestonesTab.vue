@@ -9,9 +9,9 @@
         </div>
 
         <ol v-if="milestones.length" class="gp-timeline mt-6">
-            <li v-for="m in milestones" :key="m.id ?? m.title" class="gp-timeline__item" :data-status="m.status">
+            <li v-for="m in milestones" :key="m.id ?? m.title" class="gp-timeline__item">
                 <span class="gp-timeline__date">{{ formatDay(m.target_date) }}</span>
-                <span class="gp-timeline__dot" aria-hidden="true"></span>
+                <span class="gp-timeline__dot gp-status-dot" :data-status="m.status" aria-hidden="true"></span>
                 <div class="min-w-0 pb-6">
                     <div class="flex flex-wrap items-center gap-2">
                         <h3 class="font-semibold text-ink-900 break-words">{{ m.title }}</h3>

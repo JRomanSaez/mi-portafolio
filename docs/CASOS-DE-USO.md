@@ -58,8 +58,8 @@ pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/Pro
   `UpdateProjectAction::syncChildren`: solo se actualizan elementos de este proyecto; un id de otro proyecto se trata
   como nuevo (antes se podía sobrescribir y quedarse un hito ajeno). Desde el editor no se cambia si una pregunta
   está resuelta (eso es del debate, caso 13); borrar una pregunta borra sus respuestas.
-- **Editor:** funcionalidades en lista con buscador y el formulario de la elegida al lado (una cada vez); los módulos
-  se editan como pastillas (Intro o coma para añadir).
+- **Editor:** funcionalidades e hitos en lista con buscador y el formulario del elegido al lado (uno cada vez,
+  `project-editor/ListDetailEditor.vue`); los módulos de una funcionalidad se editan como pastillas (Intro o coma).
 - **Pasos:** actualiza la ficha y sincroniza hitos, demos, infraestructura (grafo Vue Flow) y funcionalidades en una
   transacción; programa el aviso a suscriptores con 2 h de retraso (caso 9).
 - **Si falla:** registra el error con `request_id` y responde 422 con ese id.
