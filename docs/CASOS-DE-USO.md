@@ -8,12 +8,12 @@ registro de cambios, preguntas abiertas) y los visitantes los siguen por correo.
 **Arquitectura:** Laravel 12 (API JSON bajo `/api`, sesión web + Sanctum) y SPA en Vue 3 (`resources/js`) servida por
 `resources/views/welcome.blade.php` para cualquier ruta. Capas descritas en `docs/ARCHITECTURE.md`. Aún sin módulos.
 
-> **Avisos encontrados al documentar (2026-11-28)**, pendientes de arreglar:
-> 1. **Sin autorización por propietario**: cualquier usuario con sesión puede editar, borrar o subir ficheros a
->    proyectos de otros (`update`, `destroy`, `uploadImage`, `deleteImage`, `uploadDemoFile`); hay un `TODO` en `destroy`.
-> 2. **Proyectos privados visibles**: `GET /api/projects/{slug}` no filtra por `visibility` ni por dueño.
-> 3. **Correo inerte**: `MAIL_MAILER=log` y no hay worker de cola, así que los avisos a suscriptores nunca salen.
-> 4. Casi sin tests propios (solo los de Breeze en `tests/Feature/Auth`).
+**Acceso a proyectos:** `app/Policies/ProjectPolicy.php`. Lo público lo ve cualquiera; ver lo privado, editar
+(incluidas imagen y demos) y borrar, solo el dueño. A quien no es dueño se le responde 403 al modificar y 404 al
+pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/ProjectVisibility.php`.
+
+> **Pendiente:** correo de producción por Brevo (en dev va a Mailpit, ver caso 9) y más tests de creación, cuenta y
+> suscripciones.
 
 ---
 
@@ -50,24 +50,29 @@ registro de cambios, preguntas abiertas) y los visitantes los siguen por correo.
 ## 4. Editar un proyecto
 - **Quién / para qué:** el dueño, para mantener la ficha al día.
 - **Entrada:** editor del panel → `PUT /api/projects/{slug}`.
+- **Reglas:** solo el dueño (si no, 403). El proyecto se busca por el slug de la URL; el `slug` del cuerpo puede ser
+  uno nuevo (renombrar), máx. 52 y único.
 - **Pasos:** actualiza la ficha y sincroniza hitos, demos, infraestructura (grafo Vue Flow) y funcionalidades en una
   transacción; programa el aviso a suscriptores con 2 h de retraso (caso 9).
 - **Si falla:** registra el error con `request_id` y responde 422 con ese id.
 - **Código:** `ProjectController::update`, `UpdateProjectAction.php`, `Dtos/UpdateProjectData.php`.
-- **Tests:** ninguno. ⚠️ Sin comprobación de dueño (aviso 1).
+- **Tests:** `tests/Feature/Projects/ProjectAuthorizationTest.php` (dueño, ajeno, invitado, slug del cuerpo).
 
 ## 5. Subir imagen y ficheros de demo
 - **Entrada:** `POST|DELETE /api/projects/{slug}/image` (jpg/png/webp, 5 MB), `POST /api/projects/{slug}/demos/upload`
   (imagen o vídeo, 100 MB).
+- **Reglas:** solo el dueño (si no, 403).
 - **Pasos:** guarda en el disco `public` bajo `projects/{slug}/…`, sustituye la imagen anterior; se sirven por
   `GET /api/storage/{path}` (limpia `..`).
 - **Código:** `ProjectController::uploadImage|deleteImage|uploadDemoFile`, `routes/api.php`.
-- **Tests:** ninguno. ⚠️ Sin comprobación de dueño (aviso 1).
+- **Tests:** `ProjectAuthorizationTest` (un ajeno no puede subir ni quitar ficheros).
 
 ## 6. Borrar un proyecto
 - **Entrada:** `DELETE /api/projects/{slug}`.
+- **Reglas:** solo el dueño (si no, 403).
 - **Pasos:** borra el proyecto y, por cascada, sus relaciones. No borra los ficheros subidos.
-- **Código:** `ProjectController::destroy`. **Tests:** ninguno. ⚠️ Sin comprobación de dueño (aviso 1).
+- **Si falla:** lo registra y responde 500.
+- **Código:** `ProjectController::destroy`. **Tests:** `ProjectAuthorizationTest`.
 
 ## 7. Ver proyectos (propios y públicos)
 - **Quién / para qué:** el dueño en el panel; cualquier visitante en la ficha o el perfil público.
@@ -76,7 +81,9 @@ registro de cambios, preguntas abiertas) y los visitantes los siguen por correo.
   `/u/:username`, `/panel`.
 - **Código:** `ProjectController::index|show`, `Dto/ProjectResponse.php`, `PublicUserController.php`,
   `resources/js/views/layouts/ProjectPage.vue`, `views/pages/PublicUserProjectsPage.vue`.
-- **Tests:** ninguno. ⚠️ `show` devuelve también proyectos privados (aviso 2).
+- **Reglas:** `show` devuelve un privado solo a su dueño (sesión leída del guard de Sanctum aunque la ruta sea
+  pública); a los demás, 404.
+- **Tests:** `ProjectAuthorizationTest` (privado oculto a invitados y ajenos, visible al dueño; público a invitados).
 
 ## 8. Contar visitas
 - **Entrada:** la ficha pública llama a `POST /api/projects/{slug}/view` con la cabecera `X-Session-Token`.
@@ -96,7 +103,10 @@ registro de cambios, preguntas abiertas) y los visitantes los siguen por correo.
 - **Código:** `ProjectSubscriptionController.php`, `Services/ProjectSubscriptionService.php`,
   `Repositories/*ProjectSubscriber*`, `Domain/ProjectSubscriberEntity.php`, `Jobs/SendProjectUpdateNotificationJob.php`,
   `Mail/ProjectUpdateMail.php`, `resources/views/emails/project-update.blade.php`.
-- **Tests:** ninguno. ⚠️ No llega ningún correo (aviso 3).
+- **Entorno:** la cola (`QUEUE_CONNECTION=database`) necesita un worker (`php artisan queue:work`); en dev es el
+  servicio `queue` del compose y el correo va a Mailpit (`dev-mailpit`, usuario SMTP `genius-projects`). En
+  producción, pendiente: Brevo y worker propio.
+- **Tests:** ninguno.
 
 ## 10. Páginas legales e instrucciones
 - **Entrada:** SPA `/aviso-legal`, `/terminos-y-condiciones`, `/politica-privacidad`, `/politica-cookies`,

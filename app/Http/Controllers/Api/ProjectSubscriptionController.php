@@ -30,7 +30,7 @@ class ProjectSubscriptionController extends Controller
 
         try {
             $project = Project::where('slug', $slug)
-                ->where('visibility', 'public')
+                ->public()
                 ->firstOrFail();
 
             $this->subscriptionService->subscribe($project->id, $request->input('email'));
@@ -40,6 +40,7 @@ class ProjectSubscriptionController extends Controller
             return response()->json(['error' => 'project_not_found'], 404);
         } catch (\Throwable $e) {
             report($e);
+
             return response()->json(['error' => 'server_error'], 500);
         }
     }

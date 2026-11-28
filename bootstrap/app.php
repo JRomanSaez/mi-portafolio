@@ -18,9 +18,17 @@ return Application::configure(basePath: dirname(__DIR__))
             ->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
+        // La app solo escucha en 127.0.0.1 y le llega todo por el túnel de Cloudflare: se confía en su
+        // X-Forwarded-* para generar las URL con https y no con http.
+        $middleware->trustProxies(at: '*');
+
         $middleware->api(prepend: [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
+
+        // Solo se llega a la app por loopback (túnel de Cloudflare / nginx): fiarse de su X-Forwarded-*
+        // da https, el host público y la IP real del visitante (enlaces firmados, cookies seguras, throttle).
+        $middleware->trustProxies(at: '*');
 
         $middleware->alias([
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,

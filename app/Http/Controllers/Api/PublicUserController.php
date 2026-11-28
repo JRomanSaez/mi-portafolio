@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Project;
+use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class PublicUserController extends Controller
@@ -20,7 +20,7 @@ class PublicUserController extends Controller
 
             $projects = Project::query()
                 ->where('user_id', $user->id)
-                ->where('visibility', 'public')
+                ->public()
                 ->orderByDesc('updated_at')
                 ->get();
 
@@ -48,6 +48,7 @@ class PublicUserController extends Controller
             ], 404);
         } catch (\Throwable $e) {
             report($e);
+
             return response()->json([
                 'message' => 'Error al cargar el perfil',
                 'error' => 'server_error',

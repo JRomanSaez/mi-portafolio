@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Requests;
 
+use App\Enums\ProjectVisibility;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,7 +16,7 @@ class CreateProjectRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'slug' => ['required', 'string', 'max:52', 'unique:projects,slug'],
             'status' => ['required', Rule::in(['planned', 'building', 'done'])],
-            'visibility' => ['required', Rule::in(['private', 'public'])],
+            'visibility' => ['required', Rule::in(ProjectVisibility::values())],
 
             'version' => ['nullable', 'string', 'max:50'],
             'progress' => ['nullable', 'integer', 'min:0', 'max:100'],

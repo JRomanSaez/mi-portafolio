@@ -31,7 +31,7 @@ class ProjectViewController extends Controller
 
         try {
             $project = Project::where('slug', $slug)
-                ->where('visibility', 'public')
+                ->public()
                 ->firstOrFail();
 
             $action->handle($project, $sessionToken);
@@ -41,6 +41,7 @@ class ProjectViewController extends Controller
             return response()->json(['error' => 'project_not_found'], 404);
         } catch (\Throwable $e) {
             report($e);
+
             return response()->json(['error' => 'server_error'], 500);
         }
     }
