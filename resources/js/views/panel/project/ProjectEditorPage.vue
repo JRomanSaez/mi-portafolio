@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="gp-topbar sticky top-16 z-30">
+        <div class="gp-topbar sticky top-16 z-30 bg-white">
             <div class="mx-auto max-w-6xl px-6 py-4">
                 <EditorHeader :mode="mode" :project="project" :isDirty="isDirty" @save="save" @reset="reset"
                     @delete="confirmDeleteProject = true" />
