@@ -29,7 +29,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
-            $base = rtrim(config('app.frontend_url') ?? config('app.url') ?? 'http://localhost', '/');
+            // La SPA vive en el mismo dominio que la API: el enlace sale siempre de APP_URL.
+            $base = rtrim((string) config('app.url'), '/');
             return $base."/password-reset/$token?email=".urlencode($notifiable->getEmailForPasswordReset());
         });
 

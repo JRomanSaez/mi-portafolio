@@ -46,4 +46,19 @@ class PasswordResetTest extends TestCase
             return true;
         });
     }
+
+    public function test_reset_link_points_to_this_app_url(): void
+    {
+        config(['app.url' => 'https://genius.test']);
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->post('/forgot-password', ['email' => $user->email]);
+
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+            $url = $notification->toMail($user)->actionUrl;
+
+            return str_starts_with($url, "https://genius.test/password-reset/{$notification->token}");
+        });
+    }
 }
