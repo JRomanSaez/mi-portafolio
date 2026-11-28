@@ -2,7 +2,7 @@
     <section class="min-h-screen bg-slate-50">
         <div class="relative overflow-hidden border-b border-slate-200 bg-white">
             <div class="absolute inset-0">
-                <div class="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-indigo-200/60 blur-3xl"></div>
+                <div class="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-200/60 blur-3xl"></div>
             </div>
             <div class="relative mx-auto max-w-4xl px-6 py-10">
                 <RouterLink to="/panel"
@@ -185,13 +185,13 @@
                 </article>
 
                 <!-- Resumen -->
-                <article class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-6">
-                    <h2 class="text-xl font-semibold text-indigo-900">Resumen</h2>
-                    <p class="mt-2 text-indigo-800">
+                <article class="rounded-2xl border border-brand-200 bg-brand-50/50 p-6">
+                    <h2 class="text-xl font-semibold text-brand-900">Resumen</h2>
+                    <p class="mt-2 text-brand-800">
                         Todo lo que editas en el editor (Overview, Features, Infra, Demos, Logs) se guarda con un solo <strong>Guardar cambios</strong>. La vista pública del proyecto (/projects/tu-slug) muestra esos datos: si el proyecto es público, cualquiera puede ver la ficha; tu perfil público (/u/tu-usuario) lista tus proyectos públicos.
                     </p>
                     <RouterLink to="/panel"
-                        class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:text-indigo-900">
+                        class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-900">
                         ← Volver al panel
                     </RouterLink>
                 </article>

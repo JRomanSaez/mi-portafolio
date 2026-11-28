@@ -6,8 +6,8 @@
     <title>Actualización del proyecto</title>
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f1f8f3;
             margin: 0;
             padding: 0;
             color: #1e293b;
@@ -20,21 +20,35 @@
         .card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 16px;
+            border-radius: 18px;
             padding: 36px 40px;
         }
-        .badge {
-            display: inline-block;
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 12px;
+        .brand {
+            display: block;
+            margin-bottom: 24px;
+            font-size: 18px;
             font-weight: 600;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            padding: 4px 12px;
-            border-radius: 999px;
-            border: 1px solid #e2e8f0;
-            margin-bottom: 20px;
+            color: #10301f;
+            text-decoration: none;
+        }
+        .brand img {
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        .brand strong {
+            font-weight: 800;
+            color: #276e48;
+        }
+        .tagline {
+            font-style: italic;
+            color: #64748b;
+        }
+        .legal {
+            margin: 0;
+            font-size: 13px;
+        }
+        .legal a {
+            color: #276e48;
         }
         h1 {
             font-size: 20px;
@@ -50,13 +64,14 @@
         }
         .btn {
             display: inline-block;
-            background-color: #0f172a;
+            background-color: #276e48;
+            background-image: linear-gradient(135deg, #2f8556, #1f583a);
             color: #ffffff !important;
             text-decoration: none;
             font-size: 14px;
             font-weight: 500;
             padding: 12px 24px;
-            border-radius: 10px;
+            border-radius: 999px;
         }
         .divider {
             border: none;
@@ -77,7 +92,9 @@
 <body>
     <div class="wrapper">
         <div class="card">
-            <span class="badge">Project Show</span>
+            <a href="{{ url('/') }}" class="brand">
+                <img src="{{ asset('img/brand/genius-projects-mark.png') }}" width="32" height="32" alt="">Genius<strong>Projects</strong>
+            </a>
 
             <h1>{{ $project->name }} ha sido actualizado</h1>
 
@@ -87,7 +104,7 @@
             </p>
 
             @if($project->tagline)
-            <p style="font-style: italic; color: #64748b;">
+            <p class="tagline">
                 "{{ $project->tagline }}"
             </p>
             @endif
@@ -96,15 +113,15 @@
 
             <hr class="divider">
 
-            <p style="margin: 0; font-size: 13px;">
+            <p class="legal">
                 Recibes este email porque te suscribiste a las actualizaciones de este proyecto.
                 Si ya no deseas recibir notificaciones,
-                <a href="{{ $unsubscribeUrl }}" style="color: #475569;">cancela tu suscripción aquí</a>.
+                <a href="{{ $unsubscribeUrl }}">cancela tu suscripción aquí</a>.
             </p>
         </div>
 
         <div class="footer">
-            <p>Project Show · <a href="{{ url('/') }}">projshow.com</a></p>
+            <p>{{ config('app.name') }} · <a href="{{ url('/') }}">{{ parse_url(url('/'), PHP_URL_HOST) }}</a></p>
         </div>
     </div>
 </body>

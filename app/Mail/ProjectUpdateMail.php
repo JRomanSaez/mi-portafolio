@@ -21,7 +21,7 @@ class ProjectUpdateMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Actualizacion en \"{$this->project->name}\"",
+            subject: "Actualización en \"{$this->project->name}\"",
         );
     }
 

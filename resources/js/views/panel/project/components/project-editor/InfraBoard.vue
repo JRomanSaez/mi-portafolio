@@ -145,11 +145,11 @@ onBeforeUnmount(() => {
 
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" @click="addNode()"
-                    class="rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800">
+                    class="rounded-xl gp-btn-primary px-3 py-2 text-sm font-medium text-white">
                     + Nodo
                 </button>
                 <button type="button" @click="linkMode = !linkMode" class="rounded-xl px-3 py-2 text-sm font-medium"
-                    :class="linkMode ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
+                    :class="linkMode ? 'bg-brand-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
                     {{ linkMode ? 'Enlazar: ON' : 'Enlazar: OFF' }}
                 </button>
                 <button type="button" @click="clearLinks()"
@@ -160,11 +160,11 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Panel edición enlace seleccionado -->
-        <div v-if="selectedLinkObj" class="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3">
+        <div v-if="selectedLinkObj" class="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/50 p-3">
             <span class="text-sm font-medium text-slate-700">Enlace seleccionado</span>
             <input v-model="selectedLinkObj.label" type="text" placeholder="Texto en la flecha (ej. HTTPS, gRPC)"
-                class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200" />
-            <select v-model="selectedLinkObj.direction" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-indigo-400">
+                class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-200" />
+            <select v-model="selectedLinkObj.direction" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-brand-400">
                 <option v-for="d in LINK_DIRECTIONS" :key="d.value" :value="d.value">{{ d.label }}</option>
             </select>
             <button type="button" @click="selectedLinkId = null"
@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
                     v-for="n in nodes"
                     :key="n.id"
                     class="absolute flex w-44 cursor-grab select-none flex-col rounded-xl border border-slate-200 bg-white p-3 shadow-sm active:cursor-grabbing"
-                    :class="selectedForLink === n.id ? 'ring-2 ring-indigo-300' : ''"
+                    :class="selectedForLink === n.id ? 'ring-2 ring-brand-300' : ''"
                     :style="{ left: n.x + 'px', top: n.y + 'px' }"
                     @mousedown="startDrag($event, n.id)"
                     @click.stop="onNodeClick(n.id)"

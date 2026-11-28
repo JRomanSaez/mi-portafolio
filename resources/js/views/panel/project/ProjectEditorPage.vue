@@ -14,7 +14,7 @@
             </div>
         </div>
 
-        <div class="bg-gradient-to-r from-emerald-50 via-white to-indigo-50">
+        <div class="bg-gradient-to-r from-emerald-50 via-white to-brand-50">
             <div class="mx-auto max-w-6xl px-6 py-6"></div>
         </div>
 

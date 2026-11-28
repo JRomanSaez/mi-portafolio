@@ -123,7 +123,7 @@ function mediaPreviewUrl(d) {
             <div class="flex items-center gap-2">
                 <input ref="file" type="file" accept="image/*,video/*" class="hidden" @change="onPickFile" />
                 <button type="button" @click="file.click()"
-                    class="rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800">
+                    class="rounded-xl gp-btn-primary px-3 py-2 text-sm font-medium text-white">
                     + Subir demo
                 </button>
 

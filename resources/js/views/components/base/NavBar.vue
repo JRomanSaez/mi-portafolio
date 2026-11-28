@@ -1,11 +1,10 @@
 <template>
-    <header class="bg-white border-b border-gray-200">
+    <header class="gp-topbar sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex h-16 items-center justify-between">
                 <!-- Logo -->
                 <RouterLink to="/" class="flex items-center gap-2">
-                    <!-- Puedes sustituir esto por un SVG o imagen -->
-                    <span class="text-lg font-semibold text-gray-900">Portfolio - Project Show</span>
+                    <BrandLogo />
                 </RouterLink>
 
                 <!-- Navegación derecha -->
@@ -17,7 +16,7 @@
                         </RouterLink>
 
                         <RouterLink to="/register"
-                            class="inline-flex items-center rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+                            class="gp-btn-primary inline-flex items-center rounded-full px-4 py-2 text-sm font-medium">
                             Registrarse
                         </RouterLink>
                     </template>
@@ -50,6 +49,7 @@
 
 <script setup>
 import { useAuthStore } from "@/stores/auth";
+import BrandLogo from "@/views/components/brand/BrandLogo.vue";
 import { onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
 

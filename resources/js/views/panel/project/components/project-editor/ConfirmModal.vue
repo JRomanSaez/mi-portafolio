@@ -14,7 +14,7 @@
                 </button>
 
                 <button type="button" class="rounded-xl px-4 py-2 text-sm font-medium text-white"
-                    :class="danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-slate-900 hover:bg-slate-800'"
+                    :class="danger ? 'bg-rose-600 hover:bg-rose-700' : 'gp-btn-primary'"
                     @click="$emit('confirm')">
                     {{ confirmText }}
                 </button>
