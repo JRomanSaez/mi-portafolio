@@ -90,7 +90,7 @@ pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/Pro
   `resources/js/views/layouts/ProjectPage.vue`, `views/pages/PublicUserProjectsPage.vue`.
 - **Qué se ve:** en la ficha, cabecera (portada o iniciales, estado, visibilidad, versión, progreso), indicadores
   (funcionalidades, hitos completados, última actualización) y pestañas Resumen (descripción, siguiente hito y estado
-  del debate), Funcionalidades (recuento por tipo, búsqueda y filtros por tipo y módulo), Hitos (línea de tiempo),
+  del debate), Funcionalidades (lista con detalle al lado —encima en móvil—, filtros en pastillas por tipo y módulo, búsqueda, flechas del teclado, `?f=<id>` para enlazar una), Hitos (línea de tiempo),
   Infraestructura, Demos, Debate (caso 13) y Registro. `?tab=debate` abre directamente esa pestaña. En el panel, «Tu panel» cuenta tus proyectos reales por estado y «Mis proyectos»
   los busca y filtra por estado.
 - **Formato:** las fechas de hitos viajan como día (`Y-m-d`, sin zona horaria) para que no salga el día anterior.
