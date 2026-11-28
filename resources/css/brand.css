@@ -35,7 +35,8 @@
 
 @layer components {
     .gp-topbar {
-        background: rgb(255 255 255 / 0.7);
+        /* Casi opaca: sobre la portada oscura un blanco translúcido se ve gris y deja leer el texto de debajo. */
+        background: rgb(255 255 255 / 0.96);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
         border-bottom: 1px solid rgb(15 23 42 / 0.06);
