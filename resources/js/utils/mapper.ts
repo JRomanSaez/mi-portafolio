@@ -2,7 +2,6 @@
 type MapItem = {
     label: string;
     badge?: string; // Clases badges opcionales
-    icon?: string;
 };
 
 
@@ -29,13 +28,11 @@ export function labelOf(map: MapDict, key: unknown): string {
     return safeGet(map, key).label;
 }
 
+/** Clase de estado (gp-pill--*) para acompañar a .gp-pill. */
 export function badgeOf(map: MapDict, key: unknown): string {
     return safeGet(map, key).badge ?? "";
 }
 
-export function iconOf(map: MapDict, key: unknown): string {
-    return safeGet(map, key).icon ?? "";
-}
 
 export function optionsFrom(map: MapDict) {
     return Object.entries(map).map(([value, cfg]) => ({
@@ -51,34 +48,64 @@ export function optionsFrom(map: MapDict) {
  */
 
 export const PROJECT_STATUS = {
-    planned: { label: "Planificado", badge: "bg-slate-100 text-slate-700" },
-    building: { label: "En desarrollo", badge: "bg-sky-100 text-sky-800" },
-    done: { label: "Finalizado", badge: "bg-emerald-100 text-emerald-700" },
+    planned: { label: "Planificado", badge: "gp-pill--closed" },
+    building: { label: "En desarrollo", badge: "gp-pill--progress" },
+    done: { label: "Finalizado", badge: "gp-pill--done" },
 } satisfies MapDict;
 
 export const VISIBILITY = {
-    private: { label: "Privado", badge: "bg-slate-100 text-slate-700" },
-    public: { label: "Público", badge: "bg-emerald-100 text-emerald-700" },
+    private: { label: "Privado", badge: "gp-pill--closed" },
+    public: { label: "Público", badge: "gp-pill--done" },
 } satisfies MapDict;
 
 // Ejemplo: milestones
 export const MILESTONE_STATUS = {
-    planned: { label: "Planificado", badge: "bg-slate-100 text-slate-700", icon: "📅" }, 
-    in_progress: { label: "En curso", badge: "bg-sky-100 text-sky-800", icon: "🚧" },
-    done: { label: "Completado", badge: "bg-emerald-100 text-emerald-700", icon: "✅" },
+    planned: { label: "Planificado", badge: "gp-pill--closed" }, 
+    in_progress: { label: "En curso", badge: "gp-pill--progress" },
+    done: { label: "Completado", badge: "gp-pill--done" },
 } satisfies MapDict;
 
-// Ejemplo: features (ajusta a tus keys reales)
+/** Tipo de funcionalidad. */
 export const FEATURE_STATUS = {
-    core: { label: "Core" },
-    optional: { label: "Opcional" },
-    deprecated: { label: "Depreciado" },
-    external: { label: "Externo" },
-    microservices: { label: "Microservicios" },
+    core: { label: "Núcleo", badge: "gp-pill--done" },
+    optional: { label: "Opcional", badge: "" },
+    external: { label: "Externo", badge: "gp-pill--progress" },
+    microservices: { label: "Microservicio", badge: "gp-pill--progress" },
+    deprecated: { label: "Obsoleto", badge: "gp-pill--closed" },
+} satisfies MapDict;
+
+/** Tipo de entrada del registro de cambios. */
+export const LOG_TYPE = {
+    decision: { label: "Decisión", badge: "gp-pill--done" },
+    progress: { label: "Avance", badge: "gp-pill--progress" },
+    change: { label: "Cambio", badge: "" },
+    fix: { label: "Arreglo", badge: "gp-pill--done" },
+    warning: { label: "Aviso", badge: "gp-pill--action" },
 } satisfies MapDict;
 
 export const IMPACT = {
-    low: { label: "Bajo" },
-    medium: { label: "Medio" },
-    high: { label: "Alto" },
+    low: { label: "Impacto bajo", badge: "gp-pill--closed" },
+    medium: { label: "Impacto medio", badge: "" },
+    high: { label: "Impacto alto", badge: "gp-pill--action" },
 } satisfies MapDict;
+
+/**
+ * Versión legible: «v1.2.0» si es un número de versión; si es texto libre («fase 1»), tal cual.
+ */
+export function versionLabel(version: unknown): string {
+    const v = String(version ?? "").trim();
+    if (!v) return "";
+    return /^\d/.test(v) ? `v${v}` : v;
+}
+
+/**
+ * Iniciales para el avatar de un proyecto sin imagen («GeniusRadar» → «G», «Mi app» → «MA»).
+ */
+export function initialsOf(name: unknown): string {
+    return String(name ?? "")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w.charAt(0).toUpperCase())
+        .join("");
+}

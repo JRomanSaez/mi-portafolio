@@ -1,23 +1,21 @@
 <template>
-    <div class="mt-8 flex flex-wrap gap-2">
-        <button v-for="t in tabs" :key="t.key" type="button" @click="$emit('update:modelValue', t.key)"
-            class="rounded-xl px-3 py-2 text-sm font-medium cursor-pointer" :class="modelValue === t.key
-                ? 'bg-brand-800 text-white'
-                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
-            {{ t.label }}
-        </button>
-    </div>
+    <ProjectTabs class="mt-8" :tabs="tabs" :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" />
 </template>
 
 <script setup>
-defineProps({ modelValue: String });
+/**
+ * Pestañas del editor de proyecto.
+ */
+import ProjectTabs from "@/views/components/ProjectTabs.vue";
+
+defineProps({ modelValue: { type: String, required: true } });
 defineEmits(["update:modelValue"]);
 
 const tabs = [
-    { key: "overview", label: "Overview" },
-    { key: "features", label: "Features" },
+    { key: "overview", label: "Resumen" },
+    { key: "features", label: "Funcionalidades" },
     { key: "milestones", label: "Hitos" },
-    { key: "infra", label: "Infra" },
+    { key: "infra", label: "Infraestructura" },
     { key: "demos", label: "Demos" },
 ];
 </script>

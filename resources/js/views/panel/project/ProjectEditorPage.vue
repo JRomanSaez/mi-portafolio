@@ -1,12 +1,11 @@
 <template>
-    <div class="min-h-screen bg-slate-50">
-        <!-- Sticky global -->
-        <div class="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div>
+        <div class="gp-topbar sticky top-16 z-30">
             <div class="mx-auto max-w-6xl px-6 py-4">
                 <EditorHeader :mode="mode" :project="project" :isDirty="isDirty" @save="save" @reset="reset"
                     @delete="confirmDeleteProject = true" />
 
-                <div v-if="saveError" class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700">
+                <div v-if="saveError" class="gp-btn-danger mt-4 rounded-md border px-4 py-3" role="alert">
                     {{ saveError }}
                 </div>
 
@@ -14,12 +13,8 @@
             </div>
         </div>
 
-        <div class="bg-gradient-to-r from-emerald-50 via-white to-brand-50">
-            <div class="mx-auto max-w-6xl px-6 py-6"></div>
-        </div>
-
         <div class="mx-auto max-w-6xl px-6 py-10">
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="gp-card p-6">
                 <OverviewForm v-if="tab === 'overview'" :mode="mode" v-model="project"
                     @removeImage="project.project_image = ''" />
 

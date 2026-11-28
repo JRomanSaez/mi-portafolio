@@ -16,13 +16,13 @@
                 </div>
 
                 <select v-model="group"
-                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
+                    class="gp-input">
                     <option value="all">Todos los grupos</option>
                     <option v-for="g in availableGroups" :key="g" :value="g">{{ g }}</option>
                 </select>
 
                 <select v-model="type"
-                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
+                    class="gp-input">
                     <option value="all">Todos</option>
                     <option value="video">Video</option>
                     <option value="image">Imágenes</option>
@@ -57,7 +57,7 @@ const props = defineProps({
 const type = ref("all");
 const group = ref("all");
 
-// ✅ ESTO ES LO QUE TE FALTABA
+// ESTO ES LO QUE TE FALTABA
 const isOpen = ref(false);
 const activeDemo = ref(null);
 

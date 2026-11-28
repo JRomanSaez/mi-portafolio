@@ -48,19 +48,19 @@ const props = defineProps({
     demo: { type: Object, required: true },
 });
 
-// ✅ IMPORTANTE: declarar el evento
+// IMPORTANTE: declarar el evento
 const emit = defineEmits(["open"]);
 
 const cover = computed(() => {
     if (props.demo.cover) return props.demo.cover;
     if (props.demo.thumbnail) return props.demo.thumbnail;
 
-    // ✅ imagen/vídeo subido (file_url desde API, ruta /api/storage/...)
+    // imagen/vídeo subido (file_url desde API, ruta /api/storage/...)
     if (props.demo.file_url && (props.demo.type === "image" || props.demo.type === "video")) {
         return props.demo.file_url;
     }
 
-    // ✅ si es youtube, pinta thumbnail
+    // si es youtube, pinta thumbnail
     const url = props.demo.url || "";
     const id = extractYouTubeId(url);
     if (id) return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;

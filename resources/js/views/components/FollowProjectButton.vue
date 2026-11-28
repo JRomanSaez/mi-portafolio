@@ -1,6 +1,6 @@
 <template>
     <!-- Subscribed state -->
-    <div v-if="state === 'subscribed'" class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700">
+    <div v-if="state === 'subscribed'" class="gp-pill gp-pill--done gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-3-3a1 1 0 011.414-1.414L9 11.586l6.293-6.293a1 1 0 011.414 0z" clip-rule="evenodd" />
         </svg>
@@ -8,7 +8,7 @@
     </div>
 
     <!-- Pending confirmation: el correo con el enlace va de camino -->
-    <p v-else-if="state === 'pending'" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600">
+    <p v-else-if="state === 'pending'" class="gp-card px-4 py-2 text-sm text-ink-700">
         Te hemos enviado un correo a <strong class="break-all">{{ email }}</strong>. Pulsa el enlace para empezar a seguir el proyecto.
     </p>
 
@@ -18,7 +18,7 @@
         <button
             v-if="state === 'idle'"
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+            class="gp-btn gp-btn-secondary"
             @click="state = 'form'"
         >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -40,13 +40,13 @@
                 placeholder="tu@email.com"
                 required
                 :disabled="state === 'loading'"
-                class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-60"
+                class="gp-input placeholder-slate-400 disabled:opacity-60"
             />
             <div class="flex gap-2">
                 <button
                     type="submit"
                     :disabled="state === 'loading'"
-                    class="inline-flex items-center justify-center rounded-xl gp-btn-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-60 transition"
+                    class="gp-btn gp-btn-primary"
                 >
                     <svg v-if="state === 'loading'" class="mr-2 h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -57,7 +57,7 @@
                 <button
                     type="button"
                     :disabled="state === 'loading'"
-                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-60 transition"
+                    class="gp-btn gp-btn--sm gp-btn-secondary"
                     @click="cancel"
                 >
                     Cancelar

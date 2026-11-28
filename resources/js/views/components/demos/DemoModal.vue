@@ -10,7 +10,7 @@
                         <div class="mt-1 text-sm text-slate-600">{{ demo?.description }}</div>
                     </div>
                     <button
-                        class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
+                        class="gp-btn gp-btn--sm gp-btn-secondary"
                         @click="$emit('close')" type="button">
                         Cerrar
                     </button>

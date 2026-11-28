@@ -1,56 +1,49 @@
 <template>
-    <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <!-- Overview -->
-        <div class="lg:col-span-2 space-y-4">
-            <div>
-                <h2 class="text-lg font-semibold text-slate-900">Resumen</h2>
-                <p class="mt-2 text-sm leading-6 text-slate-600">
-                    {{ project?.description }}
-                </p>
-            </div>
-            <div>
-                <p class="mt-2 text-sm leading-6 text-slate-600">
-                    Medio subidos: {{ demos.length }}
-                </p>
-            </div>
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="space-y-6 lg:col-span-2">
+            <section>
+                <h2 class="text-lg font-bold text-ink-900">Resumen</h2>
+                <p v-if="project?.description" class="mt-2 whitespace-pre-line leading-7 text-ink-700">{{ project.description }}</p>
+                <p v-else class="mt-2 text-ink-500">Este proyecto todavía no tiene descripción.</p>
+            </section>
+            <OpenQuestionsPanel v-if="questions.length" :questions="questions" />
         </div>
 
-        <!-- Milestones -->
-        <div>
-            <h3 class="text-sm font-semibold text-slate-900">Hitos</h3>
-            <div class="mt-3 space-y-2">
-                <div v-for="m in milestones" :key="m.title"
-                    class="rounded-xl border border-slate-200 bg-white px-3 py-2">
-                    <!-- Fila superior -->
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="text-base">{{ iconOf(MILESTONE_STATUS, m.status) }}</span>
-                            <span class="text-sm font-medium text-slate-800">
-                                {{ m.title }}
-                            </span>
-                        </div>
-
-                        <span class="text-xs font-semibold" :class="badgeOf(MILESTONE_STATUS, m.status)">
-                            {{ labelOf(MILESTONE_STATUS, m.status) }}
-                        </span>
+        <section>
+            <h2 class="text-lg font-bold text-ink-900">Hitos</h2>
+            <ol v-if="milestones.length" class="mt-3 space-y-2">
+                <li v-for="m in milestones" :key="m.id ?? m.title" class="gp-card px-4 py-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-semibold text-ink-900 break-words">{{ m.title }}</span>
+                        <span class="gp-pill shrink-0" :class="badgeOf(MILESTONE_STATUS, m.status)">{{ labelOf(MILESTONE_STATUS, m.status) }}</span>
                     </div>
-
-                    <!-- Descripción debajo -->
-                    <p class="mt-1 text-xs text-slate-500 leading-snug line-clamp-2">
-                        {{ m.description }}
-                    </p>
-                </div>
-            </div>
-
-        </div>
+                    <p v-if="m.description" class="mt-1 text-sm leading-snug text-ink-500">{{ m.description }}</p>
+                    <p v-if="m.target_date" class="mt-1 text-xs font-medium text-ink-500">{{ formatDate(m.target_date) }}</p>
+                </li>
+            </ol>
+            <p v-else class="mt-2 text-ink-500">Sin hitos todavía.</p>
+        </section>
     </div>
 </template>
 
 <script setup>
-import { badgeOf, iconOf, labelOf, MILESTONE_STATUS, PROJECT_STATUS } from "../../../utils/mapper"
+/**
+ * Pestaña «Resumen» de la ficha: descripción, preguntas abiertas e hitos con su estado y fecha.
+ */
+import { MILESTONE_STATUS, labelOf, badgeOf } from "@/utils/mapper";
+import OpenQuestionsPanel from "@/views/components/OpenQuestionsPanel.vue";
+
 defineProps({
     project: { type: Object, required: true },
     milestones: { type: Array, required: true },
-    demos: { type: Array, required: true },
+    questions: { type: Array, default: () => [] },
 });
+
+const dateFormat = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" });
+
+/** «2026-10-16» o «2026-10-16T00:00:00Z» → «16 oct 2026». Se lee como fecha local: en UTC saldría el día anterior. */
+function formatDate(value) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ""));
+    return m ? dateFormat.format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : "";
+}
 </script>

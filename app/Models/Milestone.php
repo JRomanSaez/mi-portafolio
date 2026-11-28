@@ -12,7 +12,7 @@ class Milestone extends Model
     ];
 
     protected $casts = [
-        'target_date' => 'date',
+        'target_date' => 'date:Y-m-d',
         'order' => 'integer',
     ];
 

@@ -16,7 +16,7 @@
                         </RouterLink>
 
                         <RouterLink to="/register"
-                            class="gp-btn-primary inline-flex items-center rounded-full px-4 py-2 text-sm font-medium">
+                            class="gp-btn gp-btn--pill gp-btn-primary">
                             Registrarse
                         </RouterLink>
                     </template>
@@ -24,14 +24,14 @@
                     <!-- Logueado -->
                     <template v-else-if="user">
                         <a :href="`/u/${user.username}`">
-                            <p class="text-sm font-medium text-gray-700">Perfil Público</p>
+                            <p class="text-sm font-medium text-gray-700">Perfil público</p>
                         </a>
 
                         <RouterLink to="/panel" class="text-sm font-medium text-gray-700 hover:text-gray-900">
-                            Mi Panel
+                            Mi panel
                         </RouterLink>
                         <RouterLink to="/panel/projects" class="text-sm font-medium text-gray-700 hover:text-gray-900">
-                            Mis Proyectos
+                            Mis proyectos
                         </RouterLink>
                         <RouterLink to="/panel/instrucciones" class="text-sm font-medium text-gray-700 hover:text-gray-900">
                             Instrucciones

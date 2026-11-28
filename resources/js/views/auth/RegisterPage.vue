@@ -11,21 +11,21 @@
           <div>
             <label class="block text-sm font-medium text-gray-700">Nombre</label>
             <input v-model.trim="form.name" type="text" autocomplete="name" required
-              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
+              class="gp-input mt-1"
               placeholder="Tu nombre" />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700">Apellidos</label>
             <input v-model.trim="form.lastname" type="text" autocomplete="lastname" required
-              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
+              class="gp-input mt-1"
               placeholder="Apellidos" />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700">Apodo|Username</label>
             <input v-model.trim="form.username" type="text" autocomplete="username" required
-              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
+              class="gp-input mt-1"
               placeholder="john_doe" />
             <small class="text-xs text-gray-500">Solo letras, numeros y guiones.</small>
           </div>
@@ -33,28 +33,28 @@
           <div>
             <label class="block text-sm font-medium text-gray-700">Email</label>
             <input v-model.trim="form.email" type="email" autocomplete="email" required
-              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
+              class="gp-input mt-1"
               placeholder="tu@email.com" />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700">Contraseña</label>
             <input v-model="form.password" type="password" autocomplete="new-password" required
-              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
+              class="gp-input mt-1"
               placeholder="••••••••" />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700">Confirmar contraseña</label>
             <input v-model="form.password_confirmation" type="password" autocomplete="new-password" required
-              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
+              class="gp-input mt-1"
               placeholder="••••••••" />
           </div>
 
           <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
 
           <button type="submit" :disabled="loading"
-            class="w-full rounded-lg bg-gray-900 text-white py-2.5 font-medium hover:bg-gray-800 disabled:opacity-60 disabled:cursor-not-allowed">
+            class="gp-btn gp-btn-primary w-full">
             {{ loading ? "Creando..." : "Crear cuenta" }}
           </button>
         </form>

@@ -65,7 +65,7 @@ function goSafe() {
                             </button>
 
                             <button @click="goSafe"
-                                class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+                                class="gp-btn gp-btn-primary">
                                 {{ auth.isAuthenticated ? "Ir al panel" : "Ir al inicio" }}
                             </button>
                         </div>

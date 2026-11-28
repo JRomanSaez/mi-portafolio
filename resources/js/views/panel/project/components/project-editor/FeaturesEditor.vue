@@ -1,4 +1,5 @@
 <script setup>
+import { uniqueId } from "@/utils/id";
 import { ref, computed } from "vue";
 import { optionsFrom, FEATURE_STATUS, IMPACT } from "@/utils/mapper";
 
@@ -22,7 +23,7 @@ function add() {
     statusFilter.value = "all";
     items.value.push({
         id: null, // IMPORTANTÍSIMO: id real solo cuando existe en BD
-        temp_id: crypto.randomUUID?.() || String(Date.now()),
+        temp_id: uniqueId(),
         title: "",
         description: "",
         status: "planned",
@@ -45,12 +46,12 @@ function remove(item) {
     <div>
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="text-base font-semibold text-slate-900">Features</h2>
+                <h2 class="text-base font-semibold text-slate-900">Funcionalidades</h2>
                 <p class="mt-1 text-sm text-slate-600">Crea, edita y elimina features del proyecto.</p>
             </div>
 
             <button type="button" @click="add()"
-                class="rounded-xl gp-btn-primary px-3 py-2 text-sm font-medium text-white cursor-pointer">
+                class="gp-btn gp-btn--sm gp-btn-primary cursor-pointer">
                 + Añadir feature
             </button>
         </div>
@@ -60,7 +61,7 @@ function remove(item) {
             <div class="sm:col-span-1">
                 <label class="text-xs font-semibold text-slate-600">Filtrar por estado</label>
                 <select v-model="statusFilter"
-                    class="mt-1 w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
+                    class="gp-input mt-1 appearance-none">
                     <option value="all">Todos</option>
                     <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
                         {{ opt.label }}
@@ -71,7 +72,7 @@ function remove(item) {
 
         <div class="mt-6 grid gap-3">
             <div v-for="f in visibleItems" :key="f.id ?? f.temp_id"
-                class="rounded-2xl border border-slate-200 bg-white p-4">
+                class="gp-card p-4">
                 <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div class="w-full">
                         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
@@ -79,7 +80,7 @@ function remove(item) {
                             <div class="sm:col-span-2 lg:col-span-4">
                                 <label class="text-xs font-medium text-slate-600">Título</label>
                                 <input v-model="f.title" type="text"
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200" />
+                                    class="gp-input mt-1" />
                             </div>
 
                             <!-- Featured -->
@@ -96,14 +97,14 @@ function remove(item) {
                             <div class="sm:col-span-2 lg:col-span-6">
                                 <label class="text-xs font-medium text-slate-600">Descripción</label>
                                 <textarea v-model="f.description" rows="2"
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"></textarea>
+                                    class="gp-input mt-1"></textarea>
                             </div>
 
                             <!-- Status -->
                             <div class="sm:col-span-1 lg:col-span-2">
                                 <label class="text-xs font-semibold text-slate-600">Estado</label>
                                 <select v-model="f.status"
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
+                                    class="gp-input mt-1">
                                     <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
                                         {{ opt.label }}
                                     </option>
@@ -114,7 +115,7 @@ function remove(item) {
                             <div class="sm:col-span-1 lg:col-span-2">
                                 <label class="text-xs font-semibold text-slate-600">Impacto</label>
                                 <select v-model="f.impact"
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
+                                    class="gp-input mt-1">
                                     <option v-for="opt in impactOptions" :key="opt.value" :value="opt.value">
                                         {{ opt.label }}
                                     </option>
@@ -125,21 +126,21 @@ function remove(item) {
                             <div class="sm:col-span-2 lg:col-span-2">
                                 <label class="text-xs font-medium text-slate-600">URL ejemplo</label>
                                 <input v-model="f.example_url" type="url" placeholder="https://..."
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200" />
+                                    class="gp-input mt-1" />
                             </div>
 
                             <!-- Modules -->
                             <div class="sm:col-span-2 lg:col-span-6">
                                 <label class="text-xs font-medium text-slate-600">Módulos (separados por comas)</label>
                                 <input v-model="f.modules" type="text" placeholder="crm, erp, cotizaciones..."
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200" />
+                                    class="gp-input mt-1" />
                             </div>
                         </div>
                     </div>
 
                     <div class="flex shrink-0 items-center gap-2">
                         <button type="button" @click="remove(f)"
-                            class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer">
+                            class="gp-btn gp-btn--sm gp-btn-danger">
                             Borrar
                         </button>
                     </div>

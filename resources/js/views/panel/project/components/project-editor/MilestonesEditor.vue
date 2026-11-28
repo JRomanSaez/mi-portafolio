@@ -1,4 +1,5 @@
 <script setup>
+import { uniqueId } from "@/utils/id";
 import { computed, onMounted } from "vue";
 import { optionsFrom, MILESTONE_STATUS } from "@/utils/mapper";
 
@@ -10,7 +11,7 @@ function normalize() {
     let changed = false
 
     for (const m of items.value || []) {
-        if (!m.temp_id) { m.temp_id = crypto.randomUUID?.() || String(Date.now() + Math.random()); changed = true }
+        if (!m.temp_id) { m.temp_id = uniqueId(); changed = true }
         if (m.status === undefined) { m.status = null; changed = true }
         if (m.description === undefined) { m.description = ""; changed = true }
         if (m.title === undefined) { m.title = ""; changed = true }
@@ -25,10 +26,10 @@ onMounted(normalize);
 function add() {
     items.value.unshift({
         id: null,
-        temp_id: crypto.randomUUID?.() || String(Date.now()),
+        temp_id: uniqueId(),
         title: "",
         description: "",
-        status: "planned",       // ✅ null por defecto para que aparezca el placeholder
+        status: "planned",       // null por defecto para que aparezca el placeholder
         target_date: null,
         order: items.value.length, // opcional
     });
@@ -49,26 +50,26 @@ function remove(item) {
             </div>
 
             <button type="button" @click="add()"
-                class="rounded-xl gp-btn-primary px-3 py-2 text-sm font-medium text-white cursor-pointer">
+                class="gp-btn gp-btn--sm gp-btn-primary cursor-pointer">
                 + Añadir hito
             </button>
         </div>
 
         <div class="mt-6 grid gap-3">
-            <div v-for="m in items" :key="m.id ?? m.temp_id" class="rounded-2xl border border-slate-200 bg-white p-4">
+            <div v-for="m in items" :key="m.id ?? m.temp_id" class="gp-card p-4">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div class="w-full">
                         <div class="grid gap-3 sm:grid-cols-2">
                             <div class="sm:col-span-2">
                                 <label class="text-xs font-medium text-slate-600">Título</label>
                                 <input v-model="m.title" type="text"
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200" />
+                                    class="gp-input mt-1" />
                             </div>
 
                             <div class="sm:col-span-2">
                                 <label class="text-xs font-medium text-slate-600">Descripción</label>
                                 <textarea v-model="m.description" rows="2"
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"></textarea>
+                                    class="gp-input mt-1"></textarea>
                             </div>
 
                             <!-- Status -->
@@ -76,7 +77,7 @@ function remove(item) {
                                 <label class="text-xs font-semibold text-slate-600">Estado</label>
 
                                 <select v-model="m.status"
-                                    class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-slate-300">
+                                    class="gp-input mt-1">
                                     <!-- placeholder real: null -->
                                     <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
                                         {{ opt.label }}
@@ -88,7 +89,7 @@ function remove(item) {
 
                     <div class="flex shrink-0 items-center gap-2">
                         <button type="button" @click="remove(m)"
-                            class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer">
+                            class="gp-btn gp-btn--sm gp-btn-danger">
                             Borrar
                         </button>
                     </div>

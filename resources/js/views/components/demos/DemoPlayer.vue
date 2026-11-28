@@ -25,18 +25,18 @@
 
                 <div class="mt-4 flex flex-wrap gap-2">
                     <a :href="resolvedUrl" target="_blank" rel="noopener noreferrer"
-                        class="rounded-xl gp-btn-primary px-4 py-2 text-sm font-semibold text-white">
+                        class="gp-btn gp-btn-primary">
                         Abrir demo
                     </a>
 
                     <button type="button"
-                        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
+                        class="gp-btn gp-btn-secondary"
                         @click="copyLink">
                         Copiar enlace
                     </button>
 
                     <button v-if="resolvedUrl" type="button"
-                        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
+                        class="gp-btn gp-btn-secondary"
                         @click="forceIframe = !forceIframe">
                         {{ forceIframe ? "Ocultar intento embed" : "Intentar embed" }}
                     </button>
@@ -52,8 +52,8 @@
                     {{ resolvedUrl }}
                 </div>
 
-                <div v-if="copied" class="mt-2 text-xs font-semibold text-emerald-700">
-                    Enlace copiado ✅
+                <div v-if="copied" class="mt-2 text-xs font-semibold text-brand-700">
+                    Enlace copiado
                 </div>
             </div>
         </div>
@@ -115,7 +115,7 @@ const images = computed(() => {
     if (Array.isArray(a) && a.length) {
         return a.filter((x) => x && x.type === "image" && x.src);
     }
-    // ✅ demo con imagen subida (file_url desde API)
+    // demo con imagen subida (file_url desde API)
     if (props.demo?.file_url && props.demo?.type === "image") {
         return [{ type: "image", src: props.demo.file_url, alt: props.demo.title }];
     }

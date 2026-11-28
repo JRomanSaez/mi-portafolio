@@ -21,7 +21,7 @@
         <div class="mx-auto max-w-4xl px-6 py-10">
             <div class="space-y-12">
                 <!-- Panel general -->
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <article class="gp-card p-6">
                     <h2 class="text-xl font-semibold text-slate-900">Tu panel</h2>
                     <p class="mt-2 text-slate-600">
                         Desde el panel accedes a tus proyectos, tu perfil y la configuración de cuenta. Las tarjetas de estadísticas muestran cuántos proyectos tienes y en qué estado (en construcción, planificados, completados).
@@ -36,7 +36,7 @@
                 </article>
 
                 <!-- Proyectos -->
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <article class="gp-card p-6">
                     <h2 class="text-xl font-semibold text-slate-900">Proyectos</h2>
                     <p class="mt-2 text-slate-600">
                         Cada proyecto es un “showcase”: una ficha pública con overview, features, diagrama de infraestructura, demos y logs. Puedes crear, editar y eliminar proyectos.
@@ -48,8 +48,8 @@
                 </article>
 
                 <!-- Overview -->
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h2 class="text-xl font-semibold text-slate-900">Pestaña Overview</h2>
+                <article class="gp-card p-6">
+                    <h2 class="text-xl font-semibold text-slate-900">Pestaña Resumen</h2>
                     <p class="mt-2 text-slate-600">
                         Datos generales del proyecto que se muestran en la vista pública.
                     </p>
@@ -63,7 +63,7 @@
                             <dd class="text-slate-600">Identificador en la URL (ej. “mi-app” → /projects/mi-app). Solo letras minúsculas, números y guiones. No se puede repetir entre tus proyectos.</dd>
                         </div>
                         <div>
-                            <dt class="font-medium text-slate-800">Tagline</dt>
+                            <dt class="font-medium text-slate-800">Frase corta</dt>
                             <dd class="text-slate-600">Frase corta que resume el proyecto.</dd>
                         </div>
                         <div>
@@ -94,8 +94,8 @@
                 </article>
 
                 <!-- Features -->
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h2 class="text-xl font-semibold text-slate-900">Pestaña Features</h2>
+                <article class="gp-card p-6">
+                    <h2 class="text-xl font-semibold text-slate-900">Pestaña Funcionalidades</h2>
                     <p class="mt-2 text-slate-600">
                         Las features son funcionalidades o características del proyecto que quieres destacar (ej. “Login con OAuth”, “Panel de admin”).
                     </p>
@@ -120,8 +120,8 @@
                 </article>
 
                 <!-- Infra -->
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h2 class="text-xl font-semibold text-slate-900">Pestaña Infra (diagrama de arquitectura)</h2>
+                <article class="gp-card p-6">
+                    <h2 class="text-xl font-semibold text-slate-900">Pestaña Infraestructura (diagrama de arquitectura)</h2>
                     <p class="mt-2 text-slate-600">
                         Aquí montas un diagrama tipo Draw.io: nodos (servicios, bases de datos, etc.) unidos por flechas. En la vista pública se ve solo icono + nombre y las conexiones con flechas.
                     </p>
@@ -135,7 +135,7 @@
                 </article>
 
                 <!-- Demos -->
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <article class="gp-card p-6">
                     <h2 class="text-xl font-semibold text-slate-900">Pestaña Demos</h2>
                     <p class="mt-2 text-slate-600">
                         Demos son capturas, vídeos o enlaces que muestran el proyecto en funcionamiento.
@@ -155,14 +155,14 @@
                         </div>
                         <div>
                             <dt class="font-medium text-slate-800">Estado</dt>
-                            <dd class="text-slate-600">draft o published.</dd>
+                            <dd class="text-slate-600">Borrador o Publicada.</dd>
                         </div>
                     </dl>
                 </article>
 
                 <!-- Logs -->
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h2 class="text-xl font-semibold text-slate-900">Pestaña Logs</h2>
+                <article class="gp-card p-6">
+                    <h2 class="text-xl font-semibold text-slate-900">Pestaña Registro</h2>
                     <p class="mt-2 text-slate-600">
                         Registro de actualizaciones o changelog del proyecto (fecha, tipo y mensaje). Útil para que los visitantes vean la evolución del proyecto.
                     </p>
@@ -172,7 +172,7 @@
                 </article>
 
                 <!-- Perfil y cuenta -->
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <article class="gp-card p-6">
                     <h2 class="text-xl font-semibold text-slate-900">Perfil y cuenta (en el panel)</h2>
                     <p class="mt-2 text-slate-600">
                         En la página principal del panel tienes:
@@ -188,7 +188,7 @@
                 <article class="rounded-2xl border border-brand-200 bg-brand-50/50 p-6">
                     <h2 class="text-xl font-semibold text-brand-900">Resumen</h2>
                     <p class="mt-2 text-brand-800">
-                        Todo lo que editas en el editor (Overview, Features, Infra, Demos, Logs) se guarda con un solo <strong>Guardar cambios</strong>. La vista pública del proyecto (/projects/tu-slug) muestra esos datos: si el proyecto es público, cualquiera puede ver la ficha; tu perfil público (/u/tu-usuario) lista tus proyectos públicos.
+                        Todo lo que editas en el editor (Resumen, Funcionalidades, Hitos, Infraestructura y Demos) se guarda con un solo <strong>Guardar cambios</strong>. La vista pública del proyecto (/projects/tu-slug) muestra esos datos: si el proyecto es público, cualquiera puede ver la ficha; tu perfil público (/u/tu-usuario) lista tus proyectos públicos.
                     </p>
                     <RouterLink to="/panel"
                         class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-900">

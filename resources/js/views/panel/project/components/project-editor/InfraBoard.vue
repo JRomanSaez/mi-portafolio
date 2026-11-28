@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, ref, computed } from "vue";
 import InfraIcon from "@/views/components/infra/InfraIcon.vue";
+import UiIcon from "@/views/components/icons/UiIcon.vue";
 import { INFRA_ICONS, LINK_DIRECTIONS } from "@/config/infra";
 
 const infra = defineModel({ type: Object, required: true });
@@ -145,15 +146,15 @@ onBeforeUnmount(() => {
 
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" @click="addNode()"
-                    class="rounded-xl gp-btn-primary px-3 py-2 text-sm font-medium text-white">
+                    class="gp-btn gp-btn--sm gp-btn-primary">
                     + Nodo
                 </button>
-                <button type="button" @click="linkMode = !linkMode" class="rounded-xl px-3 py-2 text-sm font-medium"
-                    :class="linkMode ? 'bg-brand-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
-                    {{ linkMode ? 'Enlazar: ON' : 'Enlazar: OFF' }}
+                <button type="button" @click="linkMode = !linkMode" class="gp-btn gp-btn--sm gp-btn-secondary"
+                    :aria-pressed="linkMode">
+                    <UiIcon name="link" /> {{ linkMode ? 'Enlazando nodos' : 'Enlazar nodos' }}
                 </button>
                 <button type="button" @click="clearLinks()"
-                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                    class="gp-btn gp-btn--sm gp-btn-secondary">
                     Limpiar enlaces
                 </button>
             </div>
@@ -163,12 +164,12 @@ onBeforeUnmount(() => {
         <div v-if="selectedLinkObj" class="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/50 p-3">
             <span class="text-sm font-medium text-slate-700">Enlace seleccionado</span>
             <input v-model="selectedLinkObj.label" type="text" placeholder="Texto en la flecha (ej. HTTPS, gRPC)"
-                class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-200" />
-            <select v-model="selectedLinkObj.direction" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-brand-400">
+                class="gp-input" />
+            <select v-model="selectedLinkObj.direction" class="gp-input">
                 <option v-for="d in LINK_DIRECTIONS" :key="d.value" :value="d.value">{{ d.label }}</option>
             </select>
             <button type="button" @click="selectedLinkId = null"
-                class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100">
+                class="gp-btn gp-btn--sm gp-btn-secondary">
                 Cerrar
             </button>
         </div>
@@ -237,14 +238,14 @@ onBeforeUnmount(() => {
                         <input
                             v-model="n.label"
                             type="text"
-                            class="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm font-medium text-slate-900 outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
+                            class="gp-input min-w-0 flex-1 font-medium"
                             placeholder="Nombre"
                         />
                     </div>
                     <div class="mt-2 flex flex-wrap items-center justify-between gap-1">
                         <select
                             v-model="n.icon"
-                            class="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-600 outline-none focus:border-slate-300"
+                            class="gp-input"
                             @click.stop
                         >
                             <option v-for="i in INFRA_ICONS" :key="i.value" :value="i.value">{{ i.label }}</option>
@@ -252,7 +253,7 @@ onBeforeUnmount(() => {
                         <button
                             type="button"
                             @click.stop="removeNode(n.id)"
-                            class="rounded border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 hover:bg-rose-100"
+                            class="gp-btn gp-btn--sm gp-btn-danger"
                         >
                             Borrar
                         </button>

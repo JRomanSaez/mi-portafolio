@@ -11,7 +11,7 @@ const store = useProjectsStore();
 
 // Mensaje simple
 const slugMessage = ref("");
-const slugMessageClass = ref("text-slate-500");
+const slugMessageClass = ref("text-ink-500");
 
 // Create mode
 const createMode = computed(() => props.mode === "create");
@@ -30,7 +30,7 @@ watch(
     (value) => {
         // reset
         slugMessage.value = "";
-        slugMessageClass.value = "text-slate-500";
+        slugMessageClass.value = "text-ink-500";
 
         clearTimeout(timer);
 
@@ -48,14 +48,14 @@ watch(
 
                 if (res.available) {
                     slugMessage.value = `Disponible: ${slug}`;
-                    slugMessageClass.value = "text-emerald-700";
+                    slugMessageClass.value = "text-brand-700";
                 } else {
                     slugMessage.value = `No disponible: ${slug}`;
-                    slugMessageClass.value = "text-rose-700";
+                    slugMessageClass.value = "text-red-700";
                 }
             } catch (e) {
                 slugMessage.value = "Error comprobando el slug";
-                slugMessageClass.value = "text-rose-700";
+                slugMessageClass.value = "text-red-700";
             }
         }, 300);
     }
@@ -103,24 +103,19 @@ async function removeImage() {
     <div class="grid gap-6 lg:grid-cols-3">
         <!-- Left: form -->
         <div class="lg:col-span-2">
-            <h2 class="text-base font-semibold text-slate-900">Overview</h2>
+            <h2 class="text-base font-semibold text-slate-900">Resumen</h2>
             <p class="mt-1 text-sm text-slate-600">Datos básicos del proyecto.</p>
 
             <div class="mt-6 grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <label class="text-sm font-medium text-slate-900">Nombre</label>
                     <input v-model="model.name" type="text"
-                        class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200" />
+                        class="gp-input mt-1" />
                 </div>
 
                 <div>
                     <label class="text-sm font-medium text-slate-900">Slug</label>
-                    <input v-model="model.slug" type="text" class="mt-1 w-full rounded-xl border 
-                        border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200
-                        disabled:bg-slate-100
-                        disabled:text-slate-500
-                        disabled:opacity-100
-                        " 
+                    <input v-model="model.slug" type="text" class="gp-input mt-1 disabled:bg-slate-100 disabled:text-slate-500 disabled:opacity-100" 
                         :disabled="!createMode" :aria-disabled="!createMode" />
 
                     <!-- Mensaje simple -->
@@ -132,26 +127,26 @@ async function removeImage() {
                 <div>
                     <label class="text-sm font-medium text-slate-900">Versión</label>
                     <input v-model="model.version" type="text"
-                        class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200" />
+                        class="gp-input mt-1" />
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label class="text-sm font-medium text-slate-900">Tagline </label>
+                    <label class="text-sm font-medium text-slate-900">Frase corta</label>
                     <span class="text-xs text-slate-500">(Frase corta y memorable)</span>
                     <input v-model="model.tagline" type="text"
-                        class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200" />
+                        class="gp-input mt-1" />
                 </div>
 
                 <div class="sm:col-span-2">
                     <label class="text-sm font-medium text-slate-900">Descripción</label>
                     <textarea v-model="model.description" rows="6"
-                        class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200"></textarea>
+                        class="gp-input mt-1"></textarea>
                 </div>
 
                 <div>
                     <label class="text-sm font-medium text-slate-900">Estado</label>
                     <select v-model="model.status"
-                        class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200">
+                        class="gp-input mt-1">
                         <option value="planned">{{ labelOf(PROJECT_STATUS, "planned") }}</option>
                         <option value="building">{{ labelOf(PROJECT_STATUS, "building") }}</option>
                         <option value="done">{{ labelOf(PROJECT_STATUS, "done") }}</option>
@@ -161,7 +156,7 @@ async function removeImage() {
                 <div>
                     <label class="text-sm font-medium text-slate-900">Visibilidad</label>
                     <select v-model="model.visibility"
-                        class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200">
+                        class="gp-input mt-1">
                         <option value="private">{{ labelOf(VISIBILITY, "private") }}</option>
                         <option value="public">{{ labelOf(VISIBILITY, "public") }}</option>
                     </select>
@@ -183,7 +178,7 @@ async function removeImage() {
         <div>
             <h3 class="text-sm font-semibold text-slate-900">Imagen del proyecto</h3>
             <p class="mt-1 text-sm text-slate-600">
-                Previsualiza al momento y (si el proyecto ya existe) se sube a servidor.
+                Se ve al momento y, si el proyecto ya está creado, se guarda al subirla.
             </p>
 
             <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -198,25 +193,25 @@ async function removeImage() {
                     <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onPickImage" />
 
                     <button type="button" @click="openFilePicker"
-                        class="rounded-xl gp-btn-primary px-3 py-2 text-xs font-medium text-white">
+                        class="gp-btn gp-btn--sm gp-btn-primary">
                         Subir imagen
                     </button>
 
                     <button type="button" @click="removeImage" :disabled="!imagePreview || busy"
-                        class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                        class="gp-btn gp-btn--sm gp-btn-secondary">
                         Borrar
                     </button>
 
                     <span v-if="busy" class="text-xs font-medium text-slate-500">Procesando…</span>
                 </div>
 
-                <p v-if="!model.slug" class="mt-3 text-xs text-amber-700">
+                <p v-if="!model.slug" class="mt-3 text-xs text-ink-500">
                     Nota: para guardar la imagen en el servidor primero debes crear/guardar el proyecto (necesitas
                     slug).
                 </p>
 
                 <p v-else class="mt-3 text-xs text-slate-500">
-                    Se guardará como imagen del proyecto y se servirá desde storage.
+                    JPG, PNG o WebP de hasta 5 MB.
                 </p>
             </div>
         </div>

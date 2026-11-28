@@ -14,6 +14,14 @@
     --color-brand-800: #1f583a;
     --color-brand-900: #10301f;
 
+    /* Neutros y estados comunes a todas las líneas (BRAND.md §3). */
+    --color-ink-900: #0f172a;
+    --color-ink-700: #374151;
+    --color-ink-500: #6b7280;
+    --color-ink-200: #e5e7eb;
+    --color-ink-100: #f3f4f6;
+    --color-ink-50: #f9fafb;
+
     --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -25,6 +33,13 @@
             #f9fbfa;
         color: #0f172a;
         word-spacing: 0.03em;
+    }
+
+    /* Deslizadores, casillas y radios con el color de la línea, no el azul del navegador. */
+    input[type="range"],
+    input[type="checkbox"],
+    input[type="radio"] {
+        accent-color: var(--color-brand-600);
     }
 
     /* Plus Jakarta junta las palabras en pesos gruesos (BRAND.md §4). */
@@ -73,5 +88,184 @@
 
     .gp-btn-primary:hover:not(:disabled) {
         filter: brightness(1.08);
+    }
+
+    /* ---------- Panel (BRAND.md §5): mismas formas que el panel de GeniusOrder ---------- */
+
+    /* Botón de panel: radio 6 px, letra 500 de 15 px, icono de línea delante. Se combina con un color. */
+    .gp-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.55rem 1rem;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1.25;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+    }
+
+    .gp-btn:disabled,
+    .gp-btn[aria-disabled="true"] {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .gp-btn--sm {
+        padding: 0.3rem 0.7rem;
+        font-size: 14px;
+    }
+
+    .gp-btn svg {
+        width: 1.05em;
+        height: 1.05em;
+        flex-shrink: 0;
+    }
+
+    /* Secundario: blanco con borde neutro (Volver, Ver, filtros…). */
+    .gp-btn-secondary {
+        color: var(--color-brand-800);
+        background: #fff;
+        border-color: var(--color-ink-200);
+    }
+
+    .gp-btn-secondary:hover {
+        color: var(--color-brand-900);
+        background: var(--color-brand-50);
+        border-color: var(--color-brand-200);
+    }
+
+    /* Elegido en un grupo de filtros. */
+    .gp-btn-secondary[aria-pressed="true"] {
+        color: var(--color-brand-900);
+        background: var(--color-brand-100);
+        border-color: var(--color-brand-200);
+    }
+
+    /* Destructivo suave (Eliminar). El rojo lleno, solo para confirmar en un diálogo. */
+    .gp-btn-danger {
+        color: #b91c1c;
+        background: #fdecec;
+        border-color: #f5c2c2;
+    }
+
+    .gp-btn-danger:hover {
+        color: #991b1b;
+        background: #fbdcdc;
+    }
+
+    /* Rojo lleno: solo el botón que confirma un borrado dentro de un diálogo. */
+    .gp-btn-danger-solid {
+        color: #fff;
+        background: #dc2626;
+    }
+
+    .gp-btn-danger-solid:hover {
+        background: #b91c1c;
+    }
+
+    /* Píldora: botones de la web pública (barra, portada). */
+    .gp-btn--pill {
+        border-radius: 999px;
+    }
+
+    .gp-card {
+        background: #fff;
+        border: 1px solid var(--color-ink-200);
+        border-radius: 1rem;
+        box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -18px rgb(15 23 42 / 0.18);
+    }
+
+    .gp-input {
+        width: 100%;
+        padding: 0.55rem 0.8rem;
+        border: 1px solid var(--color-ink-200);
+        border-radius: 6px;
+        background: #fff;
+        font-size: 15px;
+        color: var(--color-ink-900);
+    }
+
+    .gp-input:focus {
+        outline: none;
+        border-color: var(--color-brand-500);
+        box-shadow: 0 0 0 3px rgb(63 154 104 / 0.18);
+    }
+
+    /* Pastilla de estado: radio completo, 600; colores comunes de estado. */
+    .gp-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.65rem;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--color-ink-700);
+        background: var(--color-ink-100);
+    }
+
+    .gp-pill--done {
+        color: var(--color-brand-800);
+        background: var(--color-brand-100);
+    }
+
+    .gp-pill--progress {
+        color: #075985;
+        background: #e0f2fe;
+    }
+
+    .gp-pill--action {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .gp-pill--closed {
+        color: var(--color-ink-500);
+        background: var(--color-ink-100);
+    }
+
+    /* Iniciales cuando el proyecto no tiene imagen. */
+    .gp-avatar {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 2.75rem;
+        height: 2.75rem;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        background: var(--color-brand-50);
+        border: 1px solid var(--color-brand-100);
+        color: var(--color-brand-700);
+        font-weight: 800;
+    }
+
+    /* Barra de progreso nativa (<progress>) con los colores de la línea. */
+    .gp-progress {
+        width: 100%;
+        height: 0.5rem;
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--color-ink-100);
+    }
+
+    .gp-progress::-webkit-progress-bar {
+        background: var(--color-ink-100);
+    }
+
+    .gp-progress::-webkit-progress-value {
+        background: linear-gradient(90deg, var(--color-brand-600), var(--color-brand-800));
+        border-radius: 999px;
+    }
+
+    .gp-progress::-moz-progress-bar {
+        background: linear-gradient(90deg, var(--color-brand-600), var(--color-brand-800));
+        border-radius: 999px;
     }
 }

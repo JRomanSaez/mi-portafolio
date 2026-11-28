@@ -1,21 +1,21 @@
 <template>
-    <aside class="rounded-2xl border bg-white p-6 shadow-sm">
-        <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-slate-900">Preguntas abiertas</h3>
-            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
-                {{ questions.length }}
-            </span>
+    <section class="gp-card p-5">
+        <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-ink-900">Preguntas abiertas</h2>
+            <span class="gp-pill gp-pill--action">{{ questions.length }}</span>
         </div>
-
-        <div class="mt-4 space-y-3">
-            <div v-for="q in questions" :key="q.id" class="rounded-xl border bg-slate-50 p-4">
-                <p class="text-sm font-medium text-slate-900">{{ q.question }}</p>
-                <p class="mt-2 text-xs text-slate-600 whitespace-pre-line">{{ q.context }}</p>
-            </div>
-        </div>
-    </aside>
+        <ul class="mt-4 space-y-3">
+            <li v-for="q in questions" :key="q.id ?? q.question" class="border-l-2 border-brand-200 pl-3">
+                <p class="font-semibold text-ink-900 break-words">{{ q.question }}</p>
+                <p v-if="q.context" class="mt-1 whitespace-pre-line text-sm text-ink-500">{{ q.context }}</p>
+            </li>
+        </ul>
+    </section>
 </template>
 
 <script setup>
-defineProps({ questions: { type: Array, required: true } })
+/**
+ * Preguntas abiertas del proyecto (lo que aún está por decidir), en la pestaña «Resumen» de la ficha.
+ */
+defineProps({ questions: { type: Array, required: true } });
 </script>

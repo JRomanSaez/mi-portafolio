@@ -5,7 +5,7 @@
                 class="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900">
                 ← Volver al inicio
             </router-link>
-            <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <article class="gp-card p-6 sm:p-8">
                 <h1 class="text-2xl font-semibold text-slate-900">
                     {{ title }}
                 </h1>

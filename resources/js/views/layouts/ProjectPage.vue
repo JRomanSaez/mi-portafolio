@@ -2,7 +2,7 @@
     <!-- Loading -->
     <div v-if="loading" class="min-h-screen bg-slate-50">
         <div class="mx-auto max-w-6xl px-4 py-10">
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="gp-card p-6">
                 <div class="text-sm text-slate-500">Cargando proyecto…</div>
             </div>
         </div>
@@ -14,28 +14,19 @@
             <!-- HEADER -->
             <ProjectHeader :project="project" @change-cover="onChangeCover" />
 
-            <!-- STATS ROW -->
-            <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <div class="text-xs font-medium text-slate-500">Versión</div>
-                    <div class="mt-1 text-lg font-semibold text-slate-900">{{ project.version }}</div>
+            <!-- Indicadores (versión y progreso ya van en la cabecera) -->
+            <section class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="gp-card p-4">
+                    <div class="text-sm font-medium text-ink-500">Funcionalidades</div>
+                    <div class="mt-1 text-lg font-bold text-ink-900">{{ features.length }}</div>
                 </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <div class="text-xs font-medium text-slate-500">Progreso</div>
-                    <div class="mt-1 text-lg font-semibold text-slate-900">{{ project.progress }}%</div>
+                <div class="gp-card p-4">
+                    <div class="text-sm font-medium text-ink-500">Hitos completados</div>
+                    <div class="mt-1 text-lg font-bold text-ink-900">{{ milestonesDone }} de {{ milestones.length }}</div>
                 </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <div class="text-xs font-medium text-slate-500">Features</div>
-                    <div class="mt-1 text-lg font-semibold text-slate-900">
-                        {{ featuresDone }}/{{ featuresTotal }} done
-                    </div>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <div class="text-xs font-medium text-slate-500">Actualizado</div>
-                    <div class="mt-1 text-lg font-semibold text-slate-900">{{ updatedAt }}</div>
+                <div class="gp-card p-4">
+                    <div class="text-sm font-medium text-ink-500">Actualizado</div>
+                    <div class="mt-1 text-lg font-bold text-ink-900">{{ updatedAt }}</div>
                 </div>
             </section>
 
@@ -48,8 +39,8 @@
             <ProjectTabs v-model="activeTab" :tabs="tabs" />
 
             <!-- CONTENT -->
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <ProjectOverviewTab v-if="activeTab === 'overview'" :project="project" :milestones="milestones" :demos="demos" />
+            <div class="gp-card p-5">
+                <ProjectOverviewTab v-if="activeTab === 'overview'" :project="project" :milestones="milestones" :questions="openQuestions" />
                 <ProjectFeaturesTab v-else-if="activeTab === 'features'" :project="project" />
                 <ProjectInfraTab v-else-if="activeTab === 'infra'" :infra="project.infra" />
                 <ProjectDemosTab v-else-if="activeTab === 'demos'" :project="project" />
@@ -60,6 +51,7 @@
 </template>
 
 <script setup>
+import { uniqueId } from "@/utils/id";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectsStore } from "@/stores/projects";
@@ -88,17 +80,19 @@ const features = computed(() => store.payload?.features ?? []);
 const milestones = computed(() => store.payload?.milestones ?? []);
 const demos = computed(() => store.payload?.demos ?? []);
 
-const featuresTotal = computed(() => features.value.length);
-const featuresDone = computed(() => features.value.filter((f) => f.status === "done").length);
+const milestonesDone = computed(() => milestones.value.filter((m) => m.status === "done").length);
 
 const updatedAt = computed(() => formatUpdatedAt(project.value?.updated_at));
 
+/** Solo lo que sigue por decidir; las cerradas no se enseñan en la ficha. */
+const openQuestions = computed(() => (project.value?.open_questions ?? []).filter((q) => q.status !== "closed"));
+
 const tabs = [
-    { key: "overview", label: "📊 Overview" },
-    { key: "features", label: "✨ Features" },
-    { key: "infra", label: "🧱 Infra" },
-    { key: "demos", label: "▶ Demos" },
-    { key: "logs", label: "🧾 Logs" },
+    { key: "overview", label: "Resumen" },
+    { key: "features", label: "Funcionalidades" },
+    { key: "infra", label: "Infraestructura" },
+    { key: "demos", label: "Demos" },
+    { key: "logs", label: "Registro" },
 ];
 
 const activeTab = ref("overview");
@@ -111,7 +105,7 @@ function getOrCreateSessionToken() {
     const key = 'ps_session_token';
     let token = sessionStorage.getItem(key);
     if (!token) {
-        token = crypto.randomUUID();
+        token = uniqueId();
         sessionStorage.setItem(key, token);
     }
     return token;

@@ -1,15 +1,17 @@
 <template>
-    <div class="flex flex-wrap gap-2">
-        <button v-for="t in tabs" :key="t.key" class="rounded-xl px-3 py-2 text-sm font-semibold ring-1 transition"
-            :class="modelValue === t.key
-                ? 'bg-brand-800 text-white ring-brand-800'
-                : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'" @click="$emit('update:modelValue', t.key)">
+    <div class="flex flex-wrap gap-2" role="tablist">
+        <button v-for="t in tabs" :key="t.key" type="button" role="tab" class="gp-btn gp-btn--sm gp-btn-secondary"
+            :aria-selected="modelValue === t.key" :aria-pressed="modelValue === t.key"
+            @click="$emit('update:modelValue', t.key)">
             {{ t.label }}
         </button>
     </div>
 </template>
 
 <script setup>
+/**
+ * Barra de pestañas común (ficha pública y editor): botones secundarios del panel; el elegido, resaltado.
+ */
 defineProps({
     tabs: { type: Array, required: true },
     modelValue: { type: String, required: true },

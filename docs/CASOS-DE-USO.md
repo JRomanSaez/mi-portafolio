@@ -5,6 +5,10 @@ Qué permite hacer la aplicación, caso por caso. Se actualiza en el mismo PR qu
 **Qué es:** cada persona sube y muestra sus propios proyectos (ficha, funcionalidades, hitos, demos, infraestructura,
 registro de cambios, preguntas abiertas) y los visitantes los siguen por correo.
 
+**Diseño:** marca Genius (guía común en `genius-order/docs/BRAND.md`); clases del sistema de diseño en
+`resources/css/brand.css` (`gp-btn`, `gp-card`, `gp-input`, `gp-pill`, `gp-progress`…), textos y colores de estados en
+`resources/js/utils/mapper.ts` e iconos de línea en `views/components/icons/UiIcon.vue`.
+
 **Arquitectura:** Laravel 12 (API JSON bajo `/api`, sesión web + Sanctum) y SPA en Vue 3 (`resources/js`) servida por
 `resources/views/welcome.blade.php` para cualquier ruta. Capas descritas en `docs/ARCHITECTURE.md`. Aún sin módulos.
 
@@ -80,9 +84,16 @@ pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/Pro
   `/u/:username`, `/panel`.
 - **Código:** `ProjectController::index|show`, `Dto/ProjectResponse.php`, `PublicUserController.php`,
   `resources/js/views/layouts/ProjectPage.vue`, `views/pages/PublicUserProjectsPage.vue`.
+- **Qué se ve:** en la ficha, cabecera (portada o iniciales, estado, visibilidad, versión, progreso), indicadores
+  (funcionalidades, hitos completados, última actualización) y pestañas Resumen (descripción, preguntas abiertas no
+  cerradas, hitos con fecha), Funcionalidades (recuento por tipo, búsqueda y filtros por tipo y módulo),
+  Infraestructura, Demos y Registro. En el panel, «Tu panel» cuenta tus proyectos reales por estado y «Mis proyectos»
+  los busca y filtra por estado.
+- **Formato:** las fechas de hitos viajan como día (`Y-m-d`, sin zona horaria) para que no salga el día anterior.
 - **Reglas:** `show` devuelve un privado solo a su dueño (sesión leída del guard de Sanctum aunque la ruta sea
   pública); a los demás, 404.
-- **Tests:** `ProjectAuthorizationTest` (privado oculto a invitados y ajenos, visible al dueño; público a invitados).
+- **Tests:** `ProjectAuthorizationTest` (privado oculto a invitados y ajenos, visible al dueño; público a invitados),
+  `ProjectShowTest` (fechas de hitos y preguntas abiertas).
 
 ## 8. Contar visitas
 - **Entrada:** la ficha pública llama a `POST /api/projects/{slug}/view` con la cabecera `X-Session-Token`.

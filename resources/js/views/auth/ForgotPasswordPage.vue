@@ -17,18 +17,18 @@
               type="email"
               autocomplete="email"
               required
-              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20 focus:border-gray-400"
+              class="gp-input mt-1"
               placeholder="tu@email.com"
             />
           </div>
 
-          <p v-if="success" class="text-sm text-green-700">{{ success }}</p>
+          <p v-if="success" class="text-sm text-brand-700">{{ success }}</p>
           <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
 
           <button
             type="submit"
             :disabled="loading"
-            class="w-full rounded-lg bg-gray-900 text-white py-2.5 font-medium hover:bg-gray-800 disabled:opacity-60 disabled:cursor-not-allowed"
+            class="gp-btn gp-btn-primary w-full"
           >
             {{ loading ? "Enviando..." : "Enviar enlace" }}
           </button>

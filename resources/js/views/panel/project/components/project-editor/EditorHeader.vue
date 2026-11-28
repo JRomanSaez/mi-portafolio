@@ -1,59 +1,31 @@
 <template>
-    <div class="sticky top-0 z-40 -mx-4 border-b border-slate-200 bg-white/90 px-4 py-4 backdrop-blur">
+    <div class="py-2">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-                <div
-                    class="inline-flex items-center gap-2 rounded-full bg-brand-800 px-3 py-1 text-xs font-medium text-white">
-                    <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <div class="min-w-0">
+                <p class="text-sm font-semibold text-brand-700">
                     {{ mode === "create" ? "Nuevo proyecto" : "Editor de proyecto" }}
-                </div>
-
-                <h1 class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
+                </p>
+                <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-ink-900 break-words">
                     {{ project.name || "Sin título" }}
                 </h1>
-
-                <p class="mt-2 max-w-2xl text-sm text-slate-600">
-                    Edita overview, hitos, demos e infraestructura.
-                </p>
-
-                <div class="mt-4 flex flex-wrap items-center gap-2">
-                    <span
-                        class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
-                        {{ project.visibility === "public" ? "Público" : "Privado" }}
-                    </span>
-                    <span
-                        class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
-                        v{{ project.version || "0.0.0" }}
-                    </span>
-                    <span
-                        class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
-                        Progreso: {{ project.progress ?? 0 }}%
-                    </span>
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <ProjectMetaBadges :status="project.status || 'planned'" :visibility="project.visibility || 'private'" />
+                    <span v-if="project.version" class="gp-pill">{{ versionLabel(project.version) }}</span>
+                    <span class="gp-pill">Progreso {{ project.progress ?? 0 }} %</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <span v-if="isDirty && !saving" class="gp-pill gp-pill--action">Cambios sin guardar</span>
                 <router-link v-if="project?.slug" :to="{ name: 'projects.show', params: { slug: project.slug } }"
-                    class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50">
-                    Ver
+                    class="gp-btn gp-btn-secondary">
+                    <UiIcon name="eye" /> Ver
                 </router-link>
-
-                <button type="button" @click="onSave" :disabled="saving" :class="[
-                    'gp-btn-primary rounded-xl px-4 py-2 text-sm font-medium',
-                    'disabled:cursor-not-allowed disabled:opacity-60',
-                    isDirty && !saving
-                        ? 'shadow-[0_0_0_3px_rgba(251,191,36,0.35)] cursor-pointer'
-                        : 'shadow-sm'
-                ]">
-                    Guardar cambios
-                    <span v-if="isDirty && !saving"
-                        class="ml-2 inline-block h-2 w-2 rounded-full bg-amber-400 align-middle" />
+                <button type="button" class="gp-btn gp-btn-primary" :disabled="saving" @click="onSave">
+                    <UiIcon name="save" /> Guardar cambios
                 </button>
-
-
-                <button type="button" @click="$emit('delete')"
-                    class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100">
-                    Eliminar
+                <button type="button" class="gp-btn gp-btn-danger" @click="$emit('delete')">
+                    <UiIcon name="trash" /> Eliminar
                 </button>
             </div>
         </div>
@@ -68,6 +40,9 @@
 </template>
 
 <script setup>
+import ProjectMetaBadges from "@/views/components/ProjectMetaBadges.vue";
+import UiIcon from "@/views/components/icons/UiIcon.vue";
+import { versionLabel } from "@/utils/mapper";
 import { ref } from "vue";
 import UiBlocker from "@/views/components/base/UiBlocker.vue";
 defineProps({

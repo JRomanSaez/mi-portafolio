@@ -1,12 +1,16 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useProjectsStore } from '@/stores/projects'
-import { PROJECT_STATUS, VISIBILITY, labelOf, badgeOf } from '@/utils/mapper'
 import { useNotifyStore } from '@/stores/notify'
-
+import { PROJECT_STATUS, VISIBILITY, labelOf, badgeOf, versionLabel, initialsOf } from '@/utils/mapper'
+import UiIcon from '@/views/components/icons/UiIcon.vue'
 
 const store = useProjectsStore()
 const notify = useNotifyStore()
+
+const search = ref('')
+const statusFilter = ref('all')
+const statusOptions = [{ value: 'all', label: 'Todos' }, ...Object.entries(PROJECT_STATUS).map(([value, cfg]) => ({ value, label: cfg.label }))]
 
 onMounted(async () => {
     if (!store.projects.length) {
@@ -16,212 +20,125 @@ onMounted(async () => {
 
 const projects = computed(() => store.projects)
 
+const visibleProjects = computed(() => {
+    const q = search.value.trim().toLowerCase()
+    return projects.value.filter((p) =>
+        (statusFilter.value === 'all' || p.status === statusFilter.value)
+        && (!q || `${p.name} ${p.tagline ?? ''} ${p.slug}`.toLowerCase().includes(q))
+    )
+})
+
 const confirmDelete = async (project) => {
-    const ok = confirm(`¿Seguro que quieres eliminar el proyecto "${project.name}"?`)
-    if (!ok) return
+    if (!confirm(`¿Seguro que quieres eliminar el proyecto «${project.name}»? No se puede deshacer.`)) return
     try {
         await store.removeProject(project.slug)
         notify.success('Proyecto eliminado correctamente')
-    } catch (e) {
+    } catch {
         notify.failed('No se pudo eliminar el proyecto')
     }
 }
-
 </script>
+
 <template>
-    <div class="min-h-screen bg-slate-50">
-        <!-- Top header / hero -->
-        <div class="bg-gradient-to-r from-emerald-50 via-white to-brand-50">
-            <div class="mx-auto max-w-6xl px-6 py-10">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <div
-                            class="inline-flex items-center gap-2 rounded-full bg-brand-800 px-3 py-1 text-xs font-medium text-white">
-                            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-                            Proyectos
-                        </div>
+    <div class="mx-auto max-w-6xl px-6 py-10">
+        <!-- Cabecera -->
+        <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-ink-900">Mis proyectos</h1>
+                <p class="mt-2 text-ink-500">Tus proyectos con su estado, visibilidad y progreso.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <router-link :to="{ name: 'panel.dashboard' }" class="gp-btn gp-btn-secondary">
+                    <UiIcon name="back" /> Volver al panel
+                </router-link>
+                <router-link :to="{ name: 'panel.projects.create' }" class="gp-btn gp-btn-primary">
+                    <UiIcon name="plus" /> Nuevo proyecto
+                </router-link>
+            </div>
+        </header>
 
-                        <h1 class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
-                            Ver proyectos
-                        </h1>
-                        <p class="mt-2 max-w-2xl text-sm text-slate-600">
-                            Lista de proyectos disponibles, su estado, visibilidad y progreso.
-                        </p>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <router-link :to="{ name: 'panel.dashboard' }"
-                            class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-900 shadow-sm hover:bg-slate-50">
-                            Volver al panel
-                        </router-link>
-
-                        <router-link :to="{ name: 'panel.projects.create' }"
-                            class="rounded-xl gp-btn-primary px-4 py-2 text-sm font-medium text-white shadow-sm">
-                            + Nuevo proyecto
-                        </router-link>
-                    </div>
-                </div>
-
-                <!-- Filters row (estático) -->
-                <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="relative w-full sm:max-w-md">
-                        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                            🔎
-                        </span>
-                        <input type="text" disabled
-                            class="w-full rounded-xl border border-slate-200 bg-slate-100 px-9 py-2 text-sm text-slate-700 outline-none disabled:opacity-100"
-                            placeholder="Buscar proyectos (próximamente)" />
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-medium text-slate-500">Filtrar:</span>
-
-                        <button type="button"
-                            class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            Todos
-                        </button>
-                        <button type="button"
-                            class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            {{ labelOf(PROJECT_STATUS, 'building') }}
-                        </button>
-                        <button type="button"
-                            class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            {{ labelOf(PROJECT_STATUS, 'planned') }}
-                        </button>
-                        <button type="button"
-                            class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            {{ labelOf(PROJECT_STATUS, 'done') }}
-                        </button>
-                    </div>
-                </div>
+        <!-- Buscar y filtrar -->
+        <div v-if="projects.length" class="mt-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <label class="relative w-full md:max-w-sm">
+                <span class="sr-only">Buscar proyectos</span>
+                <UiIcon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" />
+                <input v-model="search" type="search" class="gp-input pl-9" placeholder="Buscar por nombre o descripción" />
+            </label>
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por estado">
+                <button v-for="opt in statusOptions" :key="opt.value" type="button"
+                    class="gp-btn gp-btn--sm gp-btn-secondary" :aria-pressed="statusFilter === opt.value"
+                    @click="statusFilter = opt.value">
+                    {{ opt.label }}
+                </button>
             </div>
         </div>
 
-        <!-- Content -->
-        <div class="mx-auto max-w-6xl px-6 py-10">
-            <div class="flex items-center justify-between">
-                <p class="text-sm text-slate-600">
-                    <span class="font-semibold text-slate-900">{{ projects.length }}</span>
-                    proyecto(s)
-                </p>
+        <p v-if="projects.length" class="mt-6 text-sm text-ink-500">
+            <span class="font-semibold text-ink-900">{{ visibleProjects.length }}</span>
+            de {{ projects.length }} {{ projects.length === 1 ? 'proyecto' : 'proyectos' }}
+        </p>
 
-                <div class="hidden items-center gap-2 sm:flex">
-                    <span class="text-xs text-slate-500">Orden:</span>
-                    <button type="button"
-                        class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                        Recientes
-                    </button>
+        <!-- Proyectos -->
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+            <article v-for="p in visibleProjects" :key="p.id" class="gp-card flex flex-col p-5">
+                <div class="flex items-start gap-3">
+                    <div class="gp-avatar">
+                        <img v-if="p.project_image" :src="p.project_image" alt="" class="h-full w-full object-cover" />
+                        <span v-else>{{ initialsOf(p.name) }}</span>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="text-lg font-bold text-ink-900 break-words">{{ p.name }}</h2>
+                        <p v-if="p.tagline" class="mt-1 text-sm text-ink-500 break-words">{{ p.tagline }}</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <span class="gp-pill" :class="badgeOf(PROJECT_STATUS, p.status)">{{ labelOf(PROJECT_STATUS, p.status) }}</span>
+                            <span class="gp-pill" :class="badgeOf(VISIBILITY, p.visibility)">{{ labelOf(VISIBILITY, p.visibility) }}</span>
+                            <span v-if="p.version" class="gp-pill">{{ versionLabel(p.version) }}</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Projects grid -->
-            <div class="mt-6 grid gap-4 md:grid-cols-2">
-                <article v-for="p in projects" :key="p.id"
-                    class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="flex items-start gap-3">
-                            <div class="h-11 w-11 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-                                <!-- Si tienes imagen local, úsala; si no, se ve el placeholder -->
-                                <img v-if="p.project_image" :src="p.project_image" alt=""
-                                    class="h-full w-full object-cover" />
-                            </div>
+                <p v-if="p.description" class="mt-4 line-clamp-3 text-sm text-ink-700">{{ p.description }}</p>
 
-                            <div>
-                                <h2 class="text-base font-semibold text-slate-900">
-                                    {{ p.name }}
-                                </h2>
-                                <p class="mt-1 text-sm text-slate-600">
-                                    {{ p.tagline }}
-                                </p>
-
-                                <div class="mt-3 flex flex-wrap items-center gap-2">
-                                    <!-- Status badge -->
-                                    <span
-                                        class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
-                                        :class="badgeOf(PROJECT_STATUS, p.status)">
-                                        <span class="h-2 w-2 rounded-full"
-                                            :class="badgeOf(PROJECT_STATUS, p.status)"></span>
-                                        {{ labelOf(PROJECT_STATUS, p.status) }}
-                                    </span>
-
-                                    <!-- Visibility -->
-                                    <span
-                                        class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
-                                        {{ labelOf(VISIBILITY, p.visibility) }}
-                                    </span>
-
-                                    <!-- Version -->
-                                    <span
-                                        class="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
-                                        v{{ p.version }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Actions (estático) -->
-                        <div class="flex items-center gap-2">
-                            <router-link :to="{ name: 'projects.show', params: { slug: p.slug } }"
-                                class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                                Ver
-                            </router-link>
-                            <router-link :to="{ name: 'panel.projects.edit', params: { slug: p.slug } }"
-                                class="rounded-xl gp-btn-primary px-3 py-2 text-xs font-medium text-white">
-                                Abrir editor
-                            </router-link>
-                            <button @click="confirmDelete(p)"
-                                class="rounded-xl bg-red-50 p-2 text-red-600 hover:bg-red-100 hover:text-red-700 cursor-pointer"
-                                title="Eliminar proyecto">
-                                🗑️
-                            </button>
-                        </div>
-
-                    </div>
-
-                    <!-- Description preview -->
-                    <p class="mt-4 line-clamp-3 text-sm text-slate-600">
-                        {{ p.description }}
-                    </p>
-
-                    <!-- Progress -->
-                    <div class="mt-5">
-                        <div class="flex items-center justify-between">
-                            <p class="text-xs font-medium text-slate-700">Progreso</p>
-                            <p class="text-xs font-semibold text-slate-900">{{ p.progress }}%</p>
-                        </div>
-
-                        <div class="mt-2 h-2 w-full rounded-full bg-slate-100">
-                            <div class="h-2 rounded-full bg-brand-800" :style="{ width: `${p.progress}%` }"></div>
-                        </div>
-
-                        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                            <span>Slug: <span class="font-medium text-slate-700">{{ p.slug }}</span></span>
-                            <span class="inline-flex items-center gap-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                                <span class="font-medium text-slate-700">{{ p.views_count ?? 0 }}</span> visitas
-                            </span>
-                        </div>
-                    </div>
-                </article>
-            </div>
-
-            <!-- Empty state (si no hubiese proyectos) -->
-            <div v-if="projects.length === 0"
-                class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-                <p class="text-sm font-medium text-slate-900">No hay proyectos todavía</p>
-                <p class="mt-2 text-sm text-slate-600">
-                    Crea tu primer proyecto para empezar a definir features, milestones y demos.
-                </p>
                 <div class="mt-5">
-                    <router-link :to="{ name: 'panel.projects.create' }"
-                        class="mt-3 rounded-xl gp-btn-primary px-4 py-2 text-sm font-medium text-white shadow-sm">
-                        + Nuevo proyecto
-                    </router-link>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="font-medium text-ink-700">Progreso</span>
+                        <span class="font-semibold text-ink-900">{{ p.progress ?? 0 }} %</span>
+                    </div>
+                    <progress class="gp-progress mt-2" max="100" :value="p.progress ?? 0">{{ p.progress ?? 0 }} %</progress>
                 </div>
-            </div>
+
+                <footer class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-4">
+                    <span class="inline-flex items-center gap-1 text-sm text-ink-500">
+                        <UiIcon name="eye" class="h-4 w-4" />
+                        <span class="font-medium text-ink-700">{{ p.views_count ?? 0 }}</span>
+                        {{ (p.views_count ?? 0) === 1 ? 'visita' : 'visitas' }}
+                    </span>
+                    <div class="flex flex-wrap gap-2">
+                        <router-link :to="{ name: 'projects.show', params: { slug: p.slug } }" class="gp-btn gp-btn--sm gp-btn-secondary">
+                            <UiIcon name="eye" /> Ver
+                        </router-link>
+                        <router-link :to="{ name: 'panel.projects.edit', params: { slug: p.slug } }" class="gp-btn gp-btn--sm gp-btn-primary">
+                            <UiIcon name="edit" /> Editar
+                        </router-link>
+                        <button type="button" class="gp-btn gp-btn--sm gp-btn-danger" @click="confirmDelete(p)">
+                            <UiIcon name="trash" /> Eliminar
+                        </button>
+                    </div>
+                </footer>
+            </article>
+        </div>
+
+        <p v-if="projects.length && !visibleProjects.length" class="mt-6 text-ink-500">
+            Ningún proyecto coincide con la búsqueda.
+        </p>
+
+        <!-- Sin proyectos -->
+        <div v-if="!projects.length" class="gp-card mt-8 border-dashed p-10 text-center">
+            <p class="font-semibold text-ink-900">Todavía no tienes proyectos</p>
+            <p class="mt-2 text-ink-500">Crea el primero para contar sus funcionalidades, hitos y demos.</p>
+            <router-link :to="{ name: 'panel.projects.create' }" class="gp-btn gp-btn-primary mt-5">
+                <UiIcon name="plus" /> Nuevo proyecto
+            </router-link>
         </div>
     </div>
 </template>
