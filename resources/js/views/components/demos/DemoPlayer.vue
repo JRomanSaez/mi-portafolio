@@ -1,7 +1,7 @@
 <template>
-    <div class="p-4">
+    <div class="p-5">
         <!-- VIDEO -->
-        <div v-if="demo?.type === 'video'" class="space-y-4">
+        <div v-if="demo?.type === 'video' || demo?.type === 'url'" class="space-y-4">
             <!-- 1) Direct video (mp4/webm/ogg) -->
             <video v-if="videoMode === 'html5'" class="h-[60vh] w-full rounded-2xl bg-black object-contain" controls
                 playsinline :src="resolvedUrl" />
@@ -14,14 +14,13 @@
             </div>
 
             <!-- 3) Fallback: not embeddable -->
-            <div v-else class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-                <div class="text-sm font-semibold text-slate-900">
-                    Este enlace no se puede reproducir embebido
-                </div>
-                <div class="mt-1 text-sm text-slate-600">
-                    Algunos proveedores (Mega/Drive/Dropbox, páginas con login, Loom, etc.) bloquean iframes o requieren
-                    permisos.
-                </div>
+            <div v-else class="gp-card p-6">
+                <p class="font-semibold text-ink-900">
+                    {{ demo.type === 'url' ? 'Esta demo se abre en su propia web' : 'Este vídeo no se puede ver aquí' }}
+                </p>
+                <p class="mt-1 text-sm text-ink-500">
+                    {{ demo.type === 'url' ? 'Pulsa «Abrir demo» para verla en una pestaña nueva.' : 'Su proveedor no deja reproducirlo dentro de otra web.' }}
+                </p>
 
                 <div class="mt-4 flex flex-wrap gap-2">
                     <a :href="resolvedUrl" target="_blank" rel="noopener noreferrer"
@@ -34,18 +33,8 @@
                         @click="copyLink">
                         Copiar enlace
                     </button>
-
-                    <button v-if="resolvedUrl" type="button"
-                        class="gp-btn gp-btn-secondary"
-                        @click="forceIframe = !forceIframe">
-                        {{ forceIframe ? "Ocultar intento embed" : "Intentar embed" }}
-                    </button>
                 </div>
 
-                <div v-if="forceIframe" class="mt-4 overflow-hidden rounded-2xl bg-black">
-                    <iframe class="h-[60vh] w-full" :src="resolvedUrl" title="Demo embed" frameborder="0"
-                        allowfullscreen />
-                </div>
 
                 <div
                     class="mt-3 break-all rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
@@ -68,7 +57,7 @@
                 </div>
             </div>
 
-            <div v-if="images.length" class="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div v-if="images.length > 1" class="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <button v-for="(img, idx) in images" :key="img.src + idx" type="button"
                     class="group overflow-hidden rounded-2xl border border-slate-200 bg-white"
                     :class="idx === activeIndex ? 'ring-2 ring-slate-400' : 'hover:bg-slate-50'"
@@ -97,14 +86,12 @@ const props = defineProps({
 });
 
 const activeIndex = ref(0);
-const forceIframe = ref(false);
 const copied = ref(false);
 
 watch(
     () => props.demo,
     () => {
         activeIndex.value = 0;
-        forceIframe.value = false;
         copied.value = false;
     },
     { immediate: true }

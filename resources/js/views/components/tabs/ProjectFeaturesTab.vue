@@ -39,6 +39,7 @@
                         <span class="flex items-center gap-1.5 font-semibold text-ink-900">
                             <span v-if="f.is_featured" class="text-brand-600" aria-label="Destacada">★</span>
                             <span class="truncate">{{ f.title }}</span>
+                            <span v-if="demoCount[f.id]" class="gp-pill shrink-0" :title="`${demoCount[f.id]} demo(s)`">▶ {{ demoCount[f.id] }}</span>
                         </span>
                         <span class="mt-0.5 block truncate text-xs text-ink-500">{{ (f.modules || []).join(' · ') || labelOf(FEATURE_STATUS, f.status) }}</span>
                     </span>
@@ -70,6 +71,13 @@
 
                     <p v-if="selected.description" class="mt-5 whitespace-pre-line leading-7 text-ink-700">{{ selected.description }}</p>
                     <p v-else class="mt-5 text-ink-500">Sin descripción.</p>
+
+                    <div v-if="selectedDemos.length" class="mt-6">
+                        <p class="text-sm font-semibold text-ink-500">Míralo en acción</p>
+                        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                            <DemoCard v-for="d in selectedDemos" :key="d.id" :demo="d" @open="activeDemo = $event" />
+                        </div>
+                    </div>
 
                     <div v-if="selected.modules?.length" class="mt-5">
                         <p class="text-sm font-semibold text-ink-500">Módulos</p>
@@ -106,6 +114,8 @@
             <p class="font-semibold text-ink-900">{{ allFeatures.length ? 'No hay resultados' : 'Este proyecto todavía no tiene funcionalidades' }}</p>
             <button v-if="allFeatures.length" type="button" class="gp-btn gp-btn--sm gp-btn-secondary mt-3" @click="resetFilters">Quitar filtros</button>
         </div>
+
+        <DemoModal :open="!!activeDemo" :demo="activeDemo" @close="activeDemo = null" />
     </div>
 </template>
 
@@ -119,6 +129,8 @@ import { useRoute, useRouter } from "vue-router";
 import { useNotifyStore } from "@/stores/notify";
 import { FEATURE_STATUS, IMPACT, labelOf, badgeOf } from "@/utils/mapper";
 import UiIcon from "@/views/components/icons/UiIcon.vue";
+import DemoCard from "@/views/components/demos/DemoCard.vue";
+import DemoModal from "@/views/components/demos/DemoModal.vue";
 
 const props = defineProps({
     project: { type: Object, required: true },
@@ -133,6 +145,7 @@ const type = ref("all");
 const module = ref("all");
 const selectedId = ref(Number(route.query.f) || null);
 const sheetOpen = ref(false);
+const activeDemo = ref(null);
 
 const IMPACT_ORDER = { high: 0, medium: 1, low: 2 };
 
@@ -159,8 +172,15 @@ const filtered = computed(() => {
     );
 });
 
+const demoCount = computed(() => {
+    const counts = {};
+    for (const d of props.project.demos || []) if (d.feature_id) counts[d.feature_id] = (counts[d.feature_id] ?? 0) + 1;
+    return counts;
+});
+
 // Si la elegida deja de verse por un filtro, se elige la primera que quede.
 const selected = computed(() => filtered.value.find((f) => f.id === selectedId.value) ?? filtered.value[0] ?? null);
+const selectedDemos = computed(() => (props.project.demos || []).filter((d) => d.feature_id === selected.value?.id));
 const position = computed(() => filtered.value.findIndex((f) => f.id === selected.value?.id));
 
 watch(selected, (f) => {

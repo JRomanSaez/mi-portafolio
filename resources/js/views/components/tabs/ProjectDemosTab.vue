@@ -1,93 +1,54 @@
 <template>
-    <div class="space-y-6">
-        <!-- Header -->
-        <div class="flex items-end justify-between gap-4">
-            <div>
-                <h2 class="text-lg font-semibold text-slate-900">Demos</h2>
-                <p class="mt-1 text-sm text-slate-600">
-                    Ejemplos visuales del proyecto: vídeos, pantallas, flujos y capturas.
-                </p>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
-                    <span class="text-slate-500">Total</span>
-                    <span class="ml-2 font-semibold text-slate-900">{{ filteredDemos.length }}</span>
-                </div>
-
-                <select v-model="group"
-                    class="gp-input">
-                    <option value="all">Todos los grupos</option>
-                    <option v-for="g in availableGroups" :key="g" :value="g">{{ g }}</option>
-                </select>
-
-                <select v-model="type"
-                    class="gp-input">
-                    <option value="all">Todos</option>
-                    <option value="video">Video</option>
-                    <option value="image">Imágenes</option>
-                </select>
-            </div>
+    <div class="space-y-5">
+        <div>
+            <h2 class="text-lg font-bold text-ink-900">Demos</h2>
+            <p class="mt-1 text-sm text-ink-500">Capturas, vídeos y enlaces del proyecto en marcha.</p>
         </div>
 
-        <!-- Grid -->
-        <div v-if="filteredDemos.length" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-            <DemoCard v-for="d in filteredDemos" :key="d.id" :demo="d" @open="openDemo" />
+        <div v-if="demos.length" class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
+            <button type="button" class="gp-btn gp-btn--sm gp-btn-secondary" :aria-pressed="type === 'all'" @click="type = 'all'">
+                Todas <span class="text-ink-500">{{ demos.length }}</span>
+            </button>
+            <button v-for="(n, key) in countByType" :key="key" type="button" class="gp-btn gp-btn--sm gp-btn-secondary"
+                :aria-pressed="type === key" @click="type = type === key ? 'all' : key">
+                {{ labelOf(DEMO_TYPE, key) }} <span class="text-ink-500">{{ n }}</span>
+            </button>
         </div>
 
-        <div v-else class="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center">
-            <div class="text-sm font-semibold text-slate-900">No hay demos</div>
-            <div class="mt-1 text-sm text-slate-600">Cambia filtros o añade demos al mock.</div>
+        <div v-if="filtered.length" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <DemoCard v-for="d in filtered" :key="d.id" :demo="d" :feature-title="featureTitles[d.feature_id] ?? ''" @open="activeDemo = $event" />
         </div>
+        <p v-else class="text-ink-500">Este proyecto todavía no tiene demos publicadas.</p>
 
-        <!-- Modal player -->
-        <DemoPlayer :open="isOpen" :demo="activeDemo" @close="closeDemo" />
+        <DemoModal :open="!!activeDemo" :demo="activeDemo" @close="activeDemo = null" />
     </div>
 </template>
 
 <script setup>
+/**
+ * Pestaña «Demos» de la ficha: todas las demos, filtrables por tipo, con la funcionalidad que ilustra cada una.
+ * Los borradores solo llegan si quien mira es el dueño.
+ */
 import { computed, ref } from "vue";
+import { DEMO_TYPE, labelOf } from "@/utils/mapper";
 import DemoCard from "../demos/DemoCard.vue";
-import DemoPlayer from "../demos/DemoPlayer.vue";
+import DemoModal from "../demos/DemoModal.vue";
 
 const props = defineProps({
     project: { type: Object, required: true },
 });
 
 const type = ref("all");
-const group = ref("all");
-
-// ESTO ES LO QUE TE FALTABA
-const isOpen = ref(false);
 const activeDemo = ref(null);
 
 const demos = computed(() => props.project?.demos ?? []);
+const filtered = computed(() => demos.value.filter((d) => type.value === "all" || d.type === type.value));
 
-const availableGroups = computed(() => {
-    const set = new Set();
-    demos.value.forEach((d) => {
-        (d.tags || []).forEach((t) => set.add(t));
-    });
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
+const countByType = computed(() => {
+    const counts = {};
+    for (const d of demos.value) counts[d.type] = (counts[d.type] ?? 0) + 1;
+    return counts;
 });
 
-const filteredDemos = computed(() => {
-    let list = [...demos.value];
-
-    if (type.value !== "all") list = list.filter((d) => d.type === type.value);
-    if (group.value !== "all") list = list.filter((d) => (d.tags || []).includes(group.value));
-
-    list.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
-    return list;
-});
-
-function openDemo(demo) {
-    activeDemo.value = demo;
-    isOpen.value = true;
-}
-
-function closeDemo() {
-    isOpen.value = false;
-    activeDemo.value = null;
-}
+const featureTitles = computed(() => Object.fromEntries((props.project?.features ?? []).map((f) => [f.id, f.title])));
 </script>

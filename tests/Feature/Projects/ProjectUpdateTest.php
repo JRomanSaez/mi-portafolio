@@ -78,6 +78,34 @@ class ProjectUpdateTest extends TestCase
         $this->assertSame('¿Después?', $question->fresh()->question);
     }
 
+    public function test_demo_can_point_only_to_a_feature_of_the_same_project(): void
+    {
+        $mine = $this->project->features()->create(['title' => 'Mía', 'status' => 'core']);
+        $foreign = $this->makeProject(User::factory()->create(), 'otro')->features()->create(['title' => 'Ajena', 'status' => 'core']);
+
+        $this->save(['demos' => [
+            ['title' => 'Con la mía', 'type' => 'url', 'url' => 'https://ejemplo.test', 'feature_id' => $mine->id],
+            ['title' => 'Con la ajena', 'type' => 'url', 'url' => 'https://ejemplo.test', 'feature_id' => $foreign->id],
+        ]])->assertOk();
+
+        $this->assertSame(
+            ['Con la mía' => $mine->id, 'Con la ajena' => null],
+            $this->project->demos()->orderBy('id')->pluck('feature_id', 'title')->all()
+        );
+    }
+
+    public function test_a_new_feature_and_its_demo_can_be_saved_together(): void
+    {
+        $feature = $this->project->features()->create(['title' => 'Antes', 'status' => 'core']);
+
+        $this->save([
+            'features' => [['id' => $feature->id, 'title' => 'Después', 'status' => 'core']],
+            'demos' => [['title' => 'Demo', 'type' => 'url', 'url' => 'https://ejemplo.test', 'feature_id' => $feature->id]],
+        ])->assertOk();
+
+        $this->assertSame($feature->id, $this->project->demos()->sole()->feature_id);
+    }
+
     /** @param array<string, mixed> $lists */
     private function save(array $lists): \Illuminate\Testing\TestResponse
     {

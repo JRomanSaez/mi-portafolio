@@ -122,3 +122,10 @@ export function formatDay(value: unknown): string {
     const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(s);
     return s && !Number.isNaN(d.getTime()) ? dayFormat.format(d) : "";
 }
+
+/** Tipo de demo. */
+export const DEMO_TYPE = {
+    video: { label: "Vídeo" },
+    image: { label: "Imagen" },
+    url: { label: "Enlace" },
+} satisfies MapDict;

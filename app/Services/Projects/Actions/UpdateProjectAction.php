@@ -18,7 +18,7 @@ class UpdateProjectAction
 {
     private const MILESTONE_FIELDS = ['title', 'description', 'status', 'target_date', 'order'];
 
-    private const DEMO_FIELDS = ['type', 'title', 'url', 'description', 'status', 'file_path', 'mime'];
+    private const DEMO_FIELDS = ['feature_id', 'type', 'title', 'url', 'description', 'status', 'file_path', 'mime'];
 
     private const FEATURE_FIELDS = ['title', 'description', 'status', 'modules', 'example_url', 'impact', 'is_featured'];
 
@@ -40,9 +40,6 @@ class UpdateProjectAction
                     $this->syncChildren($project, 'milestones', $data->milestones(), self::MILESTONE_FIELDS,
                         fn (array $m) => ['target_date' => ($m['target_date'] ?? null) ?: null] + $m);
                 }
-                if ($data->demos() !== null) {
-                    $this->syncChildren($project, 'demos', $data->demos(), self::DEMO_FIELDS);
-                }
                 if ($data->infra() !== null) {
                     $this->upsertInfra($project, $data->infra());
                 }
@@ -52,6 +49,12 @@ class UpdateProjectAction
                             'is_featured' => ! empty($f['is_featured']),
                             'modules' => is_string($f['modules'] ?? null) ? array_map('trim', explode(',', $f['modules'])) : ($f['modules'] ?? []),
                         ] + $f);
+                }
+                // Después de las funcionalidades: una demo solo puede apuntar a una funcionalidad de este proyecto.
+                if ($data->demos() !== null) {
+                    $featureIds = $project->features()->pluck('id')->all();
+                    $this->syncChildren($project, 'demos', $data->demos(), self::DEMO_FIELDS,
+                        fn (array $d) => ['feature_id' => in_array((int) ($d['feature_id'] ?? 0), $featureIds, true) ? (int) $d['feature_id'] : null] + $d);
                 }
                 if ($data->openQuestions() !== null) {
                     $this->syncChildren($project, 'openQuestions', $data->openQuestions(), self::QUESTION_FIELDS);

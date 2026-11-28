@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Dto;
 
+use App\Models\Demo;
 use App\Models\OpenQuestion;
 use App\Models\Project;
 use App\Models\User;
@@ -54,17 +55,23 @@ class ProjectResponse
             // relationships
             'features' => $p->features,
             'milestones' => $p->milestones,
-            'demos' => $p->demos,
+            // Los borradores solo los ve el dueño.
+            'demos' => $this->isOwner() ? $p->demos : $p->demos->where('status', Demo::PUBLISHED)->values(),
             'update_logs' => $p->updateLogs,
             'open_questions' => $p->openQuestions
                 ->map(fn (OpenQuestion $q) => QuestionResponse::from($q->setRelation('project', $p), $this->viewer)->toArray())
                 ->values()->all(),
             'viewer' => [
-                'is_owner' => $this->viewer !== null && $p->user_id === $this->viewer->id,
+                'is_owner' => $this->isOwner(),
                 'can_reply' => $this->viewer !== null,
             ],
             'sections' => $p->sections,
             'infra' => $infraGraph,
         ];
+    }
+
+    private function isOwner(): bool
+    {
+        return $this->viewer !== null && $this->project->user_id === $this->viewer->id;
     }
 }

@@ -21,7 +21,7 @@
                 <FeaturesEditor v-else-if="tab === 'features'" v-model="project.features" />
                 <InfraBoard v-else-if="tab === 'infra'" v-model="project.infra" />
                 <MilestonesEditor v-else-if="tab === 'milestones'" v-model="project.milestones" />
-                <DemosManager v-else-if="tab === 'demos'" v-model="project.demos" />
+                <DemosManager v-else-if="tab === 'demos'" v-model="project.demos" :features="project.features" />
                 <QuestionsEditor v-else-if="tab === 'questions'" v-model="project.open_questions" />
             </div>
 

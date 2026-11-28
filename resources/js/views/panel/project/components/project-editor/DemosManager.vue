@@ -1,8 +1,14 @@
 <script setup>
 import { uniqueId } from "@/utils/id";
-import { ref,watch } from "vue";
+import { computed, ref, watch } from "vue";
+import { DEMO_TYPE, labelOf } from "@/utils/mapper";
 
 const demos = defineModel({ type: Array, required: true });
+const props = defineProps({
+    /** Funcionalidades del proyecto, para asociar cada demo a una (solo las ya guardadas tienen id). */
+    features: { type: Array, default: () => [] },
+});
+const savedFeatures = computed(() => props.features.filter((f) => f.id));
 const file = ref(null);
 
 // al cargar (y cada vez que cambie) normaliza para que el preview se dispare
@@ -35,6 +41,7 @@ function onPickFile(e) {
     demos.value.unshift({
         id: null,
         temp_id: uniqueId(),
+        feature_id: null,
         source: "upload",
         type: isVideo ? "video" : "image",
         title: "",
@@ -52,6 +59,7 @@ function addLinkDemo() {
     demos.value.unshift({
         id: null,
         temp_id: uniqueId(),
+        feature_id: null,
         source: "external",
         type: "video",
         title: "",
@@ -151,12 +159,19 @@ function mediaPreviewUrl(d) {
                                 <option value="published">Publicada</option>
                             </select>
 
-                            <span
-                                class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
-                                {{ d.type }}
-                                <span v-if="d.source === 'external' || !!d.url">· externo</span>
-                            </span>
+                            <span class="gp-pill">{{ labelOf(DEMO_TYPE, d.type) }}</span>
+
                         </div>
+                        <label class="mt-2 block">
+                            <span class="text-xs font-semibold text-ink-700">Funcionalidad que ilustra</span>
+                            <select v-model="d.feature_id" class="gp-input mt-1">
+                                <option :value="null">Ninguna (solo en la pestaña Demos)</option>
+                                <option v-for="f in savedFeatures" :key="f.id" :value="f.id">{{ f.title }}</option>
+                            </select>
+                            <span v-if="features.length > savedFeatures.length" class="mt-1 block text-xs text-ink-500">
+                                Las funcionalidades nuevas aparecen aquí después de guardar.
+                            </span>
+                        </label>
                     </div>
 
                     <button type="button" @click="remove(d)"

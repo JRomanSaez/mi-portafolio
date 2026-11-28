@@ -45,4 +45,15 @@ class ProjectShowTest extends TestCase
             ->assertOk()
             ->assertJsonPath('open_questions.0.question', '¿Brave o pausar?');
     }
+
+    public function test_draft_demos_are_only_sent_to_the_owner(): void
+    {
+        $owner = User::factory()->create();
+        $project = Project::create(['user_id' => $owner->id, 'slug' => 'con-demos', 'name' => 'Con demos', 'visibility' => ProjectVisibility::Public->value]);
+        $project->demos()->create(['title' => 'Publicada', 'type' => 'url', 'status' => 'published']);
+        $project->demos()->create(['title' => 'Borrador', 'type' => 'url', 'status' => 'draft']);
+
+        $this->getJson('/api/projects/con-demos')->assertJsonCount(1, 'demos')->assertJsonPath('demos.0.title', 'Publicada');
+        $this->actingAs($owner)->getJson('/api/projects/con-demos')->assertJsonCount(2, 'demos');
+    }
 }

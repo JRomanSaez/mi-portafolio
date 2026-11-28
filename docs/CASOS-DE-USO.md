@@ -90,14 +90,17 @@ pedir un privado (no se revela que existe). Visibilidad tipada en `app/Enums/Pro
   `resources/js/views/layouts/ProjectPage.vue`, `views/pages/PublicUserProjectsPage.vue`.
 - **Qué se ve:** en la ficha, cabecera (portada o iniciales, estado, visibilidad, versión, progreso), indicadores
   (funcionalidades, hitos completados, última actualización) y pestañas Resumen (descripción, siguiente hito y estado
-  del debate), Funcionalidades (lista con detalle al lado —encima en móvil—, filtros en pastillas por tipo y módulo, búsqueda, flechas del teclado, `?f=<id>` para enlazar una), Hitos (línea de tiempo),
+  del debate), Funcionalidades (lista con detalle al lado —encima en móvil—, filtros en pastillas por tipo y módulo, búsqueda, flechas del teclado, `?f=<id>` para enlazar una; en el detalle, sus demos), Hitos (línea de tiempo),
   Infraestructura, Demos, Debate (caso 13) y Registro. `?tab=debate` abre directamente esa pestaña. En el panel, «Tu panel» cuenta tus proyectos reales por estado y «Mis proyectos»
   los busca y filtra por estado.
+- **Demos:** una demo puede ilustrar una funcionalidad (`demos.feature_id`, solo de ese mismo proyecto; se elige en el
+  editor de demos) y entonces sale también en su detalle. Los borradores solo se envían al dueño. Se abren en
+  `DemoModal` (vídeo, imagen o enlace).
 - **Formato:** las fechas de hitos viajan como día (`Y-m-d`, sin zona horaria) para que no salga el día anterior.
 - **Reglas:** `show` devuelve un privado solo a su dueño (sesión leída del guard de Sanctum aunque la ruta sea
   pública); a los demás, 404.
 - **Tests:** `ProjectAuthorizationTest` (privado oculto a invitados y ajenos, visible al dueño; público a invitados),
-  `ProjectShowTest` (fechas de hitos y preguntas abiertas).
+  `ProjectShowTest` (fechas de hitos, preguntas abiertas, borradores de demos solo al dueño).
 - **Respuesta:** incluye `viewer` (`is_owner`, `can_reply`) según quién mira, para que la SPA muestre sus acciones.
 
 ## 8. Contar visitas

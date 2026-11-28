@@ -1,82 +1,54 @@
 <template>
-    <button type="button" class="group w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-left
-         shadow-sm transition-all duration-300 ease-out
-         hover:scale-[1.02]
-         hover:shadow-[0_8px_30px_rgba(251,191,36,0.25)]
-         focus-visible:scale-[1.02] cursor-pointer" @click="emit('open', demo)">
-
+    <button type="button" class="gp-card gp-demo-card group w-full overflow-hidden text-left" @click="emit('open', demo)">
         <div class="relative">
-            <img v-if="cover" :src="cover" :alt="demo.title" class="h-40 w-full object-cover" loading="lazy" />
-            <div v-else class="h-40 w-full bg-slate-100" />
-
-            <!-- badge -->
-            <div
-                class="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-900">
-                {{ demo.type === 'video' ? 'Video' : 'Imágenes' }}
+            <img v-if="cover" :src="cover" :alt="demo.title || 'Demo'" class="h-40 w-full object-cover" loading="lazy" />
+            <div v-else class="grid h-40 w-full place-items-center bg-brand-50 text-brand-700">
+                <span class="flex items-center gap-2 text-sm font-semibold"><UiIcon name="link" class="h-5 w-5" /> {{ host }}</span>
             </div>
-
-            <!-- play icon -->
-            <div v-if="demo.type === 'video'" class="absolute inset-0 grid place-items-center">
-                <div class="grid h-12 w-12 place-items-center rounded-full bg-white/90 shadow">
-                    ▶
-                </div>
-            </div>
+            <span class="gp-pill absolute left-3 top-3 bg-white">{{ labelOf(DEMO_TYPE, demo.type) }}</span>
+            <span v-if="demo.status !== 'published'" class="gp-pill gp-pill--action absolute right-3 top-3">Borrador</span>
+            <span v-if="demo.type === 'video'" class="absolute inset-0 grid place-items-center" aria-hidden="true">
+                <span class="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-brand-700 shadow">▶</span>
+            </span>
         </div>
-
         <div class="p-4">
-            <div class="text-sm font-semibold text-slate-900 line-clamp-1">
-                {{ demo.title }}
-            </div>
-            <div class="mt-1 text-sm text-slate-600 line-clamp-2">
-                {{ demo.description }}
-            </div>
-
-            <div v-if="demo.tags?.length" class="mt-3 flex flex-wrap gap-2">
-                <span v-for="t in demo.tags" :key="t"
-                    class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                    {{ t }}
-                </span>
-            </div>
+            <p class="font-semibold text-ink-900 line-clamp-1">{{ demo.title || 'Sin título' }}</p>
+            <p v-if="demo.description" class="mt-1 text-sm text-ink-500 line-clamp-2">{{ demo.description }}</p>
+            <p v-if="featureTitle" class="mt-2 text-xs font-medium text-brand-700">De: {{ featureTitle }}</p>
         </div>
     </button>
 </template>
 
 <script setup>
+/**
+ * Tarjeta de una demo (imagen, vídeo o enlace) con su portada; al pulsarla se abre en el reproductor.
+ */
 import { computed } from "vue";
+import { DEMO_TYPE, labelOf } from "@/utils/mapper";
+import UiIcon from "@/views/components/icons/UiIcon.vue";
 
 const props = defineProps({
     demo: { type: Object, required: true },
+    featureTitle: { type: String, default: "" },
 });
-
-// IMPORTANTE: declarar el evento
 const emit = defineEmits(["open"]);
 
 const cover = computed(() => {
-    if (props.demo.cover) return props.demo.cover;
-    if (props.demo.thumbnail) return props.demo.thumbnail;
-
-    // imagen/vídeo subido (file_url desde API, ruta /api/storage/...)
-    if (props.demo.file_url && (props.demo.type === "image" || props.demo.type === "video")) {
-        return props.demo.file_url;
-    }
-
-    // si es youtube, pinta thumbnail
-    const url = props.demo.url || "";
-    const id = extractYouTubeId(url);
-    if (id) return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
-
-    const first = (props.demo.assets || []).find((a) => a?.type === "image" && a?.src);
-    return first?.src ?? null;
+    if (props.demo.file_url && ["image", "video"].includes(props.demo.type)) return props.demo.file_url;
+    const id = youTubeId(props.demo.url);
+    return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
 });
 
-function extractYouTubeId(url = "") {
-    const s = String(url || "");
-    const m1 = s.match(/[?&]v=([^&]+)/);
-    if (m1?.[1]) return m1[1];
-    const m2 = s.match(/youtu\.be\/([^?&/]+)/);
-    if (m2?.[1]) return m2[1];
-    const m3 = s.match(/youtube\.com\/embed\/([^?&/]+)/);
-    if (m3?.[1]) return m3[1];
-    return "";
+const host = computed(() => {
+    try {
+        return new URL(props.demo.url).host;
+    } catch {
+        return "Enlace";
+    }
+});
+
+function youTubeId(url = "") {
+    const m = String(url || "").match(/(?:[?&]v=|youtu\.be\/|youtube\.com\/embed\/)([^?&/]+)/);
+    return m?.[1] ?? "";
 }
 </script>
