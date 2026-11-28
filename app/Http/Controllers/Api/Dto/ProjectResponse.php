@@ -31,7 +31,7 @@ class ProjectResponse
         $infraGraph = $p->infra?->graph ?? ['nodes' => [], 'links' => []];
 
         return [
-            //attributes
+            // attributes
             'id' => $p->id,
             'slug' => $p->slug,
             'name' => $p->name,
@@ -46,7 +46,7 @@ class ProjectResponse
             'views_count' => $p->views()->count(),
             'created_at' => $p->created_at?->toISOString(),
             'updated_at' => $p->updated_at?->toISOString(),
-            //relationships
+            // relationships
             'features' => $p->features,
             'milestones' => $p->milestones,
             'demos' => $p->demos,

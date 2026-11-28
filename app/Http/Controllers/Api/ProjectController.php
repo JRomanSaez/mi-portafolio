@@ -3,23 +3,24 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\Dto\ProjectResponse;
-use App\Http\Controllers\Controller;
 use App\Http\Controllers\Api\Requests\CreateProjectRequest;
+use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Services\Projects\Actions\CheckProjectSlugAvailabilityAction;
 use App\Services\Projects\Actions\CreateProjectAction;
 use App\Services\Projects\Actions\UpdateProjectAction;
 use App\Services\Projects\Dtos\UpdateProjectData;
+use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use League\Config\Exception\ValidationException;
-
-use Exception;
 
 class ProjectController extends Controller
 {
@@ -55,26 +56,33 @@ class ProjectController extends Controller
 
     /**
      * GET /api/projects/{slug}
-     * Payload completo del proyecto (para el editor / detalle)
+     * Payload completo del proyecto (para el editor / detalle).
+     * Un proyecto privado solo lo ve su dueño; a los demás se les responde 404 para no revelar que existe.
      */
-    public function show(string $slug)
+    public function show(Request $request, string $slug)
     {
         try {
             $project = Project::query()
                 ->where('slug', $slug)
                 ->firstOrFail();
 
+            // Ruta pública: la sesión se lee del guard de Sanctum aunque no se exija.
+            if (Gate::forUser($request->user('sanctum'))->denies('view', $project)) {
+                throw new ModelNotFoundException;
+            }
+
             $project->load([
                 'infra', // ✅ importante para que $project->infra esté disponible
-                'features' => fn($q) => $q->orderByDesc('is_featured')->orderBy('id'),
-                'milestones' => fn($q) => $q->orderBy('id'),
-                'demos' => fn($q) => $q->orderBy('id'),
-                'updateLogs' => fn($q) => $q->orderByDesc('created_at')->orderByDesc('id'),
-                'openQuestions' => fn($q) => $q->orderBy('id'),
-                'sections' => fn($q) => $q->orderBy('id'),
+                'features' => fn ($q) => $q->orderByDesc('is_featured')->orderBy('id'),
+                'milestones' => fn ($q) => $q->orderBy('id'),
+                'demos' => fn ($q) => $q->orderBy('id'),
+                'updateLogs' => fn ($q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+                'openQuestions' => fn ($q) => $q->orderBy('id'),
+                'sections' => fn ($q) => $q->orderBy('id'),
             ]);
 
             $projectData = ProjectResponse::from($project)->toArray();
+
             return response()->json(
                 $projectData
             );
@@ -92,14 +100,19 @@ class ProjectController extends Controller
         }
     }
 
+    /**
+     * PUT /api/projects/{slug}
+     * Actualiza la ficha del dueño; el slug del cuerpo puede ser nuevo (renombrar) y debe seguir siendo único.
+     */
     public function update(Request $request, string $slug, UpdateProjectAction $action)
     {
+        $project = $this->findOwnedProject($slug, 'update');
         $requestId = (string) Str::uuid();
 
         try {
             $data = $request->validate([
                 'id' => ['required', 'integer'],
-                'slug' => ['required', 'string'],
+                'slug' => ['required', 'string', 'max:52', Rule::unique('projects', 'slug')->ignore($project->id)],
                 'milestones' => 'array',
                 'demos' => 'array',
                 'infra' => 'array',
@@ -107,14 +120,14 @@ class ProjectController extends Controller
             ]);
             $data = array_merge($data, $request->all());
 
-            $project = Project::where('slug', $data['slug'])->firstOrFail();
-
             $project = $action->handle(
                 $project,
                 UpdateProjectData::fromArray($data)
             );
 
             return response()->json(['project' => $project]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('ProjectController:update failed', [
                 'request_id' => $requestId,
@@ -134,6 +147,7 @@ class ProjectController extends Controller
             ], 422);
         }
     }
+
     /**
      * POST /api/projects
      * Crear un proyecto
@@ -152,7 +166,7 @@ class ProjectController extends Controller
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Error de validación: ' . $e->getMessage(),
+                'message' => 'Error de validación: '.$e->getMessage(),
             ]);
         } catch (\Throwable $th) {
             return response()->json([
@@ -167,7 +181,7 @@ class ProjectController extends Controller
      */
     public function uploadImage(string $slug, Request $request): JsonResponse
     {
-        $project = Project::where('slug', $slug)->firstOrFail();
+        $project = $this->findOwnedProject($slug, 'update');
 
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
@@ -179,7 +193,7 @@ class ProjectController extends Controller
         }
 
         $file = $request->file('image');
-        $filename = Str::uuid()->toString() . '.' . $file->getClientOriginalExtension();
+        $filename = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
         $path = $file->storeAs("projects/{$slug}", $filename, 'public');
 
         $project->project_image = $path; // guardamos PATH
@@ -187,7 +201,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'path' => $path,
-            'url' => url('/api/storage/' . ltrim($path, '/')),
+            'url' => url('/api/storage/'.ltrim($path, '/')),
         ]);
     }
 
@@ -196,7 +210,7 @@ class ProjectController extends Controller
      */
     public function deleteImage(string $slug): JsonResponse
     {
-        $project = Project::where('slug', $slug)->firstOrFail();
+        $project = $this->findOwnedProject($slug, 'update');
 
         $path = $project->getRawOriginal('project_image');
         if ($path) {
@@ -215,7 +229,7 @@ class ProjectController extends Controller
      */
     public function uploadDemoFile(string $slug, Request $request): JsonResponse
     {
-        Project::where('slug', $slug)->firstOrFail();
+        $this->findOwnedProject($slug, 'update');
 
         $request->validate([
             'file' => [
@@ -235,7 +249,7 @@ class ProjectController extends Controller
 
         $path = $file->storeAs(
             $directory,
-            Str::uuid()->toString() . '.' . $file->getClientOriginalExtension(),
+            Str::uuid()->toString().'.'.$file->getClientOriginalExtension(),
             'public'
         );
 
@@ -247,7 +261,7 @@ class ProjectController extends Controller
 
     /**
      * Comprobar si el slug existe ya en un proyecto
-     * @param string $slug
+     *
      * @return bool
      */
     public function slugExists(Request $request, string $slug, CheckProjectSlugAvailabilityAction $action): JsonResponse
@@ -269,35 +283,45 @@ class ProjectController extends Controller
 
     /**
      * Eliminar proyecto y todas sus relaciones
-     * @param Request $request
-     * @param string $slug
+     *
+     * @param  Request  $request
      */
     public function destroy(string $slug)
     {
+        $project = $this->findOwnedProject($slug, 'delete');
+
         try {
-            //TODO: Controlar que el proyecto a eliminar sea del usuario
-            $project = Project::where('slug', $slug)->firstOrFail(); //$request->input('slug')
             $project->delete();
 
             return response()->json(
                 [
                     'message' => 'Proyecto eliminado correctamente',
-                    'success' => true
+                    'success' => true,
                 ],
                 200
             );
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            return response()->json([
-                'message' => 'Proyecto no encontrado',
-                'success' => false,
-                'error' => 'project_not_found',
-            ], 404);
         } catch (\Throwable $th) {
+            report($th);
+
             return response()->json([
                 'message' => 'Error al eliminar el proyecto',
                 'success' => false,
                 'error' => 'project_delete_error',
-            ], 404);
+            ], 500);
         }
+    }
+
+    /**
+     * Busca el proyecto por slug y exige que el usuario pueda hacer $ability sobre él.
+     *
+     * @throws ModelNotFoundException si no existe (404)
+     * @throws \Illuminate\Auth\Access\AuthorizationException si no es del usuario (403)
+     */
+    private function findOwnedProject(string $slug, string $ability): Project
+    {
+        $project = Project::where('slug', $slug)->firstOrFail();
+        Gate::authorize($ability, $project);
+
+        return $project;
     }
 }
