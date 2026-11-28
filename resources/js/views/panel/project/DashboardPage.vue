@@ -25,18 +25,6 @@
                     :pill="cfg.badge || 'gp-pill--closed'" />
             </div>
 
-            <!-- Accesos rápidos -->
-            <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <RouterLink v-for="a in quickActions" :key="a.to" :to="a.to"
-                    class="gp-card group flex items-start justify-between gap-3 p-5 hover:border-brand-200">
-                    <div>
-                        <p class="font-semibold text-ink-900">{{ a.title }}</p>
-                        <p class="mt-1 text-sm text-ink-500">{{ a.text }}</p>
-                    </div>
-                    <span class="text-ink-500 transition group-hover:translate-x-0.5 group-hover:text-brand-700" aria-hidden="true">→</span>
-                </RouterLink>
-            </div>
-
             <!-- Profile Data -->
             <div class="mt-6">
                 <ProfileCard v-model="profile" @save="onSaveProfile" />
@@ -224,12 +212,6 @@ const stats = computed(() => {
     for (const p of projectsStore.projects) counts[p.status] = (counts[p.status] ?? 0) + 1;
     return counts;
 });
-
-const quickActions = [
-    { to: "/panel/projects", title: "Ver mis proyectos", text: "Lista, estado, progreso y acceso al editor." },
-    { to: "/panel/projects/create", title: "Crear proyecto", text: "Nombre, dirección, visibilidad y versión inicial." },
-    { to: "/panel/instrucciones", title: "Instrucciones de uso", text: "Qué significa cada parte del panel y del editor." },
-];
 
 async function onSaveProfile(data) {
     try {
