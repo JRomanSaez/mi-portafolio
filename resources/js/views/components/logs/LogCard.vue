@@ -49,7 +49,7 @@ const props = defineProps({
 
 const dotClass = computed(() => {
     const t = props.log?.type;
-    if (t === "decision") return "bg-indigo-500";
+    if (t === "decision") return "bg-brand-500";
     if (t === "progress") return "bg-emerald-500";
     if (t === "change") return "bg-sky-500";
     if (t === "fix") return "bg-amber-500";

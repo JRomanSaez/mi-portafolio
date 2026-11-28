@@ -3,7 +3,7 @@
         <!-- Top header / hero -->
         <div class="relative overflow-hidden border-b border-slate-200 bg-white">
             <div class="absolute inset-0">
-                <div class="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-indigo-200/60 blur-3xl"></div>
+                <div class="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-200/60 blur-3xl"></div>
                 <div class="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-emerald-200/60 blur-3xl"></div>
             </div>
 
@@ -11,7 +11,7 @@
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <div
-                            class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
+                            class="inline-flex items-center gap-2 rounded-full bg-brand-800 px-3 py-1 text-xs font-semibold text-white">
                             <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                             Panel de proyectos
                         </div>
@@ -35,7 +35,7 @@
                         </RouterLink>
 
                         <RouterLink to="/panel/projects/create"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800">
+                            class="inline-flex items-center justify-center gap-2 rounded-xl gp-btn-primary px-4 py-2 text-sm font-semibold text-white shadow-sm">
                             <span class="text-base leading-none">+</span>
                             Nuevo proyecto
                         </RouterLink>
@@ -48,7 +48,7 @@
         <div class="mx-auto max-w-6xl px-6 py-8">
             <!-- Stats -->
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <StatCard title="Proyectos" :value="stats.projects" hint="Total" tone="indigo" />
+                <StatCard title="Proyectos" :value="stats.projects" hint="Total" tone="brand" />
                 <StatCard title="En construcción" :value="stats.building" hint="building" tone="amber" />
                 <StatCard title="Planificados" :value="stats.planned" hint="planned" tone="sky" />
                 <StatCard title="Completados" :value="stats.done" hint="done" tone="emerald" />
@@ -58,7 +58,7 @@
             <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <RouterLink to="/panel/projects"
                     class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md">
-                    <div class="absolute -right-10 -top-10 h-24 w-24 rounded-full bg-indigo-100 blur-2xl"></div>
+                    <div class="absolute -right-10 -top-10 h-24 w-24 rounded-full bg-brand-100 blur-2xl"></div>
 
                     <div class="relative flex items-start justify-between gap-3">
                         <div>
@@ -68,7 +68,7 @@
                             </p>
                             <div
                                 class="mt-4 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                                <span class="h-2 w-2 rounded-full bg-indigo-500"></span>
+                                <span class="h-2 w-2 rounded-full bg-brand-500"></span>
                                 Gestión
                             </div>
                         </div>
@@ -154,7 +154,7 @@
                         </div>
                         <div class="flex items-center gap-3">
                             <button type="submit"
-                                class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 disabled:opacity-60"
+                                class="rounded-xl gp-btn-primary px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
                                 :disabled="passwordSaving">
                                 {{ passwordSaving ? "Guardando..." : "Actualizar contraseña" }}
                             </button>
@@ -345,26 +345,26 @@ const StatCard = {
         title: String,
         value: [String, Number],
         hint: String,
-        tone: { type: String, default: "indigo" },
+        tone: { type: String, default: "brand" },
     },
     computed: {
         toneClasses() {
             const map = {
-                indigo: "from-indigo-500/10 to-indigo-500/0 text-indigo-700 ring-indigo-200",
+                brand: "from-brand-500/10 to-brand-500/0 text-brand-700 ring-brand-200",
                 emerald: "from-emerald-500/10 to-emerald-500/0 text-emerald-700 ring-emerald-200",
                 amber: "from-amber-500/10 to-amber-500/0 text-amber-700 ring-amber-200",
                 sky: "from-sky-500/10 to-sky-500/0 text-sky-700 ring-sky-200",
             };
-            return map[this.tone] ?? map.indigo;
+            return map[this.tone] ?? map.brand;
         },
         dotClasses() {
             const map = {
-                indigo: "bg-indigo-500",
+                brand: "bg-brand-500",
                 emerald: "bg-emerald-500",
                 amber: "bg-amber-500",
                 sky: "bg-sky-500",
             };
-            return map[this.tone] ?? map.indigo;
+            return map[this.tone] ?? map.brand;
         },
     },
     template: `

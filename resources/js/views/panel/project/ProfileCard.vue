@@ -52,7 +52,7 @@
 
                 <div class="flex items-center gap-2">
                     <button type="submit"
-                        class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 disabled:opacity-60"
+                        class="rounded-xl gp-btn-primary px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
                         :disabled="saving">
                         {{ saving ? "Guardando..." : "Guardar cambios" }}
                     </button>

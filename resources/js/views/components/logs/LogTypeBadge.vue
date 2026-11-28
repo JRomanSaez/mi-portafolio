@@ -13,7 +13,7 @@ const props = defineProps({
 
 const badgeClass = computed(() => {
     const t = props.type;
-    if (t === "decision") return "bg-indigo-50 text-indigo-700 ring-indigo-200";
+    if (t === "decision") return "bg-brand-50 text-brand-700 ring-brand-200";
     if (t === "progress") return "bg-emerald-50 text-emerald-700 ring-emerald-200";
     if (t === "change") return "bg-sky-50 text-sky-700 ring-sky-200";
     if (t === "fix") return "bg-amber-50 text-amber-700 ring-amber-200";

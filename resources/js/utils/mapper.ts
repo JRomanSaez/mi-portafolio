@@ -52,7 +52,7 @@ export function optionsFrom(map: MapDict) {
 
 export const PROJECT_STATUS = {
     planned: { label: "Planificado", badge: "bg-slate-100 text-slate-700" },
-    building: { label: "En desarrollo", badge: "bg-indigo-100 text-indigo-700" },
+    building: { label: "En desarrollo", badge: "bg-sky-100 text-sky-800" },
     done: { label: "Finalizado", badge: "bg-emerald-100 text-emerald-700" },
 } satisfies MapDict;
 
@@ -64,7 +64,7 @@ export const VISIBILITY = {
 // Ejemplo: milestones
 export const MILESTONE_STATUS = {
     planned: { label: "Planificado", badge: "bg-slate-100 text-slate-700", icon: "📅" }, 
-    in_progress: { label: "En curso", badge: "bg-indigo-100 text-indigo-700", icon: "🚧" },
+    in_progress: { label: "En curso", badge: "bg-sky-100 text-sky-800", icon: "🚧" },
     done: { label: "Completado", badge: "bg-emerald-100 text-emerald-700", icon: "✅" },
 } satisfies MapDict;
 

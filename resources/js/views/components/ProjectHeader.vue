@@ -18,7 +18,7 @@
                             class="h-full w-full max-h-[65%] object-contain opacity-90" />
 
                         <div
-                            class="mt-4 rounded-xl bg-gradient-to-br from-indigo-500/20 via-sky-500/10 to-emerald-500/10 p-4">
+                            class="mt-4 rounded-xl bg-gradient-to-br from-brand-500/20 via-sky-500/10 to-emerald-500/10 p-4">
                             <div class="flex items-center gap-2">
                                 <div class="grid h-10 w-10 place-items-center rounded-xl bg-white/80 shadow-sm">
                                     <span class="text-lg">🧩</span>
@@ -73,7 +73,7 @@
                     </div>
 
                     <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                        <div class="h-full rounded-full bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500"
+                        <div class="h-full rounded-full bg-gradient-to-r from-brand-600 via-sky-500 to-emerald-500"
                             :style="{ width: `${project.progress}%` }" />
                     </div>
                 </div>

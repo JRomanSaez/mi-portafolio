@@ -25,7 +25,7 @@
 
                 <div class="mt-4 flex flex-wrap gap-2">
                     <a :href="resolvedUrl" target="_blank" rel="noopener noreferrer"
-                        class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+                        class="rounded-xl gp-btn-primary px-4 py-2 text-sm font-semibold text-white">
                         Abrir demo
                     </a>
 

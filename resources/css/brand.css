@@ -1,0 +1,76 @@
+/*
+ * Marca Genius, línea GeniusProjects (verde salvia atenuado).
+ * Guía común: genius-order/docs/BRAND.md. Solo cambia la escala brand-* respecto a las otras líneas.
+ */
+@theme {
+    --color-brand-50: #f1f8f3;
+    --color-brand-100: #ddefe3;
+    --color-brand-200: #bfe0cb;
+    --color-brand-300: #8fcca6;
+    --color-brand-400: #63b384;
+    --color-brand-500: #3f9a68;
+    --color-brand-600: #2f8556;
+    --color-brand-700: #276e48;
+    --color-brand-800: #1f583a;
+    --color-brand-900: #10301f;
+
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+    body {
+        background:
+            radial-gradient(60rem 30rem at 10% -10%, rgb(191 224 203 / 0.35), transparent 70%),
+            radial-gradient(50rem 26rem at 100% 0%, rgb(143 204 166 / 0.18), transparent 70%),
+            #f9fbfa;
+        color: #0f172a;
+        word-spacing: 0.03em;
+    }
+
+    /* Plus Jakarta junta las palabras en pesos gruesos (BRAND.md §4). */
+    h1, h2, h3, strong, b, button {
+        word-spacing: 0.12em;
+    }
+}
+
+@layer components {
+    .gp-topbar {
+        background: rgb(255 255 255 / 0.7);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgb(15 23 42 / 0.06);
+    }
+
+    .gp-logo {
+        font-size: 1.125rem;
+        letter-spacing: -0.025em;
+        font-weight: 600;
+        color: var(--color-brand-900);
+    }
+
+    .gp-logo strong {
+        font-weight: 800;
+        color: var(--color-brand-700);
+    }
+
+    .gp-logo--dark,
+    .gp-logo--dark strong {
+        color: #fff;
+    }
+
+    .gp-logo--dark strong {
+        color: var(--color-brand-300);
+    }
+
+    /* Primario: degradado 600→800 con sombra suave de la línea; el radio lo pone cada sitio. */
+    .gp-btn-primary {
+        color: #fff;
+        background: linear-gradient(135deg, var(--color-brand-600), var(--color-brand-800));
+        box-shadow: 0 6px 16px -10px rgb(39 110 72 / 0.7);
+        transition: filter 0.15s ease;
+    }
+
+    .gp-btn-primary:hover:not(:disabled) {
+        filter: brightness(1.08);
+    }
+}

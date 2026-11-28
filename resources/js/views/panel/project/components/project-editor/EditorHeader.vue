@@ -3,7 +3,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
                 <div
-                    class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white">
+                    class="inline-flex items-center gap-2 rounded-full bg-brand-800 px-3 py-1 text-xs font-medium text-white">
                     <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                     {{ mode === "create" ? "Nuevo proyecto" : "Editor de proyecto" }}
                 </div>
@@ -39,8 +39,8 @@
                 </router-link>
 
                 <button type="button" @click="onSave" :disabled="saving" :class="[
-                    'rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition',
-                    'hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60',
+                    'gp-btn-primary rounded-xl px-4 py-2 text-sm font-medium',
+                    'disabled:cursor-not-allowed disabled:opacity-60',
                     isDirty && !saving
                         ? 'shadow-[0_0_0_3px_rgba(251,191,36,0.35)] cursor-pointer'
                         : 'shadow-sm'

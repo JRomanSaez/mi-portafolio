@@ -31,12 +31,12 @@ const confirmDelete = async (project) => {
 <template>
     <div class="min-h-screen bg-slate-50">
         <!-- Top header / hero -->
-        <div class="bg-gradient-to-r from-emerald-50 via-white to-indigo-50">
+        <div class="bg-gradient-to-r from-emerald-50 via-white to-brand-50">
             <div class="mx-auto max-w-6xl px-6 py-10">
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <div
-                            class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white">
+                            class="inline-flex items-center gap-2 rounded-full bg-brand-800 px-3 py-1 text-xs font-medium text-white">
                             <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                             Proyectos
                         </div>
@@ -56,7 +56,7 @@ const confirmDelete = async (project) => {
                         </router-link>
 
                         <router-link :to="{ name: 'panel.projects.create' }"
-                            class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800">
+                            class="rounded-xl gp-btn-primary px-4 py-2 text-sm font-medium text-white shadow-sm">
                             + Nuevo proyecto
                         </router-link>
                     </div>
@@ -166,7 +166,7 @@ const confirmDelete = async (project) => {
                                 Ver
                             </router-link>
                             <router-link :to="{ name: 'panel.projects.edit', params: { slug: p.slug } }"
-                                class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800">
+                                class="rounded-xl gp-btn-primary px-3 py-2 text-xs font-medium text-white">
                                 Abrir editor
                             </router-link>
                             <button @click="confirmDelete(p)"
@@ -191,7 +191,7 @@ const confirmDelete = async (project) => {
                         </div>
 
                         <div class="mt-2 h-2 w-full rounded-full bg-slate-100">
-                            <div class="h-2 rounded-full bg-slate-900" :style="{ width: `${p.progress}%` }"></div>
+                            <div class="h-2 rounded-full bg-brand-800" :style="{ width: `${p.progress}%` }"></div>
                         </div>
 
                         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -217,7 +217,7 @@ const confirmDelete = async (project) => {
                 </p>
                 <div class="mt-5">
                     <router-link :to="{ name: 'panel.projects.create' }"
-                        class="mt-3 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800">
+                        class="mt-3 rounded-xl gp-btn-primary px-4 py-2 text-sm font-medium text-white shadow-sm">
                         + Nuevo proyecto
                     </router-link>
                 </div>
